@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 21bfa97c77596284ea6d2678694b5913, type: 3}
+  m_Name: Cannon_ArcBolt
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Parts.PartDefinition
+  displayName: Arc Bolt
+  prefab: {fileID: 6466553006865948991, guid: 4138bd6d3bc8a4041bd66ef9f787800f, type: 3}
+  fits:
+  - {fileID: 11400000, guid: ea75ee8685d07c5449f91152d453273f, type: 2}
+  Id: 2

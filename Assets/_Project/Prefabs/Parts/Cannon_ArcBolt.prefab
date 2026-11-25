@@ -1,0 +1,180 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &6466553006865948991
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1657863151010853040}
+  - component: {fileID: 4414018133630161877}
+  - component: {fileID: 4611458529117021670}
+  m_Layer: 0
+  m_Name: Cannon_ArcBolt
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1657863151010853040
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6466553006865948991}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 9188446850876722142}
+  - {fileID: 2144292042330092638}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4414018133630161877
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6466553006865948991}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f3826a64c90bf85478f9b15f5794c2b3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Ship.Cannon
+  yoke: {fileID: 7467276918965408912}
+  barrel: {fileID: 3652370376889771567}
+  muzzle: {fileID: 2052506878591680677}
+  traverseLimit: 60
+  minElevation: -15
+  maxElevation: 20
+--- !u!114 &4611458529117021670
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6466553006865948991}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5ccc074b0946e4438007896b0d525b1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Player.CannonInput
+  label: man the cannon
+  standPoint: {fileID: 2144292042330092638}
+  look: {fileID: 356520465625061118, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  fire: {fileID: -3597495952832815738, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  shotFlash: 0.4
+--- !u!1 &8749515608837880776
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2144292042330092638}
+  m_Layer: 0
+  m_Name: StandPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2144292042330092638
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8749515608837880776}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: -1.2}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1657863151010853040}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &8649535574105730101
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1657863151010853040}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 279a3956974859e4ba255614ca577f3b, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 279a3956974859e4ba255614ca577f3b, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 279a3956974859e4ba255614ca577f3b, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 279a3956974859e4ba255614ca577f3b, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 279a3956974859e4ba255614ca577f3b, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 279a3956974859e4ba255614ca577f3b, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 279a3956974859e4ba255614ca577f3b, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 279a3956974859e4ba255614ca577f3b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 279a3956974859e4ba255614ca577f3b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 279a3956974859e4ba255614ca577f3b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 279a3956974859e4ba255614ca577f3b, type: 3}
+      propertyPath: m_Name
+      value: Weapon_ArcBolt
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 279a3956974859e4ba255614ca577f3b, type: 3}
+--- !u!4 &2052506878591680677 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7238035458694704272, guid: 279a3956974859e4ba255614ca577f3b, type: 3}
+  m_PrefabInstance: {fileID: 8649535574105730101}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &3652370376889771567 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -3844243091313554918, guid: 279a3956974859e4ba255614ca577f3b, type: 3}
+  m_PrefabInstance: {fileID: 8649535574105730101}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &7467276918965408912 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -6942217408500909915, guid: 279a3956974859e4ba255614ca577f3b, type: 3}
+  m_PrefabInstance: {fileID: 8649535574105730101}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &9188446850876722142 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 279a3956974859e4ba255614ca577f3b, type: 3}
+  m_PrefabInstance: {fileID: 8649535574105730101}
+  m_PrefabAsset: {fileID: 0}

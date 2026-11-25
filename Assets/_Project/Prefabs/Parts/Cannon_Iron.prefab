@@ -1,0 +1,180 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &357781197945389436
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1695302259938471650}
+  - component: {fileID: 7063714465963128188}
+  - component: {fileID: 1351162128932801992}
+  m_Layer: 0
+  m_Name: Cannon_Iron
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1695302259938471650
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 357781197945389436}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 6681893925107273370}
+  - {fileID: 1741476026836665486}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7063714465963128188
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 357781197945389436}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f3826a64c90bf85478f9b15f5794c2b3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Ship.Cannon
+  yoke: {fileID: 4942745045874004436}
+  barrel: {fileID: 1267450091701068651}
+  muzzle: {fileID: 4558426245155292641}
+  traverseLimit: 60
+  minElevation: -15
+  maxElevation: 20
+--- !u!114 &1351162128932801992
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 357781197945389436}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5ccc074b0946e4438007896b0d525b1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Player.CannonInput
+  label: man the cannon
+  standPoint: {fileID: 1741476026836665486}
+  look: {fileID: 356520465625061118, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  fire: {fileID: -3597495952832815738, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  shotFlash: 0.4
+--- !u!1 &864000502407054585
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1741476026836665486}
+  m_Layer: 0
+  m_Name: StandPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1741476026836665486
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 864000502407054585}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: -1.2}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1695302259938471650}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &6570860029755353457
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1695302259938471650}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 54c6d0e56ceb7474294af9bc7baa1a6b, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 54c6d0e56ceb7474294af9bc7baa1a6b, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 54c6d0e56ceb7474294af9bc7baa1a6b, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 54c6d0e56ceb7474294af9bc7baa1a6b, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 54c6d0e56ceb7474294af9bc7baa1a6b, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 54c6d0e56ceb7474294af9bc7baa1a6b, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 54c6d0e56ceb7474294af9bc7baa1a6b, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 54c6d0e56ceb7474294af9bc7baa1a6b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 54c6d0e56ceb7474294af9bc7baa1a6b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 54c6d0e56ceb7474294af9bc7baa1a6b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 54c6d0e56ceb7474294af9bc7baa1a6b, type: 3}
+      propertyPath: m_Name
+      value: Weapon_IronCannon
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 54c6d0e56ceb7474294af9bc7baa1a6b, type: 3}
+--- !u!4 &1267450091701068651 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -3844243091313554918, guid: 54c6d0e56ceb7474294af9bc7baa1a6b, type: 3}
+  m_PrefabInstance: {fileID: 6570860029755353457}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &4558426245155292641 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7238035458694704272, guid: 54c6d0e56ceb7474294af9bc7baa1a6b, type: 3}
+  m_PrefabInstance: {fileID: 6570860029755353457}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &4942745045874004436 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -6942217408500909915, guid: 54c6d0e56ceb7474294af9bc7baa1a6b, type: 3}
+  m_PrefabInstance: {fileID: 6570860029755353457}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &6681893925107273370 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 54c6d0e56ceb7474294af9bc7baa1a6b, type: 3}
+  m_PrefabInstance: {fileID: 6570860029755353457}
+  m_PrefabAsset: {fileID: 0}
