@@ -82,7 +82,7 @@ namespace KeelAndCrown.Ship
             float sideways = Mathf.Clamp(-Vector3.Dot(velocity, side) * share / dt * c.stats.grip, -limit, limit);
             float along = Mathf.Clamp(c.drive / Mathf.Max(1, Socket.Count), -limit, limit);
 
-            Ship.PushAt(hit.normal * load + side * sideways + forward * along, hit.point);
+            Ship.PushAt(up * load + side * sideways + forward * along, hit.point);
             Ship.Touch();
             Touching = true;
             _rollSpeed = Vector3.Dot(velocity, forward);
