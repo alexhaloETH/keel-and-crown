@@ -54,9 +54,9 @@ namespace KeelAndCrown.Ship
             }
 
             Vector3 up = _mount.up;
-            Vector3 anchor = _mount.position + up * (travel * 0.5f);
-            float reach = travel + radius;
-            if (!Ship.Motor.Probe(anchor, -up, reach, out RaycastHit hit))
+            Vector3 top = _mount.position + up * (travel * 0.5f + radius);
+            float reach = travel + 2f * radius;
+            if (!Ship.Motor.Probe(top, -up, reach, out RaycastHit hit))
             {
                 _compression = 0f;
                 _hub = -travel * 0.5f;
@@ -64,18 +64,20 @@ namespace KeelAndCrown.Ship
             }
 
             Rigidbody body = Ship.Body;
+            Vector3 velocity = body.GetPointVelocity(hit.point);
             float share = body.mass / Mathf.Max(1, Socket.Count);
-            float compression = Mathf.Clamp01((reach - hit.distance) / travel);
+            float compression = (reach - hit.distance) / travel;
             float stiffness = 2f * share * Physics.gravity.magnitude / travel;
             float damper = 2f * damping * Mathf.Sqrt(stiffness * share);
-            float load = Mathf.Max(0f, stiffness * compression * travel + damper * (compression - _compression) * travel / dt);
+            float spring = stiffness * Mathf.Min(compression, 1f) * travel + damper * (compression - _compression) * travel / dt;
+            float bumpStop = compression > 1f ? Mathf.Max(0f, -Vector3.Dot(velocity, up)) * share / dt : 0f;
+            float load = Mathf.Max(0f, spring) + bumpStop;
             _compression = compression;
-            _hub = travel * 0.5f - (hit.distance - radius);
+            _hub = Mathf.Clamp(travel * 0.5f + 2f * radius - hit.distance, -travel * 0.5f, travel * 0.5f);
 
             Quaternion turn = Quaternion.AngleAxis(_steers ? c.steer * steerLock : 0f, up);
             Vector3 forward = Vector3.ProjectOnPlane(turn * Ship.transform.forward, hit.normal).normalized;
             Vector3 side = Vector3.Cross(hit.normal, forward);
-            Vector3 velocity = body.GetPointVelocity(hit.point);
             float limit = c.stats.friction * load;
             float sideways = Mathf.Clamp(-Vector3.Dot(velocity, side) * share / dt * c.stats.grip, -limit, limit);
             float along = Mathf.Clamp(c.drive / Mathf.Max(1, Socket.Count), -limit, limit);
