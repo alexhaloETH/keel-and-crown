@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -u
 export MSYS_NO_PATHCONV=1
-ALL="wagon-parked wagon-drive wagon-ramp wagons-headon wagons-tbone ship-climb ship-cell-loss ships-headon ship-lands-on-wagon ship-rams-wagon wagon-under-ship"
+ALL="wagon-parked wagon-drive wagon-on-raft wagon-ramp wagons-headon wagons-tbone ship-climb ship-cell-loss ships-headon ship-lands-on-wagon ship-rams-wagon wagon-under-ship"
 if [ $# -eq 0 ]; then
   echo "usage: Tools/Scenarios/run.sh <scenario>... | all"
   echo "scenarios: $ALL"
@@ -29,7 +29,7 @@ for s in $SCENARIOS; do
     -executeMethod KeelAndCrown.EditorTools.Scenarios.Run -scenario "$s" -scenarioOut "$(cygpath -w "$OUT/$s")" \
     -logFile "$(cygpath -w "$OUT/$s.log")"
   if [ -f "$OUT/$s.samples.csv" ]; then
-    python "$HERE/summarize.py" "$OUT/$s"
+    python "$(cygpath -w "$HERE/summarize.py")" "$(cygpath -w "$OUT/$s")"
   else
     echo "$s: no results, see $OUT/$s.log"
     status=1

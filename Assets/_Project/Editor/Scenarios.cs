@@ -20,8 +20,8 @@ namespace KeelAndCrown.EditorTools
             public readonly List<ScenarioCommand> commands = new List<ScenarioCommand>();
             public float duration = 15f;
 
-            public int Wagon(string name, float x, float z, float heading) =>
-                Spawn("Prefabs/Wagon.prefab", name, new Vector3(x, WagonSpawnHeight, z), heading);
+            public int Wagon(string name, float x, float z, float heading, float ground = 0f) =>
+                Spawn("Prefabs/Wagon.prefab", name, new Vector3(x, ground + WagonSpawnHeight, z), heading);
 
             public int Skiff(string name, float x, float altitude, float z, float heading)
             {
@@ -36,6 +36,11 @@ namespace KeelAndCrown.EditorTools
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
                 go.name = name;
                 go.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, heading, 0f));
+                if (!go.TryGetComponent(out ImpactDamage _))
+                {
+                    go.AddComponent<ImpactDamage>().Wire();
+                    Debug.LogWarning($"[Scenario] {path} has no ImpactDamage; fitted one for this run.");
+                }
                 vehicles.Add(go.GetComponent<Vehicle>());
                 return vehicles.Count - 1;
             }
@@ -54,6 +59,18 @@ namespace KeelAndCrown.EditorTools
                     Quaternion.Euler(-angle, heading, 0f));
                 ramp.transform.localScale = new Vector3(width, thickness, length);
             }
+
+            public void Raft(float height, float mass)
+            {
+                GameObject raft = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                raft.name = "Raft";
+                raft.transform.position = new Vector3(0f, height - 0.5f, 0f);
+                raft.transform.localScale = new Vector3(30f, 1f, 30f);
+                var body = raft.AddComponent<Rigidbody>();
+                body.mass = mass;
+                body.useGravity = false;
+                body.constraints = RigidbodyConstraints.FreezePositionX | RigidbodyConstraints.FreezePositionZ | RigidbodyConstraints.FreezeRotation;
+            }
         }
 
         static readonly Dictionary<string, System.Action<Setup>> All = new Dictionary<string, System.Action<Setup>>
@@ -70,6 +87,12 @@ namespace KeelAndCrown.EditorTools
             {
                 s.Wagon("Wagon", 0f, 0f, 0f);
                 s.duration = 10f;
+            },
+            ["wagon-on-raft"] = s =>
+            {
+                s.Raft(5f, 1000f);
+                s.Wagon("Wagon", 0f, 0f, 0f, 5f);
+                s.duration = 8f;
             },
             ["wagon-ramp"] = s =>
             {
@@ -162,6 +185,7 @@ namespace KeelAndCrown.EditorTools
 
         [MenuItem("Boat Game/Scenarios/Wagon Drive")] static void WagonDrive() => Play("wagon-drive");
         [MenuItem("Boat Game/Scenarios/Wagon Parked")] static void WagonParked() => Play("wagon-parked");
+        [MenuItem("Boat Game/Scenarios/Wagon On Raft")] static void WagonOnRaft() => Play("wagon-on-raft");
         [MenuItem("Boat Game/Scenarios/Wagon Ramp")] static void WagonRamp() => Play("wagon-ramp");
         [MenuItem("Boat Game/Scenarios/Wagons Head-On")] static void WagonsHeadOn() => Play("wagons-headon");
         [MenuItem("Boat Game/Scenarios/Wagons T-Bone")] static void WagonsTBone() => Play("wagons-tbone");

@@ -64,7 +64,10 @@ namespace KeelAndCrown.Ship
             }
 
             Rigidbody body = Ship.Body;
+            Rigidbody under = hit.rigidbody;
             Vector3 velocity = body.GetPointVelocity(hit.point);
+            if (under != null)
+                velocity -= under.GetPointVelocity(hit.point);
             float share = body.mass / Mathf.Max(1, Socket.Count);
             float compression = (reach - hit.distance) / travel;
             float stiffness = 2f * share * Physics.gravity.magnitude / travel;
@@ -82,7 +85,10 @@ namespace KeelAndCrown.Ship
             float sideways = Mathf.Clamp(-Vector3.Dot(velocity, side) * share / dt * c.stats.grip, -limit, limit);
             float along = Mathf.Clamp(c.drive / Mathf.Max(1, Socket.Count), -limit, limit);
 
-            Ship.PushAt(up * load + side * sideways + forward * along, hit.point);
+            Vector3 push = up * load + side * sideways + forward * along;
+            Ship.PushAt(push, hit.point);
+            if (under != null)
+                under.AddForceAtPosition(-push, hit.point);
             Ship.Touch();
             Touching = true;
             _rollSpeed = Vector3.Dot(velocity, forward);

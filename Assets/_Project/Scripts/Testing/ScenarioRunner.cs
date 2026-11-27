@@ -31,7 +31,20 @@ namespace KeelAndCrown.Testing
             _climb = new float[vehicles.Length];
             System.Array.Sort(commands, (a, b) => a.time.CompareTo(b.time));
             foreach (Vehicle vehicle in vehicles)
+            {
                 vehicle.gameObject.AddComponent<CollisionRecorder>().Bind(this, vehicle.name);
+                if (vehicle.TryGetComponent(out ImpactDamage impacts))
+                {
+                    string label = vehicle.name;
+                    impacts.PartDamaged += (part, damage) => Damaged(label, part, damage);
+                }
+            }
+        }
+
+        void Damaged(string vehicle, PartHealth part, float damage)
+        {
+            string where = part.transform.parent != null ? part.transform.parent.name : part.name;
+            Event(Time.fixedTime, vehicle, $"damage={F(damage)} left={F(part.CurrentHealth)}", where, 0f, 0f, part.transform.position);
         }
 
         void FixedUpdate()
