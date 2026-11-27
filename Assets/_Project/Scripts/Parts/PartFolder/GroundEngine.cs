@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace KeelAndCrown.Ship
 {
-    public class EngineContributor : GroundContributor
+    public class GroundEngine : GroundContributor
     {
         [Tooltip("Top speed this engine gives at full throttle, m/s.")]
         public float topSpeed = 12f;
@@ -13,7 +13,7 @@ namespace KeelAndCrown.Ship
         public override void Modify(ref GroundStats stats)
         {
             float condition = health != null ? health.HealthRatio : 1f;
-            stats.maxSpeed += topSpeed * condition;
+            stats.maxSpeed = Mathf.Max(stats.maxSpeed, topSpeed * condition);
             stats.driveForce += driveForce * condition;
         }
     }

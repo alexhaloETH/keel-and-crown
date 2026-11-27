@@ -19,5 +19,7 @@ namespace KeelAndCrown.Ship
         public float throttle;
         public float rudder;
         public float climb;
+        public float liftShare;
+        public float thrust;
     }
 }
