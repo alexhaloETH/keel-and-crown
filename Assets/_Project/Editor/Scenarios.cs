@@ -1,0 +1,212 @@
+using System.Collections.Generic;
+using KeelAndCrown.Ship;
+using KeelAndCrown.Testing;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace KeelAndCrown.EditorTools
+{
+    static class Scenarios
+    {
+        const string Root = "Assets/_Project/";
+        const string ScenePath = Root + "Tests/ScenarioRun.unity";
+        const float WagonSpawnHeight = 4.2f;
+
+        class Setup
+        {
+            public readonly List<Vehicle> vehicles = new List<Vehicle>();
+            public readonly List<ScenarioCommand> commands = new List<ScenarioCommand>();
+            public float duration = 15f;
+
+            public int Wagon(string name, float x, float z, float heading) =>
+                Spawn("Prefabs/Wagon.prefab", name, new Vector3(x, WagonSpawnHeight, z), heading);
+
+            public int Skiff(string name, float x, float altitude, float z, float heading)
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Root + "Prefabs/Skiff.prefab");
+                float keel = prefab.GetComponent<AirMotor>().keelDepth;
+                return Spawn("Prefabs/Skiff.prefab", name, new Vector3(x, altitude + keel, z), heading);
+            }
+
+            int Spawn(string path, string name, Vector3 at, float heading)
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Root + path);
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+                go.name = name;
+                go.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, heading, 0f));
+                vehicles.Add(go.GetComponent<Vehicle>());
+                return vehicles.Count - 1;
+            }
+
+            public void At(float time, int vehicle, ScenarioAction action, float value = 0f, string socket = "", int copy = 0) =>
+                commands.Add(new ScenarioCommand { time = time, vehicle = vehicle, action = action, value = value, socket = socket, copy = copy });
+
+            public void Ramp(float x, float z, float heading, float angle)
+            {
+                const float length = 14f, width = 8f, thickness = 1f;
+                float rad = angle * Mathf.Deg2Rad;
+                GameObject ramp = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                ramp.name = $"Ramp_{angle:0}";
+                ramp.transform.SetPositionAndRotation(
+                    new Vector3(x, length * 0.5f * Mathf.Sin(rad) - thickness * 0.5f * Mathf.Cos(rad), z),
+                    Quaternion.Euler(-angle, heading, 0f));
+                ramp.transform.localScale = new Vector3(width, thickness, length);
+            }
+        }
+
+        static readonly Dictionary<string, System.Action<Setup>> All = new Dictionary<string, System.Action<Setup>>
+        {
+            ["wagon-drive"] = s =>
+            {
+                int w = s.Wagon("Wagon", 0f, 0f, 0f);
+                s.At(0.2f, w, ScenarioAction.Notch, 6f);
+                s.At(6f, w, ScenarioAction.Rudder, 1f);
+                s.At(10f, w, ScenarioAction.Rudder, 0f);
+                s.duration = 16f;
+            },
+            ["wagon-ramp"] = s =>
+            {
+                int w = s.Wagon("Wagon", 0f, 0f, 0f);
+                s.Ramp(0f, 60f, 0f, 20f);
+                s.At(0.2f, w, ScenarioAction.Notch, 6f);
+                s.duration = 16f;
+            },
+            ["wagons-headon"] = s =>
+            {
+                int a = s.Wagon("WagonA", 0f, -40f, 0f);
+                int b = s.Wagon("WagonB", 0f, 40f, 180f);
+                s.At(0.2f, a, ScenarioAction.Notch, 6f);
+                s.At(0.2f, b, ScenarioAction.Notch, 6f);
+                s.At(1f, a, ScenarioAction.Speed, 10f);
+                s.At(1f, b, ScenarioAction.Speed, 10f);
+                s.duration = 10f;
+            },
+            ["wagons-tbone"] = s =>
+            {
+                s.Wagon("WagonA", 0f, 0f, 90f);
+                int b = s.Wagon("WagonB", 0f, -40f, 0f);
+                s.At(0.2f, b, ScenarioAction.Notch, 6f);
+                s.At(1f, b, ScenarioAction.Speed, 12f);
+                s.duration = 10f;
+            },
+            ["ship-climb"] = s =>
+            {
+                int k = s.Skiff("Skiff", 0f, 40f, 0f, 0f);
+                s.At(2f, k, ScenarioAction.Climb, 1f);
+                s.At(10f, k, ScenarioAction.Climb, 0f);
+                s.At(16f, k, ScenarioAction.Climb, -1f);
+                s.At(22f, k, ScenarioAction.Climb, 0f);
+                s.duration = 30f;
+            },
+            ["ship-cell-loss"] = s =>
+            {
+                int k = s.Skiff("Skiff", 0f, 60f, 0f, 0f);
+                s.At(5f, k, ScenarioAction.Damage, 100000f, "Socket_LiftCellStarboard");
+                s.duration = 30f;
+            },
+            ["ships-headon"] = s =>
+            {
+                int a = s.Skiff("SkiffA", 0f, 40f, -60f, 0f);
+                int b = s.Skiff("SkiffB", 0f, 40f, 60f, 180f);
+                s.At(0.2f, a, ScenarioAction.Notch, 6f);
+                s.At(0.2f, b, ScenarioAction.Notch, 6f);
+                s.At(1f, a, ScenarioAction.Speed, 12f);
+                s.At(1f, b, ScenarioAction.Speed, 12f);
+                s.duration = 12f;
+            },
+            ["ship-lands-on-wagon"] = s =>
+            {
+                s.Wagon("Wagon", 0f, 0f, 0f);
+                int k = s.Skiff("Skiff", 0f, 15f, 0f, 0f);
+                s.At(2f, k, ScenarioAction.Climb, -1f);
+                s.duration = 25f;
+            },
+            ["ship-rams-wagon"] = s =>
+            {
+                s.Wagon("Wagon", 0f, 30f, 90f);
+                int k = s.Skiff("Skiff", 0f, 2f, -40f, 0f);
+                s.At(0.2f, k, ScenarioAction.Notch, 6f);
+                s.At(1f, k, ScenarioAction.Speed, 12f);
+                s.duration = 10f;
+            },
+            ["wagon-under-ship"] = s =>
+            {
+                int k = s.Skiff("Skiff", 0f, 7f, 30f, 90f);
+                int w = s.Wagon("Wagon", 0f, -20f, 0f);
+                s.At(0.2f, w, ScenarioAction.Notch, 6f);
+                s.At(1f, w, ScenarioAction.Speed, 10f);
+                s.duration = 12f;
+            },
+        };
+
+        public static void Run()
+        {
+            string name = Arg("-scenario");
+            string output = Arg("-scenarioOut") ?? $"Logs/Scenarios/{name}";
+            if (name == null || !All.ContainsKey(name))
+            {
+                Debug.LogError($"[Scenario] unknown scenario '{name}'. Known: {string.Join(", ", All.Keys)}");
+                EditorApplication.Exit(2);
+                return;
+            }
+            Build(name, output);
+            EditorApplication.EnterPlaymode();
+        }
+
+        [MenuItem("Boat Game/Scenarios/Wagon Drive")] static void WagonDrive() => Play("wagon-drive");
+        [MenuItem("Boat Game/Scenarios/Wagon Ramp")] static void WagonRamp() => Play("wagon-ramp");
+        [MenuItem("Boat Game/Scenarios/Wagons Head-On")] static void WagonsHeadOn() => Play("wagons-headon");
+        [MenuItem("Boat Game/Scenarios/Wagons T-Bone")] static void WagonsTBone() => Play("wagons-tbone");
+        [MenuItem("Boat Game/Scenarios/Ship Climb")] static void ShipClimb() => Play("ship-climb");
+        [MenuItem("Boat Game/Scenarios/Ship Cell Loss")] static void ShipCellLoss() => Play("ship-cell-loss");
+        [MenuItem("Boat Game/Scenarios/Ships Head-On")] static void ShipsHeadOn() => Play("ships-headon");
+        [MenuItem("Boat Game/Scenarios/Ship Lands On Wagon")] static void ShipLandsOnWagon() => Play("ship-lands-on-wagon");
+        [MenuItem("Boat Game/Scenarios/Ship Rams Wagon")] static void ShipRamsWagon() => Play("ship-rams-wagon");
+        [MenuItem("Boat Game/Scenarios/Wagon Under Ship")] static void WagonUnderShip() => Play("wagon-under-ship");
+
+        static void Play(string name)
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                return;
+            Build(name, $"Logs/Scenarios/{name}");
+            EditorApplication.EnterPlaymode();
+        }
+
+        static void Build(string name, string output)
+        {
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            ground.name = "Ground";
+            ground.transform.localScale = new Vector3(200f, 1f, 200f);
+
+            var light = new GameObject("Sun").AddComponent<Light>();
+            light.type = LightType.Directional;
+            light.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
+
+            var camera = new GameObject("Camera").AddComponent<Camera>();
+            camera.transform.SetPositionAndRotation(new Vector3(70f, 45f, -70f), Quaternion.LookRotation(new Vector3(-70f, -40f, 70f)));
+
+            var setup = new Setup();
+            All[name](setup);
+
+            var runner = new GameObject("ScenarioRunner").AddComponent<ScenarioRunner>();
+            runner.vehicles = setup.vehicles.ToArray();
+            runner.commands = setup.commands.ToArray();
+            runner.duration = setup.duration;
+            runner.outputPath = output;
+
+            System.IO.Directory.CreateDirectory(Root + "Tests");
+            EditorSceneManager.SaveScene(scene, ScenePath);
+        }
+
+        static string Arg(string key)
+        {
+            string[] args = System.Environment.GetCommandLineArgs();
+            int i = System.Array.IndexOf(args, key);
+            return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
+        }
+    }
+}
