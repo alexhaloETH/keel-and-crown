@@ -66,6 +66,11 @@ namespace KeelAndCrown.EditorTools
                 s.At(10f, w, ScenarioAction.Rudder, 0f);
                 s.duration = 16f;
             },
+            ["wagon-parked"] = s =>
+            {
+                s.Wagon("Wagon", 0f, 0f, 0f);
+                s.duration = 10f;
+            },
             ["wagon-ramp"] = s =>
             {
                 int w = s.Wagon("Wagon", 0f, 0f, 0f);
@@ -156,6 +161,7 @@ namespace KeelAndCrown.EditorTools
         }
 
         [MenuItem("Boat Game/Scenarios/Wagon Drive")] static void WagonDrive() => Play("wagon-drive");
+        [MenuItem("Boat Game/Scenarios/Wagon Parked")] static void WagonParked() => Play("wagon-parked");
         [MenuItem("Boat Game/Scenarios/Wagon Ramp")] static void WagonRamp() => Play("wagon-ramp");
         [MenuItem("Boat Game/Scenarios/Wagons Head-On")] static void WagonsHeadOn() => Play("wagons-headon");
         [MenuItem("Boat Game/Scenarios/Wagons T-Bone")] static void WagonsTBone() => Play("wagons-tbone");
