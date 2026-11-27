@@ -1,38 +1,43 @@
 using KeelAndCrown.Parts;
-using UnityEngine;
 
 namespace KeelAndCrown.Ship
 {
     public abstract class GroundContributor : ShipPart
     {
+        protected GroundShip Ship { get; private set; }
+
         protected override void OnAttached()
         {
-            if (isActiveAndEnabled && Vehicle is GroundShip ship)
-                ship.Register(this);
+            Ship = Vehicle as GroundShip;
+            if (isActiveAndEnabled && Ship != null)
+                Ship.Register(this);
         }
 
         protected override void OnDetached()
         {
-            if (Vehicle is GroundShip ship)
-                ship.Unregister(this);
+            if (Ship != null)
+                Ship.Unregister(this);
+            Ship = null;
         }
 
         protected virtual void OnEnable()
         {
-            if (Vehicle is GroundShip ship)
-                ship.Register(this);
+            if (Ship != null)
+                Ship.Register(this);
         }
 
         protected virtual void OnDisable()
         {
-            if (Vehicle is GroundShip ship)
-                ship.Unregister(this);
+            if (Ship != null)
+                Ship.Unregister(this);
         }
 
         public virtual void Modify(ref GroundStats stats)
         {
         }
 
-        public virtual Vector3 Force(in GroundConditions conditions) => Vector3.zero;
+        public virtual void Push(in GroundConditions conditions, float dt)
+        {
+        }
     }
 }

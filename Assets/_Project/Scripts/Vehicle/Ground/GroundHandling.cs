@@ -12,29 +12,13 @@ namespace KeelAndCrown.Ship
         public float rollingDrag = 1.5f;
 
         [Header("Steering")]
-        [Tooltip("Turn rate at full lock once it's moving fast enough, degrees/s.")]
-        public float turnRate = 30f;
-        [Tooltip("Speed at which turning reaches its full rate, m/s. Slower turns less, and a standstill can't turn.")]
-        public float fullTurnSpeed = 4f;
         [Tooltip("How quickly the front wheels follow the helm, 1/s.")]
         public float turnResponse = 4f;
 
-        [Header("Grip")]
-        [Tooltip("How quickly a sideways slide dies away, 1/s. Higher grips harder.")]
-        public float sideGrip = 8f;
-
-        [Header("Ground")]
-        [Tooltip("Pull down when off the ground and along slopes, m/s².")]
-        public float gravity = 9.81f;
-        [Tooltip("The ground must fall away faster than this before the wheels leave it, m/s. Higher sticks over bumps, lower launches off ramps sooner.")]
-        public float liftOffSpeed = 1f;
-
-        [Header("Body")]
-        [Tooltip("Lean out of a turn, degrees per m/s² of sideways pull.")]
-        public float bodyRoll = 0.4f;
-        [Tooltip("How quickly the body settles onto the ground's tilt, 1/s.")]
-        public float attitudeResponse = 6f;
-        [Tooltip("How quickly the nose follows its arc in the air, 1/s. 0 keeps the take-off angle all the way down.")]
-        public float flightPitchResponse = 1f;
+        [Header("Tyres")]
+        [Tooltip("Share of a wheel's sideways slide it kills each step, 0..1. Higher grips harder.")]
+        [Range(0f, 1f)] public float grip = 0.5f;
+        [Tooltip("Most a wheel can push sideways or along, as a share of the weight on it. 1 is dry road.")]
+        public float friction = 1f;
     }
 }

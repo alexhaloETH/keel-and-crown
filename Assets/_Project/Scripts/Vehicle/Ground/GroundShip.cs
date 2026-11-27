@@ -13,17 +13,18 @@ namespace KeelAndCrown.Ship
 
         public GroundMotor Motor => motor;
         public GroundStats Stats { get; private set; }
-        public Vector3 Force { get; private set; }
+        public int Contacts { get; private set; }
         public IReadOnlyList<GroundContributor> Contributors => _contributors;
         public override float Steering => motor.Steer;
 
         readonly List<GroundContributor> _contributors = new List<GroundContributor>();
+        int _touching;
 
         void Awake()
         {
-            if (handling == null || motor == null)
+            if (handling == null || motor == null || Body == null)
             {
-                Debug.LogError($"{name} needs a GroundHandling asset and its GroundMotor assigned.", this);
+                Debug.LogError($"{name} needs a GroundHandling asset, its GroundMotor and its Rigidbody assigned.", this);
                 enabled = false;
                 return;
             }
@@ -38,6 +39,10 @@ namespace KeelAndCrown.Ship
 
         public void Unregister(GroundContributor contributor) => _contributors.Remove(contributor);
 
+        public void PushAt(Vector3 force, Vector3 point) => Body.AddForceAtPosition(force, point, ForceMode.Force);
+
+        public void Touch() => _touching++;
+
         void FixedUpdate() => Step(Time.fixedDeltaTime);
 
         void Step(float dt)
@@ -47,31 +52,36 @@ namespace KeelAndCrown.Ship
                 contributor.Modify(ref stats);
             Stats = stats;
 
+            bool grounded = Contacts > 0;
+            motor.Step(stats, Throttle, Steer, grounded, dt);
+
             var conditions = new GroundConditions
             {
                 stats = stats,
                 velocity = motor.Velocity,
                 forward = motor.ForwardFlat,
                 right = motor.RightFlat,
-                groundNormal = motor.GroundNormal,
                 speed = motor.Speed,
                 drift = motor.Drift,
                 verticalSpeed = motor.VerticalSpeed,
                 heading = motor.Heading,
                 yawRate = motor.YawRate,
-                grounded = motor.Grounded,
+                grounded = grounded,
                 throttle = Throttle,
-                steer = Steer,
+                steer = motor.Steer,
+                drive = motor.Drive,
             };
 
-            Vector3 force = Vector3.zero;
+            _touching = 0;
             foreach (GroundContributor contributor in _contributors)
-                force += contributor.Force(conditions);
-            Force = force;
-
-            motor.Step(conditions, force, dt);
+                contributor.Push(conditions, dt);
+            Contacts = _touching;
         }
 
-        protected override void WireMotor() => motor = GetComponent<GroundMotor>();
+        protected override void WireMotor()
+        {
+            motor = GetComponent<GroundMotor>();
+            motor.Wire(Body);
+        }
     }
 }

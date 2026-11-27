@@ -6,15 +6,15 @@ namespace KeelAndCrown.Ship
     {
         [Tooltip("Top speed this engine gives at full throttle, m/s.")]
         public float topSpeed = 12f;
-        [Tooltip("Acceleration this engine gives, m/s².")]
-        public float power = 2.5f;
+        [Tooltip("Push this engine gives at the wheels, N. Divide by the vehicle's mass for its acceleration.")]
+        public float driveForce = 7000f;
         public PartHealth health;
 
         public override void Modify(ref GroundStats stats)
         {
             float condition = health != null ? health.HealthRatio : 1f;
             stats.maxSpeed += topSpeed * condition;
-            stats.acceleration += power * condition;
+            stats.driveForce += driveForce * condition;
         }
     }
 }

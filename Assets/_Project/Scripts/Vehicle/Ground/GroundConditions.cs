@@ -8,7 +8,6 @@ namespace KeelAndCrown.Ship
         public Vector3 velocity;
         public Vector3 forward;
         public Vector3 right;
-        public Vector3 groundNormal;
         public float speed;
         public float drift;
         public float verticalSpeed;
@@ -17,5 +16,6 @@ namespace KeelAndCrown.Ship
         public bool grounded;
         public float throttle;
         public float steer;
+        public float drive;
     }
 }

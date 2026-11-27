@@ -4,14 +4,22 @@ using UnityEngine;
 
 namespace KeelAndCrown.Ship
 {
-    // The vehicle's hub, on the hull root: controls (from the helm) and the list of sockets.
+    // The vehicle's hub, on the hull root: controls (from the helm), the list of sockets and the vehicle's weight.
     // It forwards and lists; it doesn't do gameplay maths.
     public abstract class Vehicle : MonoBehaviour
     {
         [Tooltip("Every socket on this hull. Filled by the Wire Hull context menu.")]
         [SerializeField] ShipSocket[] sockets = new ShipSocket[0];
+        [Tooltip("Weight of the bare hull, kg. Fitted parts add theirs.")]
+        public float hullMass = 1000f;
+        [Tooltip("Centre of mass in the hull's local space. Lower is steadier.")]
+        public Vector3 centerOfMass;
+        [Tooltip("Filled by Wire Hull. Empty on a vehicle that doesn't use physics.")]
+        [SerializeField] Rigidbody body;
 
         public IReadOnlyList<ShipSocket> Sockets => sockets;
+        public Rigidbody Body => body;
+        public float Mass => body != null ? body.mass : hullMass;
         public float Throttle { get; private set; }
         public float Steer { get; private set; }
         public float Climb { get; private set; }
@@ -30,7 +38,25 @@ namespace KeelAndCrown.Ship
                 socket.Changed -= OnSocketChanged;
         }
 
-        void OnSocketChanged(ShipSocket _) => PartsChanged?.Invoke();
+        protected virtual void Start() => Weigh();
+
+        void OnSocketChanged(ShipSocket _)
+        {
+            Weigh();
+            PartsChanged?.Invoke();
+        }
+
+        void Weigh()
+        {
+            if (body == null)
+                return;
+            float mass = hullMass;
+            foreach (ShipSocket socket in sockets)
+                if (socket.Fitted != null)
+                    mass += socket.Fitted.mass * socket.Instances.Count;
+            body.mass = Mathf.Max(1f, mass);
+            body.centerOfMass = centerOfMass;
+        }
 
         // How parts reach each other: vehicle.Find<ShipHelm>(). Loops the already-fitted parts, no Unity searches.
         public T Find<T>() where T : class
@@ -50,9 +76,10 @@ namespace KeelAndCrown.Ship
         }
 
         [ContextMenu("Wire Hull")]
-        // Editor helper (right-click the vehicle): saves the motor and every socket into the prefab, and points each socket back here.
+        // Editor helper (right-click the vehicle): saves the body, motor and every socket into the prefab, and points each socket back here.
         public void WireHull()
         {
+            body = GetComponent<Rigidbody>();
             WireMotor();
             sockets = GetComponentsInChildren<ShipSocket>(true);
             foreach (ShipSocket socket in sockets)
