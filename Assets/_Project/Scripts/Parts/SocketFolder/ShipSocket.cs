@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using KeelAndCrown.Ship;
 using UnityEngine;
 
 namespace KeelAndCrown.Parts
@@ -6,11 +7,14 @@ namespace KeelAndCrown.Parts
     [DisallowMultipleComponent]
     public class ShipSocket : MonoBehaviour
     {
+        public Vessel vessel;
         public SocketType type;
         public PartDefinition startingPart;
 
         public PartDefinition Fitted { get; private set; }
         public GameObject Part { get; private set; }
+        public IReadOnlyList<ShipPart> Parts => _parts;
+        ShipPart[] _parts = new ShipPart[0];
         public event System.Action<ShipSocket> Changed;
         [SerializeField]
         public Dictionary<int, bool> OverridingParts = new();
@@ -23,10 +27,11 @@ namespace KeelAndCrown.Parts
 
         public bool Accepts(PartDefinition part)
         {
-           if (OverridingParts.ContainsKey(part.Id))
-               return OverridingParts[part.Id];
-           
-           return part != null && part.prefab != null && part.Fits(type);
+           if (part == null || part.prefab == null)
+               return false;
+           if (OverridingParts != null && OverridingParts.TryGetValue(part.Id, out bool allowed))
+               return allowed;
+           return part.Fits(type);
         } 
 
         public bool Fit(PartDefinition part)
@@ -40,6 +45,10 @@ namespace KeelAndCrown.Parts
             Part = Instantiate(part.prefab, transform);
             Part.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
             Fitted = part;
+            // Hand the new part its socket and ship. This is the only lookup, and it runs once per fit.
+            _parts = Part.GetComponents<ShipPart>();
+            foreach (ShipPart shipPart in _parts)
+                shipPart.Attach(this);
             Changed?.Invoke(this);
             return true;
         }
@@ -52,6 +61,10 @@ namespace KeelAndCrown.Parts
 
         void Remove()
         {
+            foreach (ShipPart shipPart in _parts)
+                if (shipPart != null)
+                    shipPart.Detach();
+            _parts = new ShipPart[0];
             if (Part != null)
             {
                 Part.SetActive(false);

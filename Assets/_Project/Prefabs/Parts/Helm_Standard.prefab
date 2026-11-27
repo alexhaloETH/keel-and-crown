@@ -179,11 +179,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Player.HelmInput
   label: man the helm
   standPoint: {fileID: 2439243589382674299}
+  repairableParts: []
   look: {fileID: -6841466631620254379, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   rudder: {fileID: 3322812123830103, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   climb: {fileID: -4404227742976051299, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   throttleUp: {fileID: -2161361762422414111, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   throttleDown: {fileID: -1782657253007939732, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  _helm: {fileID: 5769629981866330938}
 --- !u!114 &-942698956687794232
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -197,6 +199,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Ship.PartHealth
   maxHealth: 100
+  repairRate: 10
   CurrentHealth: 100
 --- !u!1001 &3744695429680135149
 PrefabInstance:

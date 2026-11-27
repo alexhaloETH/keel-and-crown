@@ -26,6 +26,8 @@ namespace KeelAndCrown.Ship
         public float sideGrip = 0.5f;
         [Tooltip("Lean from air pushing on the envelope, degrees per m/s of sideways airflow.")]
         public float windLean = 0.8f;
+        [Tooltip("How quickly speed from parts pushing the ship (sails, impacts) dies away, 1/s.")]
+        public float pushDrag = 0.5f;
 
         [Header("Climb")]
         public float climbRate = 6f;

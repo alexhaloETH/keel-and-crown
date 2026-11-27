@@ -67,9 +67,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Player.CannonInput
   label: man the cannon
   standPoint: {fileID: 2144292042330092638}
+  repairableParts: []
   look: {fileID: 356520465625061118, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   fire: {fileID: -3597495952832815738, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   shotFlash: 0.4
+  _cannon: {fileID: 4414018133630161877}
 --- !u!1 &8749515608837880776
 GameObject:
   m_ObjectHideFlags: 0

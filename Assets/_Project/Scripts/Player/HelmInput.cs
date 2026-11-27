@@ -13,12 +13,10 @@ namespace KeelAndCrown.Player
         public InputActionReference throttleUp;
         public InputActionReference throttleDown;
 
-        ShipHelm _helm;
+        [SerializeField] ShipHelm _helm;
         DeckPlayer _player;
 
         public override InputActionMap Map => rudder.action.actionMap;
-
-        void Awake() => _helm = GetComponent<ShipHelm>();
 
         public override void Begin(DeckPlayer player) => _player = player;
 

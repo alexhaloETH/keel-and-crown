@@ -39,6 +39,10 @@ namespace KeelAndCrown.World
         [Header("Tilt")]
         [Tooltip("How far the flow tilts up or down, ± degrees. Rising air lifts the ship, sinking air drops it.")]
         public float tiltVariance = 15f;
+        [Tooltip("How many times smaller tilt features are than the swirls.")]
+        public float tiltDetail = 3f;
+        [Tooltip("How many times faster tilt changes than the swirls.")]
+        public float tiltPace = 4f;
 
         [Header("Debug")]
         public bool drawField = true;
@@ -50,6 +54,12 @@ namespace KeelAndCrown.World
         public int gizmoLayers = 4;
         [Tooltip("Vertical gap between layers, m.")]
         public float gizmoLayerSpacing = 60f;
+
+        enum Channel { Heading, Strength, Gust, Tilt }
+
+        const float ChannelSpacing = 101.3f;
+        const float SeedRange = 256f;
+        static readonly float3 SeedSpread = new float3(37.719f, 61.137f, 83.321f);
 
         void OnEnable() => Active = this;
 
@@ -72,21 +82,21 @@ namespace KeelAndCrown.World
             float y = position.y / layerHeight;
             float z = pz / cellSize;
             float evolve = time * evolveRate;
-            float angle = toward + Noise(x + 11.3f, y, z + evolve) * angleVariance;
-            float strength = speed * (1f + Noise(x + 57.1f, y, z - evolve) * speedVariance);
+            float angle = toward + Noise(Channel.Heading, x, y, z + evolve) * angleVariance;
+            float strength = speed * (1f + Noise(Channel.Strength, x, y, z - evolve) * speedVariance);
 
-            float gust = gustStrength * Noise(px / gustCellSize + 101.7f, position.y / gustCellSize, pz / gustCellSize + time * gustRate);
+            float gust = gustStrength * Noise(Channel.Gust, px / gustCellSize, position.y / gustCellSize, pz / gustCellSize + time * gustRate);
 
-            float tilt = Noise(x * 3f + 211.4f, y * 3f, z * 3f + evolve * 4f) * tiltVariance;
+            float tilt = Noise(Channel.Tilt, x * tiltDetail, y * tiltDetail, z * tiltDetail + evolve * tiltPace) * tiltVariance;
             return Quaternion.Euler(-tilt, angle, 0f) * Vector3.forward * Mathf.Max(0f, strength + gust);
         }
 
-        float Noise(float x, float y, float z)
+        float Noise(Channel channel, float x, float y, float z)
         {
             var shift = new float3(
-                Mathf.Repeat(seed * 37.719f, 256f),
-                Mathf.Repeat(seed * 61.137f, 256f),
-                Mathf.Repeat(seed * 83.321f, 256f));
+                (int)channel * ChannelSpacing + Mathf.Repeat(seed * SeedSpread.x, SeedRange),
+                Mathf.Repeat(seed * SeedSpread.y, SeedRange),
+                Mathf.Repeat(seed * SeedSpread.z, SeedRange));
             return noise.cnoise(new float3(x, y, z) + shift);
         }
 

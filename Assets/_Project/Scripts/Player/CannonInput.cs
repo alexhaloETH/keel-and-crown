@@ -11,13 +11,11 @@ namespace KeelAndCrown.Player
         public InputActionReference fire;
         public float shotFlash = 0.4f;
 
-        Cannon _cannon;
+        [SerializeField] Cannon _cannon;
         DeckPlayer _player;
         float _flash;
 
         public override InputActionMap Map => fire.action.actionMap;
-
-        void Awake() => _cannon = GetComponent<Cannon>();
 
         public override void Begin(DeckPlayer player)
         {
