@@ -34,5 +34,7 @@ namespace KeelAndCrown.Ship
         public float bodyRoll = 0.4f;
         [Tooltip("How quickly the body settles onto the ground's tilt, 1/s.")]
         public float attitudeResponse = 6f;
+        [Tooltip("How quickly the nose follows its arc in the air, 1/s. 0 keeps the take-off angle all the way down.")]
+        public float flightPitchResponse = 1f;
     }
 }

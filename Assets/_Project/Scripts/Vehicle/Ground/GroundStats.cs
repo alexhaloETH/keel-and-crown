@@ -20,6 +20,7 @@ namespace KeelAndCrown.Ship
 
         public float bodyRoll;
         public float attitudeResponse;
+        public float flightPitchResponse;
 
         public static GroundStats From(GroundHandling h)
         {
@@ -39,6 +40,7 @@ namespace KeelAndCrown.Ship
 
                 bodyRoll = h.bodyRoll,
                 attitudeResponse = h.attitudeResponse,
+                flightPitchResponse = h.flightPitchResponse,
             };
         }
     }

@@ -126,32 +126,38 @@ namespace KeelAndCrown.Ship
         void Tilt(float dt)
         {
             GroundStats s = _stats;
-            float targetPitch, targetRoll;
             if (Grounded)
             {
                 Quaternion yaw = Quaternion.Euler(0f, Heading, 0f);
-                float frontLeft = GroundHeight(yaw * new Vector3(-footprint.x, 0f, footprint.y));
-                float frontRight = GroundHeight(yaw * new Vector3(footprint.x, 0f, footprint.y));
-                float rearLeft = GroundHeight(yaw * new Vector3(-footprint.x, 0f, -footprint.y));
-                float rearRight = GroundHeight(yaw * new Vector3(footprint.x, 0f, -footprint.y));
-                targetPitch = -Mathf.Atan2(frontLeft + frontRight - rearLeft - rearRight, 4f * footprint.y) * Mathf.Rad2Deg;
-                targetRoll = Mathf.Atan2(frontRight + rearRight - frontLeft - rearLeft, 4f * footprint.x) * Mathf.Rad2Deg
+                float frontLeft = Support(yaw * new Vector3(-footprint.x, 0f, footprint.y));
+                float frontRight = Support(yaw * new Vector3(footprint.x, 0f, footprint.y));
+                float rearLeft = Support(yaw * new Vector3(-footprint.x, 0f, -footprint.y));
+                float rearRight = Support(yaw * new Vector3(footprint.x, 0f, -footprint.y));
+                float pitch = -Mathf.Atan2(frontLeft + frontRight - rearLeft - rearRight, 4f * footprint.y) * Mathf.Rad2Deg;
+                float roll = Mathf.Atan2(frontRight + rearRight - frontLeft - rearLeft, 4f * footprint.x) * Mathf.Rad2Deg
                     + s.bodyRoll * Speed * YawRate * Mathf.Deg2Rad;
-            }
-            else
-            {
-                float backwards = Speed < 0f ? -1f : 1f;
-                targetPitch = -Mathf.Atan2(VerticalSpeed, Mathf.Max(Mathf.Abs(Speed), 1f)) * Mathf.Rad2Deg * backwards;
-                targetRoll = Roll;
+                Settle(pitch, roll, s.attitudeResponse, dt);
+                return;
             }
 
-            float k = 1f - Mathf.Exp(-s.attitudeResponse * dt);
+            float backwards = Speed < 0f ? -1f : 1f;
+            float arc = -Mathf.Atan2(VerticalSpeed, Mathf.Max(Mathf.Abs(Speed), 1f)) * Mathf.Rad2Deg * backwards;
+            Settle(arc, Roll, s.flightPitchResponse, dt);
+        }
+
+        void Settle(float targetPitch, float targetRoll, float response, float dt)
+        {
+            float k = 1f - Mathf.Exp(-response * dt);
             Pitch = Mathf.Lerp(Pitch, targetPitch, k);
             Roll = Mathf.Lerp(Roll, targetRoll, k);
         }
 
-        float GroundHeight(Vector3 offset) =>
-            Probe(SimPosition + offset, out float y, out _) ? y : SimPosition.y - rideHeight;
+        float Support(Vector3 offset)
+        {
+            Vector3 n = GroundNormal;
+            float planeY = SimPosition.y - rideHeight - (n.x * offset.x + n.z * offset.z) / Mathf.Max(n.y, 0.1f);
+            return Probe(SimPosition + offset, out float y, out _) ? Mathf.Max(y, planeY) : planeY;
+        }
 
         bool Probe(Vector3 at, out float groundY, out Vector3 normal)
         {
