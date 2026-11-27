@@ -2,8 +2,8 @@ using UnityEngine;
 
 namespace KeelAndCrown.Ship
 {
-    [CreateAssetMenu(menuName = "Keel & Crown/Ship Handling", fileName = "ShipHandling")]
-    public class ShipHandling : ScriptableObject
+    [CreateAssetMenu(menuName = "Keel & Crown/Air Handling", fileName = "AirHandling")]
+    public class AirHandling : ScriptableObject
     {
         [Header("Speed")]
         [Tooltip("Top airspeed at full ahead, m/s.")]

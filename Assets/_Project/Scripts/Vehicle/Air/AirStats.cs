@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace KeelAndCrown.Ship
 {
-    public struct ShipStats
+    public struct AirStats
     {
         public float maxSpeed;
         public float acceleration;
@@ -35,9 +35,9 @@ namespace KeelAndCrown.Ship
         public float bobPeriod;
         public float idleRock;
 
-        public static ShipStats From(ShipHandling h)
+        public static AirStats From(AirHandling h)
         {
-            return new ShipStats
+            return new AirStats
             {
                 maxSpeed = h.maxSpeed,
                 acceleration = h.acceleration,

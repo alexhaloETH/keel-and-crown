@@ -2,9 +2,9 @@ using UnityEngine;
 
 namespace KeelAndCrown.Ship
 {
-    public struct ShipConditions
+    public struct AirConditions
     {
-        public ShipStats stats;
+        public AirStats stats;
         public Vector3 wind;
         public Vector3 velocity;
         public Vector3 forward;

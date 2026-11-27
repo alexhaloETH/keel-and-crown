@@ -51,23 +51,21 @@ namespace KeelAndCrown.Ship
 
         protected override void OnDetached()
         {
-            if (Vessel != null)
-                Vessel.SetControls(0f, 0f, 0f);
+            if (Vehicle != null)
+                Vehicle.SetControls(0f, 0f, 0f);
         }
 
         void FixedUpdate()
         {
-            if (Vessel != null)
-                Vessel.SetControls(ThrottleSetting, _rudder, _climb);
+            if (Vehicle != null)
+                Vehicle.SetControls(ThrottleSetting, _rudder, _climb);
         }
 
         void Update()
         {
-            if (Vessel == null || wheel == null)
+            if (Vehicle == null || wheel == null)
                 return;
-            float turnRate = Vessel.Stats.turnRate;
-            if (turnRate > 0f)
-                wheel.localRotation = _wheelRest * Quaternion.Euler(0f, -Vessel.Motor.YawRate / turnRate * wheelLock, 0f);
+            wheel.localRotation = _wheelRest * Quaternion.Euler(0f, -Vehicle.Steering * wheelLock, 0f);
         }
     }
 }

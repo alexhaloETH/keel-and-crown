@@ -1,0 +1,72 @@
+using System.Collections.Generic;
+using KeelAndCrown.Parts;
+using UnityEngine;
+
+namespace KeelAndCrown.Ship
+{
+    // The vehicle's hub, on the hull root: controls (from the helm) and the list of sockets.
+    // It forwards and lists; it doesn't do gameplay maths.
+    public abstract class Vehicle : MonoBehaviour
+    {
+        [Tooltip("Every socket on this hull. Filled by the Wire Hull context menu.")]
+        [SerializeField] ShipSocket[] sockets = new ShipSocket[0];
+
+        public IReadOnlyList<ShipSocket> Sockets => sockets;
+        public float Throttle { get; private set; }
+        public float Steer { get; private set; }
+        public float Climb { get; private set; }
+        public abstract float Steering { get; }
+        public event System.Action PartsChanged;
+
+        protected virtual void OnEnable()
+        {
+            foreach (ShipSocket socket in sockets)
+                socket.Changed += OnSocketChanged;
+        }
+
+        protected virtual void OnDisable()
+        {
+            foreach (ShipSocket socket in sockets)
+                socket.Changed -= OnSocketChanged;
+        }
+
+        void OnSocketChanged(ShipSocket _) => PartsChanged?.Invoke();
+
+        // How parts reach each other: vehicle.Find<ShipHelm>(). Loops the already-fitted parts, no Unity searches.
+        public T Find<T>() where T : class
+        {
+            foreach (ShipSocket socket in sockets)
+                foreach (ShipPart part in socket.Parts)
+                    if (part is T match)
+                        return match;
+            return null;
+        }
+
+        public void SetControls(float throttle, float steer, float climb)
+        {
+            Throttle = Mathf.Clamp(throttle, -1f, 1f);
+            Steer = Mathf.Clamp(steer, -1f, 1f);
+            Climb = Mathf.Clamp(climb, -1f, 1f);
+        }
+
+        [ContextMenu("Wire Hull")]
+        // Editor helper (right-click the vehicle): saves the motor and every socket into the prefab, and points each socket back here.
+        public void WireHull()
+        {
+            WireMotor();
+            sockets = GetComponentsInChildren<ShipSocket>(true);
+            foreach (ShipSocket socket in sockets)
+            {
+                socket.vehicle = this;
+#if UNITY_EDITOR
+                UnityEditor.EditorUtility.SetDirty(socket);
+#endif
+            }
+#if UNITY_EDITOR
+            UnityEditor.EditorUtility.SetDirty(this);
+#endif
+        }
+
+        protected abstract void WireMotor();
+    }
+}

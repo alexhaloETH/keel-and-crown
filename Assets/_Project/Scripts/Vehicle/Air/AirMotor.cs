@@ -5,8 +5,8 @@ namespace KeelAndCrown.Ship
     [DefaultExecutionOrder(-100)]
     [DisallowMultipleComponent]
     // The ship's body: turns stats + controls + pushes into position, heading and tilt. Knows nothing about parts.
-    // Only the Vessel calls Step. Update just draws the pose smoothly between physics steps.
-    public class ShipMotor : MonoBehaviour
+    // Only the AirShip calls Step. Update just draws the pose smoothly between physics steps.
+    public class AirMotor : MonoBehaviour
     {
         [Tooltip("Height of the ship's origin when resting on the ground: keel depth plus a little.")]
         public float groundAltitude = 4f;
@@ -28,7 +28,7 @@ namespace KeelAndCrown.Ship
         public Vector3 RightFlat => Quaternion.Euler(0f, Heading, 0f) * Vector3.right;
         public Vector3 Velocity => _flatVelocity + Vector3.up * VerticalSpeed;
 
-        ShipStats _stats;
+        AirStats _stats;
         Vector3 _flatVelocity;
         float _pushAlong;
         float _bankVelocity, _pitchVelocity, _floatWeight = 1f;
@@ -54,10 +54,10 @@ namespace KeelAndCrown.Ship
             _prevRot = _currRot = Quaternion.Euler(0f, Heading, 0f);
         }
 
-        public void Step(in ShipConditions c, Vector3 force, float dt)
+        public void Step(in AirConditions c, Vector3 force, float dt)
         {
             _stats = c.stats;
-            ShipStats h = _stats;
+            AirStats h = _stats;
 
             YawRate = NextYawRate(c.rudder, dt);
             Heading = Mathf.Repeat(Heading + YawRate * dt, 360f);
@@ -122,7 +122,7 @@ namespace KeelAndCrown.Ship
 
         float NextYawRate(float rudder, float dt)
         {
-            ShipStats h = _stats;
+            AirStats h = _stats;
             float speed01 = h.maxSpeed > 0f ? Mathf.Clamp01(Mathf.Abs(Speed) / h.maxSpeed) : 0f;
             float authority = Mathf.Lerp(h.lowSpeedTurnAuthority, 1f, speed01);
             float target = Grounded ? 0f : rudder * h.turnRate * authority;
@@ -137,7 +137,7 @@ namespace KeelAndCrown.Ship
 
         float TargetVerticalSpeed(float climb)
         {
-            ShipStats h = _stats;
+            AirStats h = _stats;
             float target = climb >= 0f ? climb * h.climbRate : climb * h.diveRate;
 
             float over = SimPosition.y - h.ceiling;
@@ -152,7 +152,7 @@ namespace KeelAndCrown.Ship
 
         void Update()
         {
-            ShipStats h = _stats;
+            AirStats h = _stats;
             float alpha = interpolate ? Mathf.Clamp01((Time.time - Time.fixedTime) / Time.fixedDeltaTime) : 1f;
             Vector3 position = Vector3.LerpUnclamped(_prevPos, _currPos, alpha);
             Quaternion rotation = Quaternion.SlerpUnclamped(_prevRot, _currRot, alpha);
