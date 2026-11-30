@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace KeelAndCrown.Ship
+namespace KeelAndCrown.Vehicles
 {
     [DefaultExecutionOrder(-100)]
     [DisallowMultipleComponent]
     [RequireComponent(typeof(GroundMotor))]
-    public class GroundShip : Vehicle
+    public class GroundVehicle : Vehicle
     {
         public GroundHandling handling;
         [SerializeField] GroundMotor motor;

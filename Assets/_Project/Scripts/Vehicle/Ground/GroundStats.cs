@@ -1,4 +1,4 @@
-namespace KeelAndCrown.Ship
+namespace KeelAndCrown.Vehicles
 {
     public struct GroundStats
     {

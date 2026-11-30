@@ -45,7 +45,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9989d3122e5044448bcca19494b72cb4, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Ship.PartHealth
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Vehicles.PartHealth
   maxHealth: 100
   repairRate: 10
   CurrentHealth: 0
@@ -60,7 +60,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d2b3d4f007e1dd54c85518cf5be5c430, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Ship.EngineContributor
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Vehicles.GroundEngine
   topSpeed: 12
   power: 2.5
   health: {fileID: 984532325456829884}

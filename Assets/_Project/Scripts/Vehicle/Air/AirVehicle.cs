@@ -2,12 +2,12 @@ using System.Collections.Generic;
 using KeelAndCrown.World;
 using UnityEngine;
 
-namespace KeelAndCrown.Ship
+namespace KeelAndCrown.Vehicles
 {
     [DefaultExecutionOrder(-100)]
     [DisallowMultipleComponent]
     [RequireComponent(typeof(AirMotor))]
-    public class AirShip : Vehicle
+    public class AirVehicle : Vehicle
     {
         public AirHandling handling;
         [SerializeField] AirMotor motor;

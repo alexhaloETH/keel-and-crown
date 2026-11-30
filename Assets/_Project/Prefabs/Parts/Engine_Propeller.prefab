@@ -77,7 +77,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9989d3122e5044448bcca19494b72cb4, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Ship.PartHealth
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Vehicles.PartHealth
   maxHealth: 100
   repairRate: 10
   CurrentHealth: 0
@@ -92,7 +92,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cf10a4a5275f057439a2ab50aa3dde3f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Ship.AirEngine
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Vehicles.AirEngine
   topSpeed: 22
   thrust: 2000
   propeller: {fileID: 1360933916568087796}

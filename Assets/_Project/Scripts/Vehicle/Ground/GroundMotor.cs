@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace KeelAndCrown.Ship
+namespace KeelAndCrown.Vehicles
 {
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Rigidbody))]

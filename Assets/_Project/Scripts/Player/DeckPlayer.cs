@@ -1,13 +1,13 @@
-using KeelAndCrown.Ship;
+using KeelAndCrown.Vehicles;
 using UnityEngine;
 
 namespace KeelAndCrown.Player
 {
     public class DeckPlayer : MonoBehaviour
     {
-        public Transform ship;
+        public Transform vehicle;
         public DeckArea deck;
-        [Tooltip("Where you start on the deck, ship-local x/z.")]
+        [Tooltip("Where you start on the deck, vehicle-local x/z.")]
         public Vector2 startPosition = new Vector2(0f, -2f);
         public float eyeHeight = 1.7f;
         public float walkSpeed = 3.5f;
@@ -21,14 +21,14 @@ namespace KeelAndCrown.Player
         public float ViewPitch { get; private set; }
 
         float DeckHeight => deck != null ? deck.deckHeight : 0f;
-        public Vector3 EyeWorldPosition => ship.TransformPoint(new Vector3(Position.x, DeckHeight + eyeHeight, Position.y));
-        public Quaternion EyeWorldRotation => ship.rotation * Quaternion.Euler(ViewPitch, ViewYaw, 0f);
+        public Vector3 EyeWorldPosition => vehicle.TransformPoint(new Vector3(Position.x, DeckHeight + eyeHeight, Position.y));
+        public Quaternion EyeWorldRotation => vehicle.rotation * Quaternion.Euler(ViewPitch, ViewYaw, 0f);
 
         void Awake() => Position = Keep(startPosition);
 
-        public void Board(Transform newShip, DeckArea newDeck)
+        public void Board(Transform newVehicle, DeckArea newDeck)
         {
-            ship = newShip;
+            vehicle = newVehicle;
             deck = newDeck;
             Position = Keep(startPosition);
             SetView(0f, 0f);
@@ -57,13 +57,13 @@ namespace KeelAndCrown.Player
 
         public Vector2 LocalPosition(Vector3 world)
         {
-            Vector3 local = ship.InverseTransformPoint(world);
+            Vector3 local = vehicle.InverseTransformPoint(world);
             return new Vector2(local.x, local.z);
         }
 
         public float LocalYaw(Transform target)
         {
-            Vector3 dir = ship.InverseTransformDirection(target.forward);
+            Vector3 dir = vehicle.InverseTransformDirection(target.forward);
             return Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
         }
 

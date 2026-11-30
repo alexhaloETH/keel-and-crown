@@ -1,4 +1,4 @@
-using KeelAndCrown.Ship;
+using KeelAndCrown.Vehicles;
 using UnityEngine;
 using UnityEngine.InputSystem;
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -u
 export MSYS_NO_PATHCONV=1
-ALL="wagon-parked wagon-drive wagon-on-raft wagon-ramp wagons-headon wagons-tbone ship-climb ship-cell-loss ships-headon ship-lands-on-wagon ship-rams-wagon wagon-under-ship"
+ALL="wagon-parked wagon-drive wagon-on-raft wagon-ramp wagons-headon wagons-tbone skiff-climb skiff-cell-loss skiffs-headon skiff-lands-on-wagon skiff-rams-wagon wagon-under-skiff"
 if [ $# -eq 0 ]; then
   echo "usage: Tools/Scenarios/run.sh <scenario>... | all"
   echo "scenarios: $ALL"

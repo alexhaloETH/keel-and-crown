@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f20e0dab69df4e428faf1f712fefe176, type: 3}
   m_Name: Skiff_Handling
-  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Ship.ShipHandling
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Vehicles.AirHandling
   maxSpeed: 22
   acceleration: 2
   deceleration: 1

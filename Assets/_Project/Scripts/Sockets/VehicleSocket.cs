@@ -1,24 +1,23 @@
 using System.Collections.Generic;
-using KeelAndCrown.Ship;
+using KeelAndCrown.Vehicles;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 namespace KeelAndCrown.Parts
 {
     [DisallowMultipleComponent]
-    public class ShipSocket : MonoBehaviour
+    public class VehicleSocket : MonoBehaviour
     {
-        [FormerlySerializedAs("vessel")] public Vehicle vehicle;
+        public Vehicle vehicle;
         public SocketType type;
         public PartDefinition startingPart;
 
         public PartDefinition Fitted { get; private set; }
         public IReadOnlyList<GameObject> Instances => _instances;
-        public IReadOnlyList<ShipPart> Parts => _parts;
+        public IReadOnlyList<VehiclePart> Parts => _parts;
         public int Count => MountCount;
         readonly List<GameObject> _instances = new List<GameObject>();
-        readonly List<ShipPart> _parts = new List<ShipPart>();
-        public event System.Action<ShipSocket> Changed;
+        readonly List<VehiclePart> _parts = new List<VehiclePart>();
+        public event System.Action<VehicleSocket> Changed;
         [SerializeField]
         public Dictionary<int, bool> OverridingParts = new();
 
@@ -57,11 +56,11 @@ namespace KeelAndCrown.Parts
                 GameObject instance = Instantiate(part.prefab, mount);
                 instance.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
                 _instances.Add(instance);
-                // Hand the new part its socket and ship. This is the only lookup, and it runs once per fit.
-                _parts.AddRange(instance.GetComponents<ShipPart>());
+                // Hand the new part its socket and vehicle. This is the only lookup, and it runs once per fit.
+                _parts.AddRange(instance.GetComponents<VehiclePart>());
             }
-            foreach (ShipPart shipPart in _parts)
-                shipPart.Attach(this);
+            foreach (VehiclePart vehiclePart in _parts)
+                vehiclePart.Attach(this);
             Changed?.Invoke(this);
             return true;
         }
@@ -74,9 +73,9 @@ namespace KeelAndCrown.Parts
 
         void Remove()
         {
-            foreach (ShipPart shipPart in _parts)
-                if (shipPart != null)
-                    shipPart.Detach();
+            foreach (VehiclePart vehiclePart in _parts)
+                if (vehiclePart != null)
+                    vehiclePart.Detach();
             _parts.Clear();
             foreach (GameObject instance in _instances)
             {

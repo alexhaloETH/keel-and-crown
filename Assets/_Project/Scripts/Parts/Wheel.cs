@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace KeelAndCrown.Ship
+namespace KeelAndCrown.Vehicles
 {
     public class Wheel : GroundContributor
     {
@@ -36,10 +36,10 @@ namespace KeelAndCrown.Ship
         protected override void OnAttached()
         {
             base.OnAttached();
-            if (Ship == null)
+            if (GroundVehicle == null)
                 return;
             _mount = transform.parent;
-            Transform hull = Ship.transform;
+            Transform hull = GroundVehicle.transform;
             _steers = hull.InverseTransformPoint(_mount.position).z > 0f;
             _direction = Vector3.Dot(_mount.forward, hull.forward) >= 0f ? 1f : -1f;
         }
@@ -56,14 +56,14 @@ namespace KeelAndCrown.Ship
             Vector3 up = _mount.up;
             Vector3 top = _mount.position + up * (travel * 0.5f + radius);
             float reach = travel + 2f * radius;
-            if (!Ship.Motor.Probe(top, -up, reach, out RaycastHit hit))
+            if (!GroundVehicle.Motor.Probe(top, -up, reach, out RaycastHit hit))
             {
                 _compression = 0f;
                 _hub = -travel * 0.5f;
                 return;
             }
 
-            Rigidbody body = Ship.Body;
+            Rigidbody body = GroundVehicle.Body;
             Rigidbody under = hit.rigidbody;
             Vector3 velocity = body.GetPointVelocity(hit.point);
             if (under != null)
@@ -79,27 +79,27 @@ namespace KeelAndCrown.Ship
             _hub = Mathf.Clamp(travel * 0.5f + 2f * radius - hit.distance, -travel * 0.5f, travel * 0.5f);
 
             Quaternion turn = Quaternion.AngleAxis(_steers ? c.steer * steerLock : 0f, up);
-            Vector3 forward = Vector3.ProjectOnPlane(turn * Ship.transform.forward, hit.normal).normalized;
+            Vector3 forward = Vector3.ProjectOnPlane(turn * GroundVehicle.transform.forward, hit.normal).normalized;
             Vector3 side = Vector3.Cross(hit.normal, forward);
             float limit = c.stats.friction * load;
             float sideways = Mathf.Clamp(-Vector3.Dot(velocity, side) * share / dt * c.stats.grip, -limit, limit);
             float along = Mathf.Clamp(c.drive / Mathf.Max(1, Socket.Count), -limit, limit);
 
             Vector3 push = up * load + side * sideways + forward * along;
-            Ship.PushAt(push, hit.point);
+            GroundVehicle.PushAt(push, hit.point);
             if (under != null)
                 under.AddForceAtPosition(-push, hit.point);
-            Ship.Touch();
+            GroundVehicle.Touch();
             Touching = true;
             _rollSpeed = Vector3.Dot(velocity, forward);
         }
 
         void Update()
         {
-            if (Ship == null)
+            if (GroundVehicle == null)
                 return;
             _spin = Mathf.Repeat(_spin + _direction * _rollSpeed / radius * Mathf.Rad2Deg * Time.deltaTime, 360f);
-            Quaternion steer = Quaternion.Euler(0f, _steers ? Ship.Steering * steerLock : 0f, 0f);
+            Quaternion steer = Quaternion.Euler(0f, _steers ? GroundVehicle.Steering * steerLock : 0f, 0f);
             Quaternion roll = Quaternion.Euler(_spin, 0f, 0f);
             transform.localPosition = Vector3.up * _hub;
             if (spinner == null)

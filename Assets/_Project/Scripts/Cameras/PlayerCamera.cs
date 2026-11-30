@@ -33,7 +33,7 @@ namespace KeelAndCrown.Cameras
 
         void LateUpdate()
         {
-            if (player == null || player.ship == null)
+            if (player == null || player.vehicle == null)
                 return;
 
             if (!_chase)
@@ -42,11 +42,11 @@ namespace KeelAndCrown.Cameras
                 return;
             }
 
-            Transform ship = player.ship;
-            Vector3 forward = Vector3.ProjectOnPlane(ship.forward, Vector3.up);
+            Transform vehicle = player.vehicle;
+            Vector3 forward = Vector3.ProjectOnPlane(vehicle.forward, Vector3.up);
             float heading = forward.sqrMagnitude > 1e-6f ? Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg : 0f;
             Quaternion orbit = Quaternion.Euler(Mathf.Clamp(chasePitch + player.ViewPitch, -60f, 80f), heading + player.ViewYaw, 0f);
-            Vector3 focus = ship.position + Vector3.up * 3f;
+            Vector3 focus = vehicle.position + Vector3.up * 3f;
             transform.SetPositionAndRotation(focus - orbit * Vector3.forward * chaseDistance, orbit);
         }
     }

@@ -111,7 +111,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b93ebef664056c84897e0163676f55a4, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Ship.ShipHelm
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Vehicles.Helm
   throttleNotches:
   - -0.5
   - -0.25
@@ -197,7 +197,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9989d3122e5044448bcca19494b72cb4, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Ship.PartHealth
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Vehicles.PartHealth
   maxHealth: 100
   repairRate: 10
   CurrentHealth: 100

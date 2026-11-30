@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace KeelAndCrown.Ship
+namespace KeelAndCrown.Vehicles
 {
     [CreateAssetMenu(menuName = "Keel & Crown/Ground Handling", fileName = "GroundHandling")]
     public class GroundHandling : ScriptableObject

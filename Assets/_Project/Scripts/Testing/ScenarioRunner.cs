@@ -2,7 +2,7 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 using KeelAndCrown.Parts;
-using KeelAndCrown.Ship;
+using KeelAndCrown.Vehicles;
 using UnityEngine;
 
 namespace KeelAndCrown.Testing
@@ -66,7 +66,7 @@ namespace KeelAndCrown.Testing
         void Apply(in ScenarioCommand c, float t)
         {
             Vehicle vehicle = vehicles[c.vehicle];
-            ShipHelm helm = vehicle.Find<ShipHelm>();
+            Helm helm = vehicle.Find<Helm>();
             switch (c.action)
             {
                 case ScenarioAction.Notch:
@@ -97,7 +97,7 @@ namespace KeelAndCrown.Testing
 
         static PartHealth FindHealth(Vehicle vehicle, string socketName, int copy)
         {
-            foreach (ShipSocket socket in vehicle.Sockets)
+            foreach (VehicleSocket socket in vehicle.Sockets)
                 if (socket.name == socketName && copy < socket.Instances.Count)
                     return socket.Instances[copy].GetComponent<PartHealth>();
             return null;
@@ -116,13 +116,13 @@ namespace KeelAndCrown.Testing
                 string grounded, altitude, lift, thrust;
                 switch (vehicle)
                 {
-                    case AirShip air:
+                    case AirVehicle air:
                         grounded = air.Motor.Grounded ? "1" : "0";
                         altitude = F(air.Motor.Altitude);
                         lift = F(air.Motor.LiftShare);
                         thrust = F(air.Motor.Thrust);
                         break;
-                    case GroundShip ground:
+                    case GroundVehicle ground:
                         grounded = ground.Contacts.ToString(CultureInfo.InvariantCulture);
                         altitude = "";
                         lift = "";

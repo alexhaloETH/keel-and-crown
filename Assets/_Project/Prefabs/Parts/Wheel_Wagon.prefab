@@ -45,7 +45,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9989d3122e5044448bcca19494b72cb4, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Ship.PartHealth
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Vehicles.PartHealth
   maxHealth: 100
   repairRate: 10
   CurrentHealth: 0
@@ -60,7 +60,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2d237dfff576fca4d81ee5989721d549, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Ship.Wheel
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Vehicles.Wheel
   radius: 0.97492796
   steerLock: 25
   spinner: {fileID: 4665340594094289711}

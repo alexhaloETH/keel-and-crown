@@ -1,16 +1,16 @@
 using UnityEngine;
 
-namespace KeelAndCrown.Ship
+namespace KeelAndCrown.Vehicles
 {
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Rigidbody))]
-    // The ship's body: turns stats + controls into how hard the engines push and the cells lift, and applies air drag
-    // and the turn. Knows nothing about parts. Only the AirShip calls Step.
+    // The vehicle's body: turns stats + controls into how hard the engines push and the cells lift, and applies air drag
+    // and the turn. Knows nothing about parts. Only the AirVehicle calls Step.
     public class AirMotor : MonoBehaviour
     {
-        [Tooltip("Height of the ship's origin above the bottom of its keel, m. Altitude is measured from the keel.")]
+        [Tooltip("Height of the vehicle's origin above the bottom of its keel, m. Altitude is measured from the keel.")]
         public float keelDepth = 4f;
-        [Tooltip("Where sideways air pushes, metres above the centre of mass. Higher leans the ship away from a side wind.")]
+        [Tooltip("Where sideways air pushes, metres above the centre of mass. Higher leans the vehicle away from a side wind.")]
         public float dragHeight = 2f;
         [Tooltip("Layers the altitude ray can hit.")]
         public LayerMask groundMask = ~0;

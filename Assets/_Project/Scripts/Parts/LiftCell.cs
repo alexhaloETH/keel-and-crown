@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace KeelAndCrown.Ship
+namespace KeelAndCrown.Vehicles
 {
     public class LiftCell : AirContributor
     {
@@ -15,7 +15,7 @@ namespace KeelAndCrown.Ship
         public override void Push(in AirConditions conditions, float dt)
         {
             float force = conditions.liftShare * lift * Condition * Physics.gravity.magnitude;
-            Ship.PushAt(Vector3.up * force, transform.position);
+            AirVehicle.PushAt(Vector3.up * force, transform.position);
         }
     }
 }

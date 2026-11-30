@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using KeelAndCrown.Ship;
+using KeelAndCrown.Vehicles;
 using KeelAndCrown.Testing;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -114,7 +114,7 @@ namespace KeelAndCrown.EditorTools
                 s.At(1f, b, ScenarioAction.Speed, 12f);
                 s.duration = 10f;
             },
-            ["ship-climb"] = s =>
+            ["skiff-climb"] = s =>
             {
                 int k = s.Skiff("Skiff", 0f, 40f, 0f, 0f);
                 s.At(2f, k, ScenarioAction.Climb, 1f);
@@ -123,13 +123,13 @@ namespace KeelAndCrown.EditorTools
                 s.At(22f, k, ScenarioAction.Climb, 0f);
                 s.duration = 30f;
             },
-            ["ship-cell-loss"] = s =>
+            ["skiff-cell-loss"] = s =>
             {
                 int k = s.Skiff("Skiff", 0f, 60f, 0f, 0f);
                 s.At(5f, k, ScenarioAction.Damage, 100000f, "Socket_LiftCellStarboard");
                 s.duration = 30f;
             },
-            ["ships-headon"] = s =>
+            ["skiffs-headon"] = s =>
             {
                 int a = s.Skiff("SkiffA", 0f, 40f, -60f, 0f);
                 int b = s.Skiff("SkiffB", 0f, 40f, 60f, 180f);
@@ -139,14 +139,14 @@ namespace KeelAndCrown.EditorTools
                 s.At(1f, b, ScenarioAction.Speed, 12f);
                 s.duration = 12f;
             },
-            ["ship-lands-on-wagon"] = s =>
+            ["skiff-lands-on-wagon"] = s =>
             {
                 s.Wagon("Wagon", 0f, 0f, 0f);
                 int k = s.Skiff("Skiff", 0f, 15f, 0f, 0f);
                 s.At(2f, k, ScenarioAction.Climb, -1f);
                 s.duration = 25f;
             },
-            ["ship-rams-wagon"] = s =>
+            ["skiff-rams-wagon"] = s =>
             {
                 s.Wagon("Wagon", 0f, 30f, 90f);
                 int k = s.Skiff("Skiff", 0f, 2f, -40f, 0f);
@@ -154,7 +154,7 @@ namespace KeelAndCrown.EditorTools
                 s.At(1f, k, ScenarioAction.Speed, 12f);
                 s.duration = 10f;
             },
-            ["wagon-under-ship"] = s =>
+            ["wagon-under-skiff"] = s =>
             {
                 int k = s.Skiff("Skiff", 0f, 7f, 30f, 90f);
                 int w = s.Wagon("Wagon", 0f, -20f, 0f);
@@ -184,12 +184,12 @@ namespace KeelAndCrown.EditorTools
         [MenuItem("Boat Game/Scenarios/Wagon Ramp")] static void WagonRamp() => Play("wagon-ramp");
         [MenuItem("Boat Game/Scenarios/Wagons Head-On")] static void WagonsHeadOn() => Play("wagons-headon");
         [MenuItem("Boat Game/Scenarios/Wagons T-Bone")] static void WagonsTBone() => Play("wagons-tbone");
-        [MenuItem("Boat Game/Scenarios/Ship Climb")] static void ShipClimb() => Play("ship-climb");
-        [MenuItem("Boat Game/Scenarios/Ship Cell Loss")] static void ShipCellLoss() => Play("ship-cell-loss");
-        [MenuItem("Boat Game/Scenarios/Ships Head-On")] static void ShipsHeadOn() => Play("ships-headon");
-        [MenuItem("Boat Game/Scenarios/Ship Lands On Wagon")] static void ShipLandsOnWagon() => Play("ship-lands-on-wagon");
-        [MenuItem("Boat Game/Scenarios/Ship Rams Wagon")] static void ShipRamsWagon() => Play("ship-rams-wagon");
-        [MenuItem("Boat Game/Scenarios/Wagon Under Ship")] static void WagonUnderShip() => Play("wagon-under-ship");
+        [MenuItem("Boat Game/Scenarios/Skiff Climb")] static void SkiffClimb() => Play("skiff-climb");
+        [MenuItem("Boat Game/Scenarios/Skiff Cell Loss")] static void SkiffCellLoss() => Play("skiff-cell-loss");
+        [MenuItem("Boat Game/Scenarios/Skiffs Head-On")] static void SkiffsHeadOn() => Play("skiffs-headon");
+        [MenuItem("Boat Game/Scenarios/Skiff Lands On Wagon")] static void SkiffLandsOnWagon() => Play("skiff-lands-on-wagon");
+        [MenuItem("Boat Game/Scenarios/Skiff Rams Wagon")] static void SkiffRamsWagon() => Play("skiff-rams-wagon");
+        [MenuItem("Boat Game/Scenarios/Wagon Under Skiff")] static void WagonUnderSkiff() => Play("wagon-under-skiff");
 
         static void Play(string name)
         {

@@ -37,7 +37,7 @@ namespace KeelAndCrown.World
         public float gustRate = 0.12f;
 
         [Header("Tilt")]
-        [Tooltip("How far the flow tilts up or down, ± degrees. Rising air lifts the ship, sinking air drops it.")]
+        [Tooltip("How far the flow tilts up or down, ± degrees. Rising air lifts the vehicle, sinking air drops it.")]
         public float tiltVariance = 15f;
         [Tooltip("How many times smaller tilt features are than the swirls.")]
         public float tiltDetail = 3f;

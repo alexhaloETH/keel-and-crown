@@ -1,11 +1,11 @@
 using KeelAndCrown.Parts;
 using UnityEngine;
 
-namespace KeelAndCrown.Ship
+namespace KeelAndCrown.Vehicles
 {
     [DefaultExecutionOrder(-110)]
     [DisallowMultipleComponent]
-    public class ShipHelm : ShipPart
+    public class Helm : VehiclePart
     {
         public float[] throttleNotches = { -0.5f, -0.25f, 0f, 0.25f, 0.5f, 0.75f, 1f };
         public string[] notchNames = { "Half astern", "Slow astern", "Stop", "Slow ahead", "Half ahead", "Three-quarters", "Full ahead" };

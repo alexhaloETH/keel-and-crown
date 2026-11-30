@@ -1,13 +1,13 @@
 using UnityEngine;
 
-namespace KeelAndCrown.Ship
+namespace KeelAndCrown.Vehicles
 {
     [DisallowMultipleComponent]
     public class DeckArea : MonoBehaviour
     {
-        [Tooltip("Walkable outline in the ship's local x/z, counter-clockwise seen from above.")]
+        [Tooltip("Walkable outline in the vehicle's local x/z, counter-clockwise seen from above.")]
         public Vector2[] outline = new Vector2[0];
-        [Tooltip("Height of the deck surface in the ship's local space.")]
+        [Tooltip("Height of the deck surface in the vehicle's local space.")]
         public float deckHeight;
 
         public Vector2 Clamp(Vector2 point, float radius)

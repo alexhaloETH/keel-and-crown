@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 21bfa97c77596284ea6d2678694b5913, type: 3}
-  m_Name: AirCell_Standard
+  m_Name: LiftCell_Standard
   m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Parts.PartDefinition
-  displayName: AirCell
+  displayName: Standard Lift Cell
   prefab: {fileID: 4974154741431661363, guid: eb21fc063355a0a4dab3c695ed2e47e1, type: 3}
   fits:
   - {fileID: 11400000, guid: 1e13bf06d4e9a904888fc0169787bc4a, type: 2}

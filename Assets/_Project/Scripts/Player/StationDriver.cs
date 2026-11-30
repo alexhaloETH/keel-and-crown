@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using KeelAndCrown.Parts;
-using KeelAndCrown.Ship;
+using KeelAndCrown.Vehicles;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace KeelAndCrown.Player
 {
-    public abstract class StationDriver : ShipPart
+    public abstract class StationDriver : VehiclePart
     {
         [Tooltip("Shown in the prompt as \"E  <label>\".")]
         public string label = "use";

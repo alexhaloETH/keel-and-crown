@@ -1,10 +1,10 @@
-using KeelAndCrown.Ship;
+using KeelAndCrown.Vehicles;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace KeelAndCrown.Player
 {
-    [RequireComponent(typeof(ShipHelm))]
+    [RequireComponent(typeof(Helm))]
     public class HelmInput : StationDriver
     {
         public InputActionReference look;
@@ -13,7 +13,7 @@ namespace KeelAndCrown.Player
         public InputActionReference throttleUp;
         public InputActionReference throttleDown;
 
-        [SerializeField] ShipHelm _helm;
+        [SerializeField] Helm _helm;
         DeckPlayer _player;
 
         public override InputActionMap Map => rudder.action.actionMap;

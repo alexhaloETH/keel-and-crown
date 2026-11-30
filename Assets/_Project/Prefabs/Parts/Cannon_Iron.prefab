@@ -46,7 +46,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f3826a64c90bf85478f9b15f5794c2b3, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Ship.Cannon
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Vehicles.Cannon
   yoke: {fileID: 4942745045874004436}
   barrel: {fileID: 1267450091701068651}
   muzzle: {fileID: 4558426245155292641}

@@ -105,7 +105,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ffed8cc5d1e635445918a1c6b96b1be4, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Parts.ShipSocket
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Parts.VehicleSocket
   vehicle: {fileID: 3018581232442037988}
   type: {fileID: 11400000, guid: ea75ee8685d07c5449f91152d453273f, type: 2}
   startingPart: {fileID: 11400000, guid: 0fec49eb11096e1489e4528e5b48a728, type: 2}
@@ -161,7 +161,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 61bb303dddf60c94b9eca84bfcdc6714, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Ship.GroundMotor
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Vehicles.GroundMotor
   groundMask:
     serializedVersion: 2
     m_Bits: 4294967295
@@ -177,7 +177,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 64e3a54318a579144977c034fa74e1eb, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Ship.GroundShip
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Vehicles.GroundVehicle
   sockets:
   - {fileID: 7889168828858494470}
   - {fileID: 3701981756318640438}
@@ -201,7 +201,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6279c1f25e2ff9d42ad9392a5c78ee1f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Ship.DeckArea
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Vehicles.DeckArea
   outline:
   - {x: -2.2, y: -6.6999993}
   - {x: 2.2, y: -6.6999993}
@@ -220,7 +220,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ad1e729e95f06bd44b3ffcf6fa15ec26, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.UI.GroundReadout
-  ship: {fileID: 3018581232442037988}
+  vehicle: {fileID: 3018581232442037988}
   show: 1
 --- !u!54 &1652893883889728332
 Rigidbody:
@@ -281,7 +281,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e47ece1bd4a23cd43ae8be41a2508dde, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Ship.ImpactDamage
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Vehicles.ImpactDamage
   vehicle: {fileID: 3018581232442037988}
   threshold: 3
   damagePerSpeed: 10
@@ -428,7 +428,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ffed8cc5d1e635445918a1c6b96b1be4, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Parts.ShipSocket
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Parts.VehicleSocket
   vehicle: {fileID: 3018581232442037988}
   type: {fileID: 11400000, guid: ea75ee8685d07c5449f91152d453273f, type: 2}
   startingPart: {fileID: 11400000, guid: 0fec49eb11096e1489e4528e5b48a728, type: 2}
@@ -564,7 +564,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ffed8cc5d1e635445918a1c6b96b1be4, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Parts.ShipSocket
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Parts.VehicleSocket
   vehicle: {fileID: 3018581232442037988}
   type: {fileID: 11400000, guid: 4b6f4cb88b92da44aa5f5000c3aef8a0, type: 2}
   startingPart: {fileID: 11400000, guid: 955c8ab7ea882054098952694c9db8a8, type: 2}
@@ -612,7 +612,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ffed8cc5d1e635445918a1c6b96b1be4, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Parts.ShipSocket
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Parts.VehicleSocket
   vehicle: {fileID: 3018581232442037988}
   type: {fileID: 11400000, guid: 56b9fced208e88a4bb642b86517b60a4, type: 2}
   startingPart: {fileID: 11400000, guid: a87414a0f669f9e4795d2e9797b8c41b, type: 2}

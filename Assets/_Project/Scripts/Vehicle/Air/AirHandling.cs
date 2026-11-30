@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace KeelAndCrown.Ship
+namespace KeelAndCrown.Vehicles
 {
     [CreateAssetMenu(menuName = "Keel & Crown/Air Handling", fileName = "AirHandling")]
     public class AirHandling : ScriptableObject
@@ -10,7 +10,7 @@ namespace KeelAndCrown.Ship
         public float forwardDrag = 0.05f;
         [Tooltip("How quickly sideways slip through the air dies away, 1/s. Lower drifts more.")]
         public float sideGrip = 0.5f;
-        [Tooltip("How quickly climbing or sinking through the air dies away, 1/s. Sets how slowly a ship short of lift sinks.")]
+        [Tooltip("How quickly climbing or sinking through the air dies away, 1/s. Sets how slowly a vehicle short of lift sinks.")]
         public float verticalDrag = 0.75f;
 
         [Header("Turning")]

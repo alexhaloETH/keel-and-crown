@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using KeelAndCrown.Parts;
 using UnityEngine;
 
-namespace KeelAndCrown.Ship
+namespace KeelAndCrown.Vehicles
 {
     [RequireComponent(typeof(Vehicle))]
     public class ImpactDamage : MonoBehaviour
@@ -29,7 +29,7 @@ namespace KeelAndCrown.Ship
         void Collect()
         {
             _parts.Clear();
-            foreach (ShipSocket socket in vehicle.Sockets)
+            foreach (VehicleSocket socket in vehicle.Sockets)
                 foreach (GameObject instance in socket.Instances)
                     _parts.AddRange(instance.GetComponentsInChildren<PartHealth>());
         }

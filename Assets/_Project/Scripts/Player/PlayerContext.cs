@@ -1,6 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using KeelAndCrown.Ship;
+using KeelAndCrown.Vehicles;
 
 namespace KeelAndCrown.Player
 {
@@ -202,7 +202,7 @@ namespace KeelAndCrown.Player
             Vector2 playerPos = _player.Position;
             foreach (StationDriver station in StationDriver.All)
             {
-                if (station.Vehicle == null || station.Vehicle.transform != _player.ship)
+                if (station.Vehicle == null || station.Vehicle.transform != _player.vehicle)
                     continue;
                 float distSq = (playerPos - _player.LocalPosition(station.Stand.position)).sqrMagnitude;
                 if (distSq <= bestDistSq )
