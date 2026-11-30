@@ -37,6 +37,54 @@ Transform:
   - {fileID: 4628467210198966049}
   m_Father: {fileID: 1742999840075155216}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1304316879465224377
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5821571027305312405}
+  - component: {fileID: 77201064382059198}
+  m_Layer: 0
+  m_Name: Socket_Engine
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5821571027305312405
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1304316879465224377}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: -1, z: -9.08}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6121809962582745072}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &77201064382059198
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1304316879465224377}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ffed8cc5d1e635445918a1c6b96b1be4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Parts.ShipSocket
+  vehicle: {fileID: 2382404992306151092}
+  type: {fileID: 11400000, guid: 53102fee4b6c8de4daca333de9d447b5, type: 2}
+  startingPart: {fileID: 11400000, guid: c1940178a1cebca458be0a0c587f1e0c, type: 2}
+  OverridingParts: []
 --- !u!1 &1823367825692112229
 GameObject:
   m_ObjectHideFlags: 0
@@ -81,7 +129,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ffed8cc5d1e635445918a1c6b96b1be4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Parts.ShipSocket
-  vessel: {fileID: 2382404992306151092}
+  vehicle: {fileID: 2382404992306151092}
   type: {fileID: 11400000, guid: 1e13bf06d4e9a904888fc0169787bc4a, type: 2}
   startingPart: {fileID: 11400000, guid: c4ec4cf30f1af6c49b180b4ce7207b0c, type: 2}
   OverridingParts: []
@@ -120,6 +168,7 @@ Transform:
   - {fileID: 4662570599658087112}
   - {fileID: 1802860667670261238}
   - {fileID: 1484971749048249514}
+  - {fileID: 5821571027305312405}
   m_Father: {fileID: 1742999840075155216}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2682141095319031812
@@ -166,7 +215,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ffed8cc5d1e635445918a1c6b96b1be4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Parts.ShipSocket
-  vessel: {fileID: 2382404992306151092}
+  vehicle: {fileID: 2382404992306151092}
   type: {fileID: 11400000, guid: 56b9fced208e88a4bb642b86517b60a4, type: 2}
   startingPart: {fileID: 11400000, guid: a87414a0f669f9e4795d2e9797b8c41b, type: 2}
   OverridingParts: []
@@ -214,7 +263,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ffed8cc5d1e635445918a1c6b96b1be4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Parts.ShipSocket
-  vessel: {fileID: 2382404992306151092}
+  vehicle: {fileID: 2382404992306151092}
   type: {fileID: 11400000, guid: ea75ee8685d07c5449f91152d453273f, type: 2}
   startingPart: {fileID: 11400000, guid: 0fec49eb11096e1489e4528e5b48a728, type: 2}
   OverridingParts: []
@@ -262,7 +311,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ffed8cc5d1e635445918a1c6b96b1be4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Parts.ShipSocket
-  vessel: {fileID: 2382404992306151092}
+  vehicle: {fileID: 2382404992306151092}
   type: {fileID: 11400000, guid: 1e13bf06d4e9a904888fc0169787bc4a, type: 2}
   startingPart: {fileID: 11400000, guid: c4ec4cf30f1af6c49b180b4ce7207b0c, type: 2}
   OverridingParts: []
@@ -279,6 +328,8 @@ GameObject:
   - component: {fileID: 3597736754181475907}
   - component: {fileID: 1992098997259464369}
   - component: {fileID: 2382404992306151092}
+  - component: {fileID: 5687394000996516524}
+  - component: {fileID: 6256248836461680829}
   m_Layer: 0
   m_Name: Skiff
   m_TagString: Untagged
@@ -315,8 +366,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5ce087b81b99bdf42aa3b159925352d6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Ship.ShipMotor
-  groundAltitude: 4
-  interpolate: 1
+  keelDepth: 3.8
+  dragHeight: 2
+  groundMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  body: {fileID: 5687394000996516524}
 --- !u!114 &3597736754181475907
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -329,7 +384,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8cbdb2e47a0ec0348be36fb9eb650c83, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.UI.FlightReadout
-  vessel: {fileID: 2382404992306151092}
+  ship: {fileID: 2382404992306151092}
   show: 1
 --- !u!114 &1992098997259464369
 MonoBehaviour:
@@ -362,8 +417,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9115847e8eebb704faa8b669a232ca74, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Ship.Vessel
-  handling: {fileID: 11400000, guid: be864cbf6fb242e3b19e7fa0b3352d9d, type: 2}
-  motor: {fileID: 7457297920622876801}
   sockets:
   - {fileID: 7768110865375773985}
   - {fileID: 9162680456394756533}
@@ -371,6 +424,60 @@ MonoBehaviour:
   - {fileID: 9210126553430527097}
   - {fileID: 4199185720855919906}
   - {fileID: 3999903677331465808}
+  - {fileID: 77201064382059198}
+  hullMass: 900
+  centerOfMass: {x: 0, y: -1.9, z: -0.14000034}
+  body: {fileID: 5687394000996516524}
+  handling: {fileID: 11400000, guid: be864cbf6fb242e3b19e7fa0b3352d9d, type: 2}
+  motor: {fileID: 7457297920622876801}
+--- !u!54 &5687394000996516524
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6152686962611499084}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 1
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 1
+  m_Constraints: 0
+  m_CollisionDetection: 2
+--- !u!65 &6256248836461680829
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6152686962611499084}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 5.06, y: 8.54, z: 17.279999}
+  m_Center: {x: 0, y: 0.47000003, z: -0.14000034}
 --- !u!1 &6201102730287856184
 GameObject:
   m_ObjectHideFlags: 0
@@ -415,7 +522,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ffed8cc5d1e635445918a1c6b96b1be4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Parts.ShipSocket
-  vessel: {fileID: 2382404992306151092}
+  vehicle: {fileID: 2382404992306151092}
   type: {fileID: 11400000, guid: ea75ee8685d07c5449f91152d453273f, type: 2}
   startingPart: {fileID: 11400000, guid: d2482cd8d9bd9cf40bade84dc5d2e06f, type: 2}
   OverridingParts: []
@@ -463,7 +570,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ffed8cc5d1e635445918a1c6b96b1be4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Parts.ShipSocket
-  vessel: {fileID: 2382404992306151092}
+  vehicle: {fileID: 2382404992306151092}
   type: {fileID: 11400000, guid: 73db69c0c5c4b704a97ed7aa00e121b7, type: 2}
   startingPart: {fileID: 11400000, guid: 67a018832cf2ea84d8104dad9719b825, type: 2}
   OverridingParts: []

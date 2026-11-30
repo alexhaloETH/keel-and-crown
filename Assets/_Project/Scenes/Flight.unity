@@ -641,6 +641,8 @@ MonoBehaviour:
   gustCellSize: 80
   gustRate: 0.12
   tiltVariance: 15
+  tiltDetail: 3
+  tiltPace: 4
   drawField: 1
   gizmoGrid: 15
   gizmoSpacing: 40
@@ -698,6 +700,10 @@ PrefabInstance:
     - target: {fileID: 6152686962611499084, guid: 5509f5729dd4e464a8bc980337e9653d, type: 3}
       propertyPath: m_Name
       value: Skiff
+      objectReference: {fileID: 0}
+    - target: {fileID: 7768110865375773985, guid: 5509f5729dd4e464a8bc980337e9653d, type: 3}
+      propertyPath: overrides.Array.size
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 9162680456394756533, guid: 5509f5729dd4e464a8bc980337e9653d, type: 3}
       propertyPath: startingPart

@@ -17,3 +17,4 @@ MonoBehaviour:
   fits:
   - {fileID: 11400000, guid: 1e13bf06d4e9a904888fc0169787bc4a, type: 2}
   Id: 1
+  mass: 25

@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 21bfa97c77596284ea6d2678694b5913, type: 3}
+  m_Name: Engine_Wagon
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Parts.PartDefinition
+  displayName: Wagon Engine
+  prefab: {fileID: 2583341667284536570, guid: 4c577d573a6b06848a6585eee1b8737e, type: 3}
+  fits:
+  - {fileID: 11400000, guid: 4b6f4cb88b92da44aa5f5000c3aef8a0, type: 2}
+  Id: 7
+  mass: 250

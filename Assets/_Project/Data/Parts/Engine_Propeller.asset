@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 21bfa97c77596284ea6d2678694b5913, type: 3}
+  m_Name: Engine_Propeller
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Parts.PartDefinition
+  displayName: Propeller Engine
+  prefab: {fileID: 1333388149870884921, guid: 6dd222e51a39264438f6d751e4bd8240, type: 3}
+  fits:
+  - {fileID: 11400000, guid: 53102fee4b6c8de4daca333de9d447b5, type: 2}
+  Id: 8
+  mass: 75

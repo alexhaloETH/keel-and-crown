@@ -57,8 +57,11 @@ namespace KeelAndCrown.Ship
 
         float LiftFor(float targetClimb, float climb, in AirStats s, float mass, float gravity)
         {
-            // TODO
-            return mass / s.lift;
+            float available = s.lift * gravity;
+            float weight = mass * gravity;
+            float change = mass * (targetClimb - climb) * s.climbResponse;
+            float drag = mass * s.verticalDrag * targetClimb;
+            return (weight + change + drag) / available;
         }
 
         float EngineThrust(in AirStats s, float throttle)

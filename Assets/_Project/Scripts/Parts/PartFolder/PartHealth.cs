@@ -7,8 +7,7 @@ namespace KeelAndCrown.Ship
         public float maxHealth = 100f;
         public float repairRate = 10f;
         public bool Invulnerable { get; private set; }
-        // public float CurrentHealth { get; private set; }
-        public float CurrentHealth;
+        public float CurrentHealth { get; private set; }
         public float HealthRatio => maxHealth > 0 ? CurrentHealth / maxHealth : 0f;
         public bool IsFunctional => HealthRatio > 0f;
         public bool IsRepairing { get; private set; }

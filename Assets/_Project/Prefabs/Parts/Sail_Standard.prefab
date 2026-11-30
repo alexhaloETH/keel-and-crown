@@ -62,7 +62,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 793cc1b2dcb77e74bb9c14cced6302d8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Ship.SailContributor
-  thrust: 0.15
+  thrust: 150
   health: {fileID: 3412218895973466383}
 --- !u!1 &4490165934260993884
 GameObject:
