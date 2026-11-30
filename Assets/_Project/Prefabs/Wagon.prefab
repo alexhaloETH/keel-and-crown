@@ -125,6 +125,7 @@ GameObject:
   - component: {fileID: 6449682786023335152}
   - component: {fileID: 1652893883889728332}
   - component: {fileID: 7483762893905692468}
+  - component: {fileID: 6246238977866390053}
   m_Layer: 0
   m_Name: Wagon
   m_TagString: Untagged
@@ -186,6 +187,7 @@ MonoBehaviour:
   hullMass: 2000
   centerOfMass: {x: 0, y: -3.1500006, z: 1.0250001}
   body: {fileID: 1652893883889728332}
+  deck: {fileID: 2124553098152119540}
   handling: {fileID: 11400000, guid: 03f67003eba6616409a6f811e4b1bcf2, type: 2}
   motor: {fileID: 39141276889623815}
 --- !u!114 &2124553098152119540
@@ -268,6 +270,22 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 5, y: 1.3692653, z: 16.05}
   m_Center: {x: 0, y: -0.68463194, z: 1.0249996}
+--- !u!114 &6246238977866390053
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1813487595787896536}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e47ece1bd4a23cd43ae8be41a2508dde, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Ship.ImpactDamage
+  vehicle: {fileID: 3018581232442037988}
+  threshold: 3
+  damagePerSpeed: 10
+  reach: 6
 --- !u!1 &1820758574662357185
 GameObject:
   m_ObjectHideFlags: 0

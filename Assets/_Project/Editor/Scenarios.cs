@@ -36,11 +36,6 @@ namespace KeelAndCrown.EditorTools
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
                 go.name = name;
                 go.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, heading, 0f));
-                if (!go.TryGetComponent(out ImpactDamage _))
-                {
-                    go.AddComponent<ImpactDamage>().Wire();
-                    Debug.LogWarning($"[Scenario] {path} has no ImpactDamage; fitted one for this run.");
-                }
                 vehicles.Add(go.GetComponent<Vehicle>());
                 return vehicles.Count - 1;
             }

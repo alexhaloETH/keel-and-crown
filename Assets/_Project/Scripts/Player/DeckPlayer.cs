@@ -26,6 +26,14 @@ namespace KeelAndCrown.Player
 
         void Awake() => Position = Keep(startPosition);
 
+        public void Board(Transform newShip, DeckArea newDeck)
+        {
+            ship = newShip;
+            deck = newDeck;
+            Position = Keep(startPosition);
+            SetView(0f, 0f);
+        }
+
         public void Walk(Vector2 input, float dt)
         {
             Vector3 dir = Quaternion.Euler(0f, ViewYaw, 0f) * new Vector3(input.x, 0f, input.y);

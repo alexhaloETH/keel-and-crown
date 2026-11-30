@@ -330,6 +330,7 @@ GameObject:
   - component: {fileID: 2382404992306151092}
   - component: {fileID: 5687394000996516524}
   - component: {fileID: 6256248836461680829}
+  - component: {fileID: 8599578113814272923}
   m_Layer: 0
   m_Name: Skiff
   m_TagString: Untagged
@@ -428,6 +429,7 @@ MonoBehaviour:
   hullMass: 900
   centerOfMass: {x: 0, y: -1.9, z: -0.14000034}
   body: {fileID: 5687394000996516524}
+  deck: {fileID: 1992098997259464369}
   handling: {fileID: 11400000, guid: be864cbf6fb242e3b19e7fa0b3352d9d, type: 2}
   motor: {fileID: 7457297920622876801}
 --- !u!54 &5687394000996516524
@@ -478,6 +480,22 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 5.06, y: 8.54, z: 17.279999}
   m_Center: {x: 0, y: 0.47000003, z: -0.14000034}
+--- !u!114 &8599578113814272923
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6152686962611499084}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e47ece1bd4a23cd43ae8be41a2508dde, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Ship.ImpactDamage
+  vehicle: {fileID: 2382404992306151092}
+  threshold: 3
+  damagePerSpeed: 10
+  reach: 6
 --- !u!1 &6201102730287856184
 GameObject:
   m_ObjectHideFlags: 0

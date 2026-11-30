@@ -16,9 +16,12 @@ namespace KeelAndCrown.Ship
         public Vector3 centerOfMass;
         [Tooltip("Filled by Wire Hull. Empty on a vehicle that doesn't use physics.")]
         [SerializeField] Rigidbody body;
+        [Tooltip("The walkable deck on this hull. Filled by Wire Hull.")]
+        [SerializeField] DeckArea deck;
 
         public IReadOnlyList<ShipSocket> Sockets => sockets;
         public Rigidbody Body => body;
+        public DeckArea Deck => deck;
         public float Mass => body != null ? body.mass : hullMass;
         public float Throttle { get; private set; }
         public float Steer { get; private set; }
@@ -80,6 +83,7 @@ namespace KeelAndCrown.Ship
         public void WireHull()
         {
             body = GetComponent<Rigidbody>();
+            deck = GetComponent<DeckArea>();
             WireMotor();
             sockets = GetComponentsInChildren<ShipSocket>(true);
             foreach (ShipSocket socket in sockets)

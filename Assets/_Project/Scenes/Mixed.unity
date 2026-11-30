@@ -155,6 +155,7 @@ MonoBehaviour:
   move: {fileID: -1680190386980627800, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   look: {fileID: -5630151704836100654, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   reach: 2
+  boardTarget: {fileID: 1236445899}
 --- !u!114 &255439349
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -592,6 +593,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 5509f5729dd4e464a8bc980337e9653d, type: 3}
+--- !u!114 &1236445899 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2382404992306151092, guid: 5509f5729dd4e464a8bc980337e9653d, type: 3}
+  m_PrefabInstance: {fileID: 1236445898}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9115847e8eebb704faa8b669a232ca74, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Ship.Vessel
 --- !u!1 &1242902668
 GameObject:
   m_ObjectHideFlags: 0

@@ -16,6 +16,8 @@ namespace KeelAndCrown.Player
         public InputActionReference look;
         [Tooltip("How close you must be to a station's stand point to use it, m.")]
         public float reach = 2f;
+        [Tooltip("Debug: in Play mode, right-click this component and pick Board Target to move onto this vehicle.")]
+        public Vehicle boardTarget;
 
         public StationDriver Station { get; private set; }
         public bool MenuOpen { get; private set; }
@@ -148,6 +150,26 @@ namespace KeelAndCrown.Player
             Apply();
         }
 
+        public void Board(Vehicle vehicle)
+        {
+            if (Station != null)
+                Leave();
+            if (_repairingPart != null)
+            {
+                _repairingPart.StopRepair();
+                _repairingPart = null;
+            }
+            _nearest = null;
+            _player.Board(vehicle.transform, vehicle.Deck);
+        }
+
+        [ContextMenu("Board Target")]
+        void BoardTarget()
+        {
+            if (Application.isPlaying && boardTarget != null)
+                Board(boardTarget);
+        }
+
         void SetMenu(bool open)
         {
             MenuOpen = open;
@@ -180,6 +202,8 @@ namespace KeelAndCrown.Player
             Vector2 playerPos = _player.Position;
             foreach (StationDriver station in StationDriver.All)
             {
+                if (station.Vehicle == null || station.Vehicle.transform != _player.ship)
+                    continue;
                 float distSq = (playerPos - _player.LocalPosition(station.Stand.position)).sqrMagnitude;
                 if (distSq <= bestDistSq )
                 {

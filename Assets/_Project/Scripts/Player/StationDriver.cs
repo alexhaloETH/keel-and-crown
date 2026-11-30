@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 
 namespace KeelAndCrown.Player
 {
-    public abstract class StationDriver : MonoBehaviour
+    public abstract class StationDriver : ShipPart
     {
         [Tooltip("Shown in the prompt as \"E  <label>\".")]
         public string label = "use";
