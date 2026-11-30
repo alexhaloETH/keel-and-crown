@@ -26,14 +26,15 @@ namespace KeelAndCrown.EditorTools
             public float clipPitch = 15f;
             public bool clipYawFollowsHeading;
 
-            public int Wagon(string name, float x, float z, float heading, float ground = 0f) =>
-                Spawn("Prefabs/Wagon.prefab", name, new Vector3(x, ground + WagonSpawnHeight, z), heading);
+            public int Wagon(string name, float x, float z, float heading, float ground = 0f, string prefab = "Wagon") =>
+                Spawn($"Prefabs/{prefab}.prefab", name, new Vector3(x, ground + WagonSpawnHeight, z), heading);
 
-            public int Skiff(string name, float x, float altitude, float z, float heading)
+            public int Skiff(string name, float x, float altitude, float z, float heading, string prefab = "Skiff")
             {
-                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Root + "Prefabs/Skiff.prefab");
-                float keel = prefab.GetComponent<AirMotor>().keelDepth;
-                return Spawn("Prefabs/Skiff.prefab", name, new Vector3(x, altitude + keel, z), heading);
+                string path = $"Prefabs/{prefab}.prefab";
+                var asset = AssetDatabase.LoadAssetAtPath<GameObject>(Root + path);
+                float keel = asset.GetComponent<AirMotor>().keelDepth;
+                return Spawn(path, name, new Vector3(x, altitude + keel, z), heading);
             }
 
             int Spawn(string path, string name, Vector3 at, float heading)
@@ -187,6 +188,31 @@ namespace KeelAndCrown.EditorTools
                 s.At(1f, w, ScenarioAction.Speed, 10f);
                 s.duration = 12f;
             },
+            ["warwagon-drive"] = s =>
+            {
+                int w = s.Wagon("WarWagon", 0f, 0f, 0f, prefab: "WarWagon");
+                s.At(0.2f, w, ScenarioAction.Notch, 6f);
+                s.At(6f, w, ScenarioAction.Rudder, 1f);
+                s.At(10f, w, ScenarioAction.Rudder, 0f);
+                s.duration = 16f;
+            },
+            ["gunship-climb"] = s =>
+            {
+                int k = s.Skiff("Gunship", 0f, 40f, 0f, 0f, "Gunship");
+                s.At(2f, k, ScenarioAction.Climb, 1f);
+                s.At(10f, k, ScenarioAction.Climb, 0f);
+                s.At(16f, k, ScenarioAction.Climb, -1f);
+                s.At(22f, k, ScenarioAction.Climb, 0f);
+                s.duration = 30f;
+            },
+            ["gunship-rams-warwagon"] = s =>
+            {
+                s.Wagon("WarWagon", 0f, 30f, 90f, prefab: "WarWagon");
+                int k = s.Skiff("Gunship", 0f, 2f, -40f, 0f, "Gunship");
+                s.At(0.2f, k, ScenarioAction.Notch, 6f);
+                s.At(1f, k, ScenarioAction.Speed, 12f);
+                s.duration = 10f;
+            },
         };
 
         public static void Run()
@@ -216,6 +242,9 @@ namespace KeelAndCrown.EditorTools
         [MenuItem("Boat Game/Scenarios/Skiff Lands On Wagon")] static void SkiffLandsOnWagon() => Play("skiff-lands-on-wagon");
         [MenuItem("Boat Game/Scenarios/Skiff Rams Wagon")] static void SkiffRamsWagon() => Play("skiff-rams-wagon");
         [MenuItem("Boat Game/Scenarios/Wagon Under Skiff")] static void WagonUnderSkiff() => Play("wagon-under-skiff");
+        [MenuItem("Boat Game/Scenarios/War Wagon Drive")] static void WarWagonDrive() => Play("warwagon-drive");
+        [MenuItem("Boat Game/Scenarios/Gunship Climb")] static void GunshipClimb() => Play("gunship-climb");
+        [MenuItem("Boat Game/Scenarios/Gunship Rams War Wagon")] static void GunshipRamsWarWagon() => Play("gunship-rams-warwagon");
 
         static void Play(string name)
         {
