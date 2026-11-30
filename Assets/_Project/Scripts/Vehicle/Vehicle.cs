@@ -71,6 +71,15 @@ namespace KeelAndCrown.Ship
             return null;
         }
 
+        public void FindAll<T>(List<T> results) where T : class
+        {
+            results.Clear();
+            foreach (ShipSocket socket in sockets)
+                foreach (ShipPart part in socket.Parts)
+                    if (part is T match)
+                        results.Add(match);
+        }
+
         public void SetControls(float throttle, float steer, float climb)
         {
             Throttle = Mathf.Clamp(throttle, -1f, 1f);
