@@ -1,10 +1,8 @@
 using System.IO;
-using KeelAndCrown.Player;
-using KeelAndCrown.Vehicles;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace KeelAndCrown.Testing
+namespace KeelAndCrown.Clips
 {
     public class ClipCapture : MonoBehaviour
     {
@@ -18,8 +16,10 @@ namespace KeelAndCrown.Testing
         public int width = 1920;
         public int height = 1080;
         [Range(1, 100)] public int quality = 95;
-        [Tooltip("Rides on this vehicle at its helm, first person, instead of following from outside.")]
-        public Vehicle rideOn;
+        [Tooltip("Rides on this transform, first person, looking along its forward, instead of following from outside.")]
+        public Transform rideOn;
+        [Tooltip("Where to stand on rideOn, in its local space.")]
+        public Vector3 standPoint;
         public float eyeHeight = 1.7f;
         [Tooltip("How far the deck view looks down, in degrees.")]
         public float lookDown;
@@ -42,7 +42,6 @@ namespace KeelAndCrown.Testing
 
         RenderTexture _target;
         Texture2D _readback;
-        Transform _stand;
         Vector3 _focus;
         float _distance;
         float _distanceVelocity;
@@ -57,6 +56,8 @@ namespace KeelAndCrown.Testing
             _readback = new Texture2D(width, height, TextureFormat.RGB24, false);
             view.targetTexture = _target;
             view.enabled = false;
+            if (rideOn != null)
+                view.fieldOfView = deckFieldOfView;
             Directory.CreateDirectory(framesPath);
             if (ground != null)
                 ground.material = Checker(ground);
@@ -65,19 +66,9 @@ namespace KeelAndCrown.Testing
             Place();
         }
 
-        void Start()
-        {
-            if (rideOn != null)
-            {
-                StationDriver helm = rideOn.Find<HelmInput>();
-                _stand = helm != null ? helm.Stand : rideOn.transform;
-                view.fieldOfView = deckFieldOfView;
-            }
-        }
-
         void LateUpdate()
         {
-            if (_stand != null)
+            if (rideOn != null)
                 Ride();
             else
             {
@@ -92,9 +83,8 @@ namespace KeelAndCrown.Testing
 
         void Ride()
         {
-            Transform deck = rideOn.transform;
-            Quaternion look = Quaternion.LookRotation(deck.forward, deck.up) * Quaternion.Euler(lookDown, 0f, 0f);
-            view.transform.SetPositionAndRotation(_stand.position + deck.up * eyeHeight, look);
+            Quaternion look = Quaternion.LookRotation(rideOn.forward, rideOn.up) * Quaternion.Euler(lookDown, 0f, 0f);
+            view.transform.SetPositionAndRotation(rideOn.TransformPoint(standPoint) + rideOn.up * eyeHeight, look);
         }
 
         float Heading() => yawFollowsHeading ? yaw + targets[0].eulerAngles.y : yaw;

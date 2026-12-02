@@ -1,4 +1,7 @@
 using System.Collections.Generic;
+using KeelAndCrown.Clips;
+using KeelAndCrown.Parts;
+using KeelAndCrown.Player;
 using KeelAndCrown.Vehicles;
 using KeelAndCrown.Testing;
 using UnityEditor;
@@ -258,11 +261,28 @@ namespace KeelAndCrown.EditorTools
                 capture.pitch = setup.clipPitch;
                 capture.yawFollowsHeading = setup.clipYawFollowsHeading;
                 if (view == "deck")
-                    capture.rideOn = setup.vehicles[0];
+                {
+                    capture.rideOn = setup.vehicles[0].transform;
+                    capture.standPoint = HelmStand(setup.vehicles[0]);
+                }
             }
 
             System.IO.Directory.CreateDirectory(Root + "Tests");
             EditorSceneManager.SaveScene(scene, ScenePath);
+        }
+
+        static Vector3 HelmStand(Vehicle vehicle)
+        {
+            foreach (VehicleSocket socket in vehicle.GetComponentsInChildren<VehicleSocket>())
+            {
+                GameObject part = socket.startingPart != null ? socket.startingPart.prefab : null;
+                HelmInput helm = part != null ? part.GetComponent<HelmInput>() : null;
+                if (helm == null)
+                    continue;
+                Vector3 inPart = Vector3.Scale(part.transform.localScale, part.transform.InverseTransformPoint(helm.Stand.position));
+                return vehicle.transform.InverseTransformPoint(socket.transform.TransformPoint(inPart));
+            }
+            return Vector3.zero;
         }
 
         static string Arg(string key)
