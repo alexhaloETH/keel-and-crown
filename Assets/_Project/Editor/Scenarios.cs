@@ -19,6 +19,8 @@ namespace KeelAndCrown.EditorTools
             public readonly List<Vehicle> vehicles = new List<Vehicle>();
             public readonly List<ScenarioCommand> commands = new List<ScenarioCommand>();
             public float duration = 15f;
+            public float clipYaw = 300f;
+            public float clipPitch = 15f;
 
             public int Wagon(string name, float x, float z, float heading, float ground = 0f) =>
                 Spawn("Prefabs/Wagon.prefab", name, new Vector3(x, ground + WagonSpawnHeight, z), heading);
@@ -113,6 +115,8 @@ namespace KeelAndCrown.EditorTools
                 s.At(0.2f, b, ScenarioAction.Notch, 6f);
                 s.At(1f, b, ScenarioAction.Speed, 12f);
                 s.duration = 10f;
+                s.clipYaw = 290f;
+                s.clipPitch = 14f;
             },
             ["skiff-climb"] = s =>
             {
@@ -145,6 +149,8 @@ namespace KeelAndCrown.EditorTools
                 int k = s.Skiff("Skiff", 0f, 15f, 0f, 0f);
                 s.At(2f, k, ScenarioAction.Climb, -1f);
                 s.duration = 25f;
+                s.clipYaw = 270f;
+                s.clipPitch = 8f;
             },
             ["skiff-rams-wagon"] = s =>
             {
@@ -153,6 +159,8 @@ namespace KeelAndCrown.EditorTools
                 s.At(0.2f, k, ScenarioAction.Notch, 6f);
                 s.At(1f, k, ScenarioAction.Speed, 12f);
                 s.duration = 10f;
+                s.clipYaw = 290f;
+                s.clipPitch = 10f;
             },
             ["wagon-under-skiff"] = s =>
             {
@@ -174,7 +182,7 @@ namespace KeelAndCrown.EditorTools
                 EditorApplication.Exit(2);
                 return;
             }
-            Build(name, output);
+            Build(name, output, Arg("-clipOut"));
             EditorApplication.EnterPlaymode();
         }
 
@@ -195,11 +203,11 @@ namespace KeelAndCrown.EditorTools
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
                 return;
-            Build(name, $"Logs/Scenarios/{name}");
+            Build(name, $"Logs/Scenarios/{name}", null);
             EditorApplication.EnterPlaymode();
         }
 
-        static void Build(string name, string output)
+        static void Build(string name, string output, string clip)
         {
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
@@ -222,6 +230,18 @@ namespace KeelAndCrown.EditorTools
             runner.commands = setup.commands.ToArray();
             runner.duration = setup.duration;
             runner.outputPath = output;
+
+            if (clip != null)
+            {
+                light.shadows = LightShadows.Soft;
+                var capture = camera.gameObject.AddComponent<ClipCapture>();
+                capture.view = camera;
+                capture.ground = ground.GetComponent<Renderer>();
+                capture.targets = setup.vehicles.ConvertAll(vehicle => vehicle.transform).ToArray();
+                capture.framesPath = clip;
+                capture.yaw = setup.clipYaw;
+                capture.pitch = setup.clipPitch;
+            }
 
             System.IO.Directory.CreateDirectory(Root + "Tests");
             EditorSceneManager.SaveScene(scene, ScenePath);

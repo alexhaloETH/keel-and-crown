@@ -6,6 +6,7 @@ if [ $# -eq 0 ]; then
   echo "usage: Tools/Scenarios/run.sh <scenario>... | all"
   echo "scenarios: $ALL"
   echo "env: BOAT_SRC (project to copy, default this repo), BOAT_LAB (default ~/BoatGameLab), BOAT_NO_SYNC=1, BOAT_TIMEOUT (s), UNITY_EXE"
+  echo "     BOAT_CLIP=1 renders with graphics and writes <scenario>.mp4 (needs ffmpeg)"
   exit 2
 fi
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -25,9 +26,19 @@ fi
 status=0
 for s in $SCENARIOS; do
   rm -f "$OUT/$s".samples.csv "$OUT/$s".events.csv
-  timeout "${BOAT_TIMEOUT:-1200}" "$UNITY" -batchmode -nographics -projectPath "$(cygpath -w "$LAB")" \
+  render=(-nographics)
+  if [ -n "${BOAT_CLIP:-}" ]; then
+    rm -rf "$OUT/$s.frames" "$OUT/$s.mp4"
+    render=(-clipOut "$(cygpath -w "$OUT/$s.frames")")
+  fi
+  timeout "${BOAT_TIMEOUT:-1200}" "$UNITY" -batchmode "${render[@]}" -projectPath "$(cygpath -w "$LAB")" \
     -executeMethod KeelAndCrown.EditorTools.Scenarios.Run -scenario "$s" -scenarioOut "$(cygpath -w "$OUT/$s")" \
     -logFile "$(cygpath -w "$OUT/$s.log")"
+  if [ -n "${BOAT_CLIP:-}" ] && [ -f "$OUT/$s.frames/00000.jpg" ]; then
+    ffmpeg -y -loglevel error -framerate 30 -i "$(cygpath -w "$OUT/$s.frames")\\%05d.jpg" \
+      -vf "scale=1280:-2:flags=lanczos" -c:v libx264 -preset slow -crf 20 -pix_fmt yuv420p -movflags +faststart \
+      "$(cygpath -w "$OUT/$s.mp4")" && echo "$s: clip in $OUT/$s.mp4"
+  fi
   if [ -f "$OUT/$s.samples.csv" ]; then
     python "$(cygpath -w "$HERE/summarize.py")" "$(cygpath -w "$OUT/$s")"
   else
