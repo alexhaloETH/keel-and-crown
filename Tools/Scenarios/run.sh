@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 set -u
 export MSYS_NO_PATHCONV=1
-ALL="wagon-parked wagon-drive wagon-on-raft wagon-ramp wagons-headon wagons-tbone skiff-climb skiff-cell-loss skiffs-headon skiff-lands-on-wagon skiff-rams-wagon wagon-under-skiff"
+ALL="wagon-parked wagon-drive wagon-on-raft wagon-ramp wagons-headon wagons-tbone skiff-climb skiff-cell-loss skiffs-headon skiff-lands-on-wagon skiff-rams-wagon wagon-under-skiff skiff-showcase"
 if [ $# -eq 0 ]; then
   echo "usage: Tools/Scenarios/run.sh <scenario>... | all"
   echo "scenarios: $ALL"
   echo "env: BOAT_SRC (project to copy, default this repo), BOAT_LAB (default ~/BoatGameLab), BOAT_NO_SYNC=1, BOAT_TIMEOUT (s), UNITY_EXE"
   echo "     BOAT_CLIP=1 renders with graphics and writes <scenario>.mp4 (needs ffmpeg)"
+  echo "     BOAT_CLIP_VIEW=deck rides the first vehicle's helm instead and writes <scenario>.deck.mp4"
   exit 2
 fi
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -28,16 +29,19 @@ for s in $SCENARIOS; do
   rm -f "$OUT/$s".samples.csv "$OUT/$s".events.csv
   render=(-nographics)
   if [ -n "${BOAT_CLIP:-}" ]; then
-    rm -rf "$OUT/$s.frames" "$OUT/$s.mp4"
-    render=(-clipOut "$(cygpath -w "$OUT/$s.frames")")
+    view="${BOAT_CLIP_VIEW:-chase}"
+    clip="$OUT/$s"
+    [ "$view" != chase ] && clip="$OUT/$s.$view"
+    rm -rf "$clip.frames" "$clip.mp4"
+    render=(-clipOut "$(cygpath -w "$clip.frames")" -clipView "$view")
   fi
   timeout "${BOAT_TIMEOUT:-1200}" "$UNITY" -batchmode "${render[@]}" -projectPath "$(cygpath -w "$LAB")" \
     -executeMethod KeelAndCrown.EditorTools.Scenarios.Run -scenario "$s" -scenarioOut "$(cygpath -w "$OUT/$s")" \
     -logFile "$(cygpath -w "$OUT/$s.log")"
-  if [ -n "${BOAT_CLIP:-}" ] && [ -f "$OUT/$s.frames/00000.jpg" ]; then
-    ffmpeg -y -loglevel error -framerate 30 -i "$(cygpath -w "$OUT/$s.frames")\\%05d.jpg" \
+  if [ -n "${BOAT_CLIP:-}" ] && [ -f "$clip.frames/00000.jpg" ]; then
+    ffmpeg -y -loglevel error -framerate 30 -i "$(cygpath -w "$clip.frames")\\%05d.jpg" \
       -vf "scale=1280:-2:flags=lanczos" -c:v libx264 -preset slow -crf 20 -pix_fmt yuv420p -movflags +faststart \
-      "$(cygpath -w "$OUT/$s.mp4")" && echo "$s: clip in $OUT/$s.mp4"
+      "$(cygpath -w "$clip.mp4")" && echo "$s: clip in $clip.mp4"
   fi
   if [ -f "$OUT/$s.samples.csv" ]; then
     python "$(cygpath -w "$HERE/summarize.py")" "$(cygpath -w "$OUT/$s")"

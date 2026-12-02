@@ -1,4 +1,6 @@
 using System.IO;
+using KeelAndCrown.Player;
+using KeelAndCrown.Vehicles;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -16,14 +18,23 @@ namespace KeelAndCrown.Testing
         public int width = 1920;
         public int height = 1080;
         [Range(1, 100)] public int quality = 95;
+        [Tooltip("Rides on this vehicle at its helm, first person, instead of following from outside.")]
+        public Vehicle rideOn;
+        public float eyeHeight = 1.7f;
+        [Tooltip("How far the deck view looks down, in degrees.")]
+        public float lookDown;
+        [Tooltip("Vertical field of view on the deck, degrees.")]
+        public float deckFieldOfView = 72f;
         [Tooltip("Compass heading the camera looks along, in degrees.")]
         public float yaw = 300f;
+        [Tooltip("Adds the first target's heading to yaw, so the camera keeps its angle as the vehicle turns.")]
+        public bool yawFollowsHeading;
         [Tooltip("How far the camera looks down, in degrees.")]
         public float pitch = 15f;
         public float minDistance = 24f;
         [Tooltip("Camera distance per metre of spread between the targets.")]
         public float spreadDistance = 1f;
-        [Tooltip("Seconds the camera takes to catch up with the targets.")]
+        [Tooltip("Seconds the camera takes to settle into a new distance or angle.")]
         public float smoothing = 0.6f;
         public float aimHeight = 1.5f;
         [Tooltip("Metres per checker square on the ground.")]
@@ -31,10 +42,12 @@ namespace KeelAndCrown.Testing
 
         RenderTexture _target;
         Texture2D _readback;
+        Transform _stand;
         Vector3 _focus;
-        Vector3 _focusVelocity;
         float _distance;
         float _distanceVelocity;
+        float _yaw;
+        float _yawVelocity;
         int _frame;
 
         void Awake()
@@ -48,18 +61,43 @@ namespace KeelAndCrown.Testing
             if (ground != null)
                 ground.material = Checker(ground);
             Measure(out _focus, out _distance);
+            _yaw = Heading();
             Place();
+        }
+
+        void Start()
+        {
+            if (rideOn != null)
+            {
+                StationDriver helm = rideOn.Find<HelmInput>();
+                _stand = helm != null ? helm.Stand : rideOn.transform;
+                view.fieldOfView = deckFieldOfView;
+            }
         }
 
         void LateUpdate()
         {
-            Measure(out Vector3 focus, out float distance);
-            _focus = Vector3.SmoothDamp(_focus, focus, ref _focusVelocity, smoothing);
-            _distance = Mathf.SmoothDamp(_distance, distance, ref _distanceVelocity, smoothing);
-            Place();
+            if (_stand != null)
+                Ride();
+            else
+            {
+                Measure(out _focus, out float distance);
+                _distance = Mathf.SmoothDamp(_distance, distance, ref _distanceVelocity, smoothing);
+                _yaw = Mathf.SmoothDampAngle(_yaw, Heading(), ref _yawVelocity, smoothing);
+                Place();
+            }
             Render();
             Save();
         }
+
+        void Ride()
+        {
+            Transform deck = rideOn.transform;
+            Quaternion look = Quaternion.LookRotation(deck.forward, deck.up) * Quaternion.Euler(lookDown, 0f, 0f);
+            view.transform.SetPositionAndRotation(_stand.position + deck.up * eyeHeight, look);
+        }
+
+        float Heading() => yawFollowsHeading ? yaw + targets[0].eulerAngles.y : yaw;
 
         void Measure(out Vector3 focus, out float distance)
         {
@@ -72,7 +110,7 @@ namespace KeelAndCrown.Testing
 
         void Place()
         {
-            Quaternion look = Quaternion.Euler(pitch, yaw, 0f);
+            Quaternion look = Quaternion.Euler(pitch, _yaw, 0f);
             view.transform.SetPositionAndRotation(_focus - look * Vector3.forward * _distance, look);
         }
 

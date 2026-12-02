@@ -21,6 +21,7 @@ namespace KeelAndCrown.EditorTools
             public float duration = 15f;
             public float clipYaw = 300f;
             public float clipPitch = 15f;
+            public bool clipYawFollowsHeading;
 
             public int Wagon(string name, float x, float z, float heading, float ground = 0f) =>
                 Spawn("Prefabs/Wagon.prefab", name, new Vector3(x, ground + WagonSpawnHeight, z), heading);
@@ -133,6 +134,19 @@ namespace KeelAndCrown.EditorTools
                 s.At(5f, k, ScenarioAction.Damage, 100000f, "Socket_LiftCellStarboard");
                 s.duration = 30f;
             },
+            ["skiff-showcase"] = s =>
+            {
+                int k = s.Skiff("Skiff", 0f, 40f, 0f, 0f);
+                s.At(0.2f, k, ScenarioAction.Notch, 6f);
+                s.At(1f, k, ScenarioAction.Speed, 10f);
+                s.At(3f, k, ScenarioAction.Rudder, 1f);
+                s.At(7f, k, ScenarioAction.Rudder, 0f);
+                s.At(10f, k, ScenarioAction.Damage, 100000f, "Socket_LiftCellStarboard");
+                s.duration = 20f;
+                s.clipYaw = 340f;
+                s.clipPitch = 12f;
+                s.clipYawFollowsHeading = true;
+            },
             ["skiffs-headon"] = s =>
             {
                 int a = s.Skiff("SkiffA", 0f, 40f, -60f, 0f);
@@ -182,7 +196,7 @@ namespace KeelAndCrown.EditorTools
                 EditorApplication.Exit(2);
                 return;
             }
-            Build(name, output, Arg("-clipOut"));
+            Build(name, output, Arg("-clipOut"), Arg("-clipView"));
             EditorApplication.EnterPlaymode();
         }
 
@@ -194,6 +208,7 @@ namespace KeelAndCrown.EditorTools
         [MenuItem("Boat Game/Scenarios/Wagons T-Bone")] static void WagonsTBone() => Play("wagons-tbone");
         [MenuItem("Boat Game/Scenarios/Skiff Climb")] static void SkiffClimb() => Play("skiff-climb");
         [MenuItem("Boat Game/Scenarios/Skiff Cell Loss")] static void SkiffCellLoss() => Play("skiff-cell-loss");
+        [MenuItem("Boat Game/Scenarios/Skiff Showcase")] static void SkiffShowcase() => Play("skiff-showcase");
         [MenuItem("Boat Game/Scenarios/Skiffs Head-On")] static void SkiffsHeadOn() => Play("skiffs-headon");
         [MenuItem("Boat Game/Scenarios/Skiff Lands On Wagon")] static void SkiffLandsOnWagon() => Play("skiff-lands-on-wagon");
         [MenuItem("Boat Game/Scenarios/Skiff Rams Wagon")] static void SkiffRamsWagon() => Play("skiff-rams-wagon");
@@ -203,11 +218,11 @@ namespace KeelAndCrown.EditorTools
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
                 return;
-            Build(name, $"Logs/Scenarios/{name}", null);
+            Build(name, $"Logs/Scenarios/{name}", null, null);
             EditorApplication.EnterPlaymode();
         }
 
-        static void Build(string name, string output, string clip)
+        static void Build(string name, string output, string clip, string view)
         {
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
@@ -241,6 +256,9 @@ namespace KeelAndCrown.EditorTools
                 capture.framesPath = clip;
                 capture.yaw = setup.clipYaw;
                 capture.pitch = setup.clipPitch;
+                capture.yawFollowsHeading = setup.clipYawFollowsHeading;
+                if (view == "deck")
+                    capture.rideOn = setup.vehicles[0];
             }
 
             System.IO.Directory.CreateDirectory(Root + "Tests");

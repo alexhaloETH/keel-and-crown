@@ -200,7 +200,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Vehicles.PartHealth
   maxHealth: 100
   repairRate: 10
-  CurrentHealth: 100
+  models:
+  - {fileID: 8140303272865627541}
+  - {fileID: 2609344532373727081}
 --- !u!1001 &3744695429680135149
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -258,6 +260,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 47050e8ca66343f4ab5273c2c8ad7619, type: 3}
+--- !u!23 &2609344532373727081 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -7511558181221131132, guid: 47050e8ca66343f4ab5273c2c8ad7619, type: 3}
+  m_PrefabInstance: {fileID: 3744695429680135149}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &3782300046484151302 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 47050e8ca66343f4ab5273c2c8ad7619, type: 3}
@@ -323,5 +330,10 @@ PrefabInstance:
 --- !u!4 &6967920118575990522 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 919962158f235da498fda8ceed61ed3d, type: 3}
+  m_PrefabInstance: {fileID: 7438186349476733201}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &8140303272865627541 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -7511558181221131132, guid: 919962158f235da498fda8ceed61ed3d, type: 3}
   m_PrefabInstance: {fileID: 7438186349476733201}
   m_PrefabAsset: {fileID: 0}

@@ -48,7 +48,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Vehicles.PartHealth
   maxHealth: 100
   repairRate: 10
-  CurrentHealth: 0
+  models:
+  - {fileID: 8212182282626881650}
 --- !u!114 &6438204242258038865
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -62,7 +63,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Vehicles.GroundEngine
   topSpeed: 12
-  power: 2.5
+  driveForce: 7000
   health: {fileID: 984532325456829884}
 --- !u!1001 &7365107120600630518
 PrefabInstance:
@@ -124,5 +125,10 @@ PrefabInstance:
 --- !u!4 &7042684898743984925 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 20892016abafbc74ebc2a5ddb7bd26b0, type: 3}
+  m_PrefabInstance: {fileID: 7365107120600630518}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &8212182282626881650 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -7511558181221131132, guid: 20892016abafbc74ebc2a5ddb7bd26b0, type: 3}
   m_PrefabInstance: {fileID: 7365107120600630518}
   m_PrefabAsset: {fileID: 0}
