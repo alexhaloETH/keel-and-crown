@@ -1,6 +1,6 @@
 """Review assembly: links components from the family .blend files and places them at their
 Unity mount points, with the old greybox collision boxes as a red wire reference.
-Saves Art/Source/Ships/Assembly_Skiff.blend. Nothing here is exported.
+Saves Art/Source/Vehicles/Assembly_Skiff.blend. Nothing here is exported.
 """
 import bpy
 import bmesh

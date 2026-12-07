@@ -1,5 +1,5 @@
 """Engines family: Propeller_Standard (later Engine_Nacelle, Propeller_Racing, Engine_Arcane).
-Builds Engines.blend, exports to Assets/_Project/Art/Ships/Engines/.
+Builds Engines.blend, exports to Assets/_Project/Art/Vehicles/Engines/.
 
 Propellers: pivot exactly on the hub, spin axis Z, blades in the XY plane, spinner nose aft (-Z):
 the skiff's prop is a pusher behind the stern. Skiff mounts at (0, -1.2, -8.4). Span 3 m.

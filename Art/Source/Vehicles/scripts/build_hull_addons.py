@@ -1,5 +1,5 @@
 """Hull add-ons family: Rails_Skiff, Rigging_Frame, Rudder_Fin. Builds HullAddons.blend,
-exports to Assets/_Project/Art/Ships/Hulls/. All pivots at the ship origin (deck centre,
+exports to Assets/_Project/Art/Vehicles/Hulls/. All pivots at the ship origin (deck centre,
 y=0) except the rudder, so they drop in at local (0,0,0) under Model.
 """
 import bmesh

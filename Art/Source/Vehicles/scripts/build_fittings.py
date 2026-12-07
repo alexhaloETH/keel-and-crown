@@ -1,5 +1,5 @@
 """Deck fittings family: helm, repair post, crates, cargo dressing, faction flags, wagon wheel.
-Builds Fittings.blend, exports to Assets/_Project/Art/Ships/Fittings/. Pivots at the base
+Builds Fittings.blend, exports to Assets/_Project/Art/Vehicles/Fittings/. Pivots at the base
 centre (sits on the deck) unless noted: the helm wheel and wagon wheel pivot on their axles.
 """
 import bmesh

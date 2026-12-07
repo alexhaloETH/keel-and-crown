@@ -1,5 +1,5 @@
-"""Hulls family: deck + hull body + keel, no fittings. Builds Art/Source/Ships/Hulls.blend
-and exports Assets/_Project/Art/Ships/Hulls/<name>.fbx.
+"""Hulls family: deck + hull body + keel, no fittings. Builds Art/Source/Vehicles/Hulls.blend
+and exports Assets/_Project/Art/Vehicles/Hulls/<name>.fbx.
 
 Every sky hull keeps the skiff footprint (SkiffGreyboxBuilder): deck top y=0, 0.3 thick,
 beam 5 m, stern z=-7, bow shoulders z=6, bow tip z=8.5. Hull body under it fits the old

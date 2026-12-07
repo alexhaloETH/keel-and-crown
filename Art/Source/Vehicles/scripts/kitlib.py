@@ -8,7 +8,7 @@ Axis convention (settled by the axis test, see Docs/ShipKit.md):
   coordinates (`U(x, y, z)`) so numbers can be copied straight from the rig.
 
 Every exportable component is a root object carrying the custom property `kit_export`
-(path relative to Assets/_Project/Art/Ships/, without extension). `export_all()` writes each
+(path relative to Assets/_Project/Art/Vehicles/, without extension). `export_all()` writes each
 root plus its children to FBX, with the root moved to the world origin for the export, so
 components can be laid out side by side in the .blend.
 """
@@ -19,8 +19,8 @@ import os
 from mathutils import Vector, Matrix
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", ".."))
-SOURCE_DIR = os.path.join(REPO, "Art", "Source", "Ships")
-EXPORT_DIR = os.path.join(REPO, "Assets", "_Project", "Art", "Ships")
+SOURCE_DIR = os.path.join(REPO, "Art", "Source", "Vehicles")
+EXPORT_DIR = os.path.join(REPO, "Assets", "_Project", "Art", "Vehicles")
 SHOT_DIR = os.path.join(REPO, "Screenshots")
 
 

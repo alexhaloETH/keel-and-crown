@@ -1,5 +1,5 @@
 """Lift family: LiftCell_Gas (later LiftCell_GasLarge, LiftStone, Tilt_Canvas). Builds Lift.blend,
-exports to Assets/_Project/Art/Ships/Lift/.
+exports to Assets/_Project/Art/Vehicles/Lift/.
 
 LiftCell_Gas: one gas cell, pivot at its centre so Unity can squash it about the middle when
 damaged. Long axis +Z. Fits the rig's capsule hitbox: 2 m across, 9 m long. Skiff mounts at
