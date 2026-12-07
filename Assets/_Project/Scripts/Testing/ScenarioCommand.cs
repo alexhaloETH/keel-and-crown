@@ -1,6 +1,6 @@
 namespace KeelAndCrown.Testing
 {
-    public enum ScenarioAction { Notch, Rudder, Climb, Damage, Speed }
+    public enum ScenarioAction { Notch, Rudder, Climb, Damage, Speed, Sail }
 
     [System.Serializable]
     public struct ScenarioCommand

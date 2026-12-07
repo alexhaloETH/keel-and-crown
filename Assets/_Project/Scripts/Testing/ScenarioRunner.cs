@@ -91,6 +91,11 @@ namespace KeelAndCrown.Testing
                 case ScenarioAction.Speed:
                     vehicle.Body.linearVelocity = vehicle.transform.forward * c.value;
                     break;
+                case ScenarioAction.Sail:
+                    Sail sail = vehicle.Find<Sail>();
+                    if (sail != null)
+                        sail.SetRaised(c.value);
+                    break;
             }
             Event(t, vehicle.name, $"{c.action}={F(c.value)}{(string.IsNullOrEmpty(c.socket) ? "" : "@" + c.socket)}", "", 0f, 0f, vehicle.transform.position);
         }

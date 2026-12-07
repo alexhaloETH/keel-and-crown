@@ -4,6 +4,7 @@ using KeelAndCrown.Parts;
 using KeelAndCrown.Player;
 using KeelAndCrown.Vehicles;
 using KeelAndCrown.Testing;
+using KeelAndCrown.World;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -45,6 +46,18 @@ namespace KeelAndCrown.EditorTools
                 go.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, heading, 0f));
                 vehicles.Add(go.GetComponent<Vehicle>());
                 return vehicles.Count - 1;
+            }
+
+            public void Wind(float fromHeading, float speed)
+            {
+                var wind = new GameObject("Wind").AddComponent<WindField>();
+                wind.fromHeading = fromHeading;
+                wind.speed = speed;
+                wind.angleVariance = 0f;
+                wind.speedVariance = 0f;
+                wind.gustStrength = 0f;
+                wind.tiltVariance = 0f;
+                wind.drawField = false;
             }
 
             public void At(float time, int vehicle, ScenarioAction action, float value = 0f, string socket = "", int copy = 0) =>
@@ -151,6 +164,18 @@ namespace KeelAndCrown.EditorTools
                 s.clipPitch = 12f;
                 s.clipYawFollowsHeading = true;
             },
+            ["skiff-sail"] = s =>
+            {
+                s.Wind(270f, 6f);
+                int up = s.Skiff("SailUp", 0f, 40f, -20f, 90f);
+                int down = s.Skiff("SailDown", 0f, 40f, 20f, 90f);
+                s.At(0f, up, ScenarioAction.Sail, 1f);
+                s.At(0f, down, ScenarioAction.Sail, 0f);
+                s.At(25f, up, ScenarioAction.Notch, 6f);
+                s.At(25f, down, ScenarioAction.Notch, 6f);
+                s.At(55f, up, ScenarioAction.Sail, 0f);
+                s.duration = 75f;
+            },
             ["skiffs-headon"] = s =>
             {
                 int a = s.Skiff("SkiffA", 0f, 40f, -60f, 0f);
@@ -238,6 +263,7 @@ namespace KeelAndCrown.EditorTools
         [MenuItem("Boat Game/Scenarios/Skiff Climb")] static void SkiffClimb() => Play("skiff-climb");
         [MenuItem("Boat Game/Scenarios/Skiff Cell Loss")] static void SkiffCellLoss() => Play("skiff-cell-loss");
         [MenuItem("Boat Game/Scenarios/Skiff Showcase")] static void SkiffShowcase() => Play("skiff-showcase");
+        [MenuItem("Boat Game/Scenarios/Skiff Sail")] static void SkiffSail() => Play("skiff-sail");
         [MenuItem("Boat Game/Scenarios/Skiffs Head-On")] static void SkiffsHeadOn() => Play("skiffs-headon");
         [MenuItem("Boat Game/Scenarios/Skiff Lands On Wagon")] static void SkiffLandsOnWagon() => Play("skiff-lands-on-wagon");
         [MenuItem("Boat Game/Scenarios/Skiff Rams Wagon")] static void SkiffRamsWagon() => Play("skiff-rams-wagon");

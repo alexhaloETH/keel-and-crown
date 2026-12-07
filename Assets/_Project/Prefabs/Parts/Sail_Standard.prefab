@@ -1,5 +1,36 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &505598895918948482
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 282528816081884554}
+  m_Layer: 0
+  m_Name: StandPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &282528816081884554
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 505598895918948482}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: -1.2}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8006737673402195555}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &528920363865172862
 GameObject:
   m_ObjectHideFlags: 0
@@ -11,6 +42,7 @@ GameObject:
   - component: {fileID: 8006737673402195555}
   - component: {fileID: 3412218895973466383}
   - component: {fileID: 6119187856505743127}
+  - component: {fileID: 890093150314456516}
   m_Layer: 0
   m_Name: Sail_Standard
   m_TagString: Untagged
@@ -33,6 +65,7 @@ Transform:
   m_Children:
   - {fileID: 2236672417547918687}
   - {fileID: 5473206086651405535}
+  - {fileID: 282528816081884554}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &3412218895973466383
@@ -65,7 +98,29 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Vehicles.Sail
   thrust: 150
+  hoistSpeed: 0.5
+  startRaised: 1
+  cloth: {fileID: 5473206086651405535}
   health: {fileID: 3412218895973466383}
+--- !u!114 &890093150314456516
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 528920363865172862}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9eaeda20e74489a45affd107e0f5b18b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Player.SailInput
+  label: work the sail
+  standPoint: {fileID: 282528816081884554}
+  repairableParts:
+  - {fileID: 3412218895973466383}
+  look: {fileID: -5139466198092406172, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  hoist: {fileID: 4719983488279451772, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  _sail: {fileID: 6119187856505743127}
 --- !u!1 &4490165934260993884
 GameObject:
   m_ObjectHideFlags: 0
