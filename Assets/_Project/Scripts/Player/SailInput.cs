@@ -11,11 +11,11 @@ namespace KeelAndCrown.Player
         public InputActionReference hoist;
 
         [SerializeField] Sail _sail;
-        DeckPlayer _player;
+        PlayerWalker _player;
 
         public override InputActionMap Map => hoist.action.actionMap;
 
-        public override void Begin(DeckPlayer player) => _player = player;
+        public override void Begin(PlayerWalker player) => _player = player;
 
         public override void Tick()
         {

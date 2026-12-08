@@ -128,7 +128,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 255439350}
-  - component: {fileID: 255439349}
+  - component: {fileID: 255439351}
   - component: {fileID: 255439348}
   m_Layer: 0
   m_Name: Player
@@ -156,26 +156,6 @@ MonoBehaviour:
   look: {fileID: -5630151704836100654, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   reach: 2
   boardTarget: {fileID: 1236445899}
---- !u!114 &255439349
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 255439347}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dab239c5f18037e4fbc295598afed625, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Player.DeckPlayer
-  vehicle: {fileID: 1062551628}
-  deck: {fileID: 1062551627}
-  startPosition: {x: 0, y: -2}
-  eyeHeight: 1.7
-  walkSpeed: 3.5
-  radius: 0.4
-  lookSensitivity: 0.1
-  maxLookPitch: 80
 --- !u!4 &255439350
 Transform:
   m_ObjectHideFlags: 0
@@ -191,6 +171,31 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &255439351
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 255439347}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d53150132888b3d46a409883c6722ce8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Player.PlayerWalker
+  startOn: {fileID: 1062551627}
+  height: 1.6
+  radius: 0.4
+  eyeHeight: 1.5
+  walkSpeed: 3.5
+  maxSlope: 50
+  snapDistance: 0.3
+  gravity: 9.81
+  solid:
+    serializedVersion: 2
+    m_Bits: 4294967291
+  lookSensitivity: 0.1
+  maxLookPitch: 80
 --- !u!1 &849822498
 GameObject:
   m_ObjectHideFlags: 0
@@ -363,20 +368,15 @@ PrefabInstance:
   m_SourcePrefab: {fileID: 100100000, guid: 9bd7fdcbae87dac43a61212b59f0318f, type: 3}
 --- !u!114 &1062551627 stripped
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 2124553098152119540, guid: 9bd7fdcbae87dac43a61212b59f0318f, type: 3}
+  m_CorrespondingSourceObject: {fileID: 3018581232442037988, guid: 9bd7fdcbae87dac43a61212b59f0318f, type: 3}
   m_PrefabInstance: {fileID: 1062551626}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6279c1f25e2ff9d42ad9392a5c78ee1f, type: 3}
+  m_Script: {fileID: 11500000, guid: 64e3a54318a579144977c034fa74e1eb, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Vehicles.DeckArea
---- !u!4 &1062551628 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 8722416856046271049, guid: 9bd7fdcbae87dac43a61212b59f0318f, type: 3}
-  m_PrefabInstance: {fileID: 1062551626}
-  m_PrefabAsset: {fileID: 0}
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Vehicles.GroundVehicle
 --- !u!1 &1236330218
 GameObject:
   m_ObjectHideFlags: 0
@@ -483,7 +483,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ae0ff89e49eed1f489d2c1d4c5444aca, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Cameras.PlayerCamera
-  player: {fileID: 255439349}
+  player: {fileID: 255439351}
   chaseDistance: 45
   minChaseDistance: 12
   maxChaseDistance: 250

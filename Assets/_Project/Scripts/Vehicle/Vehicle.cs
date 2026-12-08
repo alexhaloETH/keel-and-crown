@@ -16,12 +16,12 @@ namespace KeelAndCrown.Vehicles
         public Vector3 centerOfMass;
         [Tooltip("Filled by Wire Hull. Empty on a vehicle that doesn't use physics.")]
         [SerializeField] Rigidbody body;
-        [Tooltip("The walkable deck on this hull. Filled by Wire Hull.")]
-        [SerializeField] DeckArea deck;
+        [Tooltip("Where boarding puts you, facing along its forward. Wire Hull fills it from a child named BoardPoint.")]
+        [SerializeField] Transform boardPoint;
 
         public IReadOnlyList<VehicleSocket> Sockets => sockets;
         public Rigidbody Body => body;
-        public DeckArea Deck => deck;
+        public Transform BoardPoint => boardPoint;
         public float Mass => body != null ? body.mass : hullMass;
         public float Throttle { get; private set; }
         public float Steer { get; private set; }
@@ -29,14 +29,26 @@ namespace KeelAndCrown.Vehicles
         public abstract float Steering { get; }
         public event System.Action PartsChanged;
 
+        static readonly Dictionary<Rigidbody, Vehicle> _byBody = new Dictionary<Rigidbody, Vehicle>();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => _byBody.Clear();
+
+        public static Vehicle Of(Rigidbody body) =>
+            body != null && _byBody.TryGetValue(body, out Vehicle vehicle) ? vehicle : null;
+
         protected virtual void OnEnable()
         {
+            if (body != null)
+                _byBody[body] = this;
             foreach (VehicleSocket socket in sockets)
                 socket.Changed += OnSocketChanged;
         }
 
         protected virtual void OnDisable()
         {
+            if (body != null)
+                _byBody.Remove(body);
             foreach (VehicleSocket socket in sockets)
                 socket.Changed -= OnSocketChanged;
         }
@@ -92,7 +104,7 @@ namespace KeelAndCrown.Vehicles
         public void WireHull()
         {
             body = GetComponent<Rigidbody>();
-            deck = GetComponent<DeckArea>();
+            boardPoint = transform.Find("BoardPoint");
             WireMotor();
             sockets = GetComponentsInChildren<VehicleSocket>(true);
             foreach (VehicleSocket socket in sockets)

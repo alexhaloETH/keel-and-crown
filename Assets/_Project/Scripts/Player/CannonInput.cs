@@ -12,12 +12,12 @@ namespace KeelAndCrown.Player
         public float shotFlash = 0.4f;
 
         [SerializeField] Cannon _cannon;
-        DeckPlayer _player;
+        PlayerWalker _player;
         float _flash;
 
         public override InputActionMap Map => fire.action.actionMap;
 
-        public override void Begin(DeckPlayer player)
+        public override void Begin(PlayerWalker player)
         {
             _player = player;
             _flash = 0f;

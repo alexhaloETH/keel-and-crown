@@ -972,6 +972,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 4228533289160813134, guid: 9bd7fdcbae87dac43a61212b59f0318f, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 2.85
+      objectReference: {fileID: 0}
     - target: {fileID: 424987868531416577, guid: 9bd7fdcbae87dac43a61212b59f0318f, type: 3}
       propertyPath: m_LocalPosition.y
       value: 2.85
@@ -1019,42 +1023,6 @@ PrefabInstance:
     - target: {fileID: 1813487595787896536, guid: 9bd7fdcbae87dac43a61212b59f0318f, type: 3}
       propertyPath: m_Name
       value: WarWagon
-      objectReference: {fileID: 0}
-    - target: {fileID: 2124553098152119540, guid: 9bd7fdcbae87dac43a61212b59f0318f, type: 3}
-      propertyPath: deckHeight
-      value: 2.85
-      objectReference: {fileID: 0}
-    - target: {fileID: 2124553098152119540, guid: 9bd7fdcbae87dac43a61212b59f0318f, type: 3}
-      propertyPath: outline.Array.data[0].x
-      value: -2.45
-      objectReference: {fileID: 0}
-    - target: {fileID: 2124553098152119540, guid: 9bd7fdcbae87dac43a61212b59f0318f, type: 3}
-      propertyPath: outline.Array.data[0].y
-      value: -4.75
-      objectReference: {fileID: 0}
-    - target: {fileID: 2124553098152119540, guid: 9bd7fdcbae87dac43a61212b59f0318f, type: 3}
-      propertyPath: outline.Array.data[1].x
-      value: 2.45
-      objectReference: {fileID: 0}
-    - target: {fileID: 2124553098152119540, guid: 9bd7fdcbae87dac43a61212b59f0318f, type: 3}
-      propertyPath: outline.Array.data[1].y
-      value: -4.75
-      objectReference: {fileID: 0}
-    - target: {fileID: 2124553098152119540, guid: 9bd7fdcbae87dac43a61212b59f0318f, type: 3}
-      propertyPath: outline.Array.data[2].x
-      value: 2.45
-      objectReference: {fileID: 0}
-    - target: {fileID: 2124553098152119540, guid: 9bd7fdcbae87dac43a61212b59f0318f, type: 3}
-      propertyPath: outline.Array.data[2].y
-      value: 5.45
-      objectReference: {fileID: 0}
-    - target: {fileID: 2124553098152119540, guid: 9bd7fdcbae87dac43a61212b59f0318f, type: 3}
-      propertyPath: outline.Array.data[3].x
-      value: -2.45
-      objectReference: {fileID: 0}
-    - target: {fileID: 2124553098152119540, guid: 9bd7fdcbae87dac43a61212b59f0318f, type: 3}
-      propertyPath: outline.Array.data[3].y
-      value: 5.45
       objectReference: {fileID: 0}
     - target: {fileID: 3018581232442037988, guid: 9bd7fdcbae87dac43a61212b59f0318f, type: 3}
       propertyPath: sockets.Array.size

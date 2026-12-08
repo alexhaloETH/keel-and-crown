@@ -4,7 +4,7 @@ using KeelAndCrown.Vehicles;
 
 namespace KeelAndCrown.Player
 {
-    [RequireComponent(typeof(DeckPlayer))]
+    [RequireComponent(typeof(PlayerWalker))]
     public class PlayerContext : MonoBehaviour
     {
         [Tooltip("Menu and Interact live in the always-on map.")]
@@ -22,7 +22,7 @@ namespace KeelAndCrown.Player
         public StationDriver Station { get; private set; }
         public bool MenuOpen { get; private set; }
 
-        DeckPlayer _player;
+        PlayerWalker _player;
         InputActionMap _global, _walk, _stationMap;
         StationDriver _nearest;
         GUIStyle _hudStyle, _centerStyle;
@@ -32,7 +32,7 @@ namespace KeelAndCrown.Player
 
         void Awake()
         {
-            _player = GetComponent<DeckPlayer>();
+            _player = GetComponent<PlayerWalker>();
             _global = menu.action.actionMap;
             _walk = move.action.actionMap;
         }
@@ -42,11 +42,13 @@ namespace KeelAndCrown.Player
             foreach (InputActionMap map in _global.asset.actionMaps)
                 map.Disable();
             _global.Enable();
+            _player.SteppedOff += OnSteppedOff;
             Apply();
         }
 
         void OnDisable()
         {
+            _player.SteppedOff -= OnSteppedOff;
             if (Station != null)
                 Leave();
             _walk.Disable();
@@ -117,15 +119,17 @@ namespace KeelAndCrown.Player
 
             if (Station != null)
             {
+                _player.Walk(Vector2.zero);
                 Station.Tick();
                 return;
             }
             if (_repairingPart != null)
             {
+                _player.Walk(Vector2.zero);
                 return;
             }
             _player.Look(look.action.ReadValue<Vector2>());
-            _player.Walk(move.action.ReadValue<Vector2>(), Time.deltaTime);
+            _player.Walk(move.action.ReadValue<Vector2>());
         }
 
         void Enter(StationDriver station)
@@ -160,8 +164,10 @@ namespace KeelAndCrown.Player
                 _repairingPart = null;
             }
             _nearest = null;
-            _player.Board(vehicle.transform, vehicle.Deck);
+            _player.Board(vehicle);
         }
+
+        void OnSteppedOff(Vehicle vehicle) => Debug.Log($"[Player] stepped off {vehicle.name}");
 
         [ContextMenu("Board Target")]
         void BoardTarget()
@@ -199,12 +205,12 @@ namespace KeelAndCrown.Player
         {
             StationDriver best = null;
             float bestDistSq = reach * reach;
-            Vector2 playerPos = _player.Position;
+            Vector3 playerPos = _player.FeetPosition;
             foreach (StationDriver station in StationDriver.All)
             {
-                if (station.Vehicle == null || station.Vehicle.transform != _player.vehicle)
+                if (station.Vehicle == null || station.Vehicle != _player.Vehicle)
                     continue;
-                float distSq = (playerPos - _player.LocalPosition(station.Stand.position)).sqrMagnitude;
+                float distSq = (playerPos - station.Stand.position).sqrMagnitude;
                 if (distSq <= bestDistSq )
                 {
                     // Debug.Log("");

@@ -121,7 +121,6 @@ GameObject:
   - component: {fileID: 8722416856046271049}
   - component: {fileID: 39141276889623815}
   - component: {fileID: 3018581232442037988}
-  - component: {fileID: 2124553098152119540}
   - component: {fileID: 6449682786023335152}
   - component: {fileID: 1652893883889728332}
   - component: {fileID: 7483762893905692468}
@@ -148,6 +147,7 @@ Transform:
   m_Children:
   - {fileID: 3151159719491940978}
   - {fileID: 9002280825894396346}
+  - {fileID: 4228533289160813134}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &39141276889623815
@@ -187,27 +187,9 @@ MonoBehaviour:
   hullMass: 2000
   centerOfMass: {x: 0, y: -3.1500006, z: 1.0250001}
   body: {fileID: 1652893883889728332}
-  deck: {fileID: 2124553098152119540}
+  boardPoint: {fileID: 4228533289160813134}
   handling: {fileID: 11400000, guid: 03f67003eba6616409a6f811e4b1bcf2, type: 2}
   motor: {fileID: 39141276889623815}
---- !u!114 &2124553098152119540
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1813487595787896536}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6279c1f25e2ff9d42ad9392a5c78ee1f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Vehicles.DeckArea
-  outline:
-  - {x: -2.2, y: -6.6999993}
-  - {x: 2.2, y: -6.6999993}
-  - {x: 2.2, y: 8.749999}
-  - {x: -2.2, y: 8.749999}
-  deckHeight: 0
 --- !u!114 &6449682786023335152
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -316,6 +298,37 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1046647945115833651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1869963160446069640
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4228533289160813134}
+  m_Layer: 0
+  m_Name: BoardPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4228533289160813134
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1869963160446069640}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: -2}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8722416856046271049}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &3169346353939611387
 GameObject:

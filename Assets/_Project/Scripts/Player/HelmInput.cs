@@ -14,11 +14,11 @@ namespace KeelAndCrown.Player
         public InputActionReference throttleDown;
 
         [SerializeField] Helm _helm;
-        DeckPlayer _player;
+        PlayerWalker _player;
 
         public override InputActionMap Map => rudder.action.actionMap;
 
-        public override void Begin(DeckPlayer player) => _player = player;
+        public override void Begin(PlayerWalker player) => _player = player;
 
         public override void Tick()
         {

@@ -7,7 +7,7 @@ namespace KeelAndCrown.Cameras
     [DefaultExecutionOrder(100)]
     public class PlayerCamera : MonoBehaviour
     {
-        public DeckPlayer player;
+        public PlayerWalker player;
 
         [Header("Chase view (debug, C)")]
         public float chaseDistance = 45f;
@@ -33,7 +33,7 @@ namespace KeelAndCrown.Cameras
 
         void LateUpdate()
         {
-            if (player == null || player.vehicle == null)
+            if (player == null)
                 return;
 
             if (!_chase)
@@ -42,11 +42,11 @@ namespace KeelAndCrown.Cameras
                 return;
             }
 
-            Transform vehicle = player.vehicle;
-            Vector3 forward = Vector3.ProjectOnPlane(vehicle.forward, Vector3.up);
+            Transform vehicle = player.Vehicle != null ? player.Vehicle.transform : null;
+            Vector3 forward = vehicle != null ? Vector3.ProjectOnPlane(vehicle.forward, Vector3.up) : Vector3.forward;
             float heading = forward.sqrMagnitude > 1e-6f ? Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg : 0f;
             Quaternion orbit = Quaternion.Euler(Mathf.Clamp(chasePitch + player.ViewPitch, -60f, 80f), heading + player.ViewYaw, 0f);
-            Vector3 focus = vehicle.position + Vector3.up * 3f;
+            Vector3 focus = (vehicle != null ? vehicle.position : player.FeetPosition) + Vector3.up * 3f;
             transform.SetPositionAndRotation(focus - orbit * Vector3.forward * chaseDistance, orbit);
         }
     }

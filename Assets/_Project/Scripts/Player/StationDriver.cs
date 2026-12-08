@@ -29,7 +29,7 @@ namespace KeelAndCrown.Player
         protected virtual void OnEnable() => _all.Add(this);
         protected virtual void OnDisable() => _all.Remove(this);
 
-        public abstract void Begin(DeckPlayer player);
+        public abstract void Begin(PlayerWalker player);
         public abstract void Tick();
         public abstract void End();
     }
