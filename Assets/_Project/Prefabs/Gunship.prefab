@@ -173,6 +173,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8432044123828210715}
   - component: {fileID: 1671616025036648021}
+  - component: {fileID: 1020735777906969048}
   m_Layer: 0
   m_Name: Socket_PortFore
   m_TagString: Untagged
@@ -211,6 +212,24 @@ MonoBehaviour:
   type: {fileID: 11400000, guid: ea75ee8685d07c5449f91152d453273f, type: 2}
   startingPart: {fileID: 11400000, guid: 0fec49eb11096e1489e4528e5b48a728, type: 2}
   OverridingParts: []
+--- !u!114 &1020735777906969048
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2086320255269843425}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b0e7538df9ad5742b754c4d07bbf8a1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Vehicles.FiringArc
+  traverseLeft: 10
+  traverseRight: 10
+  minElevation: -7
+  maxElevation: 11
+  pivotHeight: 0.75
+  length: 2
 --- !u!1 &2119600644711708918
 GameObject:
   m_ObjectHideFlags: 0
@@ -309,6 +328,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5145947751209036726}
   - component: {fileID: 9162680456394756533}
+  - component: {fileID: 2460731917775694798}
   m_Layer: 0
   m_Name: Socket_PortAft
   m_TagString: Untagged
@@ -347,6 +367,24 @@ MonoBehaviour:
   type: {fileID: 11400000, guid: ea75ee8685d07c5449f91152d453273f, type: 2}
   startingPart: {fileID: 11400000, guid: 0fec49eb11096e1489e4528e5b48a728, type: 2}
   OverridingParts: []
+--- !u!114 &2460731917775694798
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3749978254834893695}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b0e7538df9ad5742b754c4d07bbf8a1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Vehicles.FiringArc
+  traverseLeft: 10
+  traverseRight: 10
+  minElevation: -7
+  maxElevation: 11
+  pivotHeight: 0.75
+  length: 2
 --- !u!1 &6075708448473965923
 GameObject:
   m_ObjectHideFlags: 0
@@ -547,6 +585,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3647309308465903842}
   - component: {fileID: 5100331297386902609}
+  - component: {fileID: 6278384145134061519}
   m_Layer: 0
   m_Name: Socket_StarboardAft
   m_TagString: Untagged
@@ -585,6 +624,24 @@ MonoBehaviour:
   type: {fileID: 11400000, guid: ea75ee8685d07c5449f91152d453273f, type: 2}
   startingPart: {fileID: 11400000, guid: 0fec49eb11096e1489e4528e5b48a728, type: 2}
   OverridingParts: []
+--- !u!114 &6278384145134061519
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6201102730287856184}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b0e7538df9ad5742b754c4d07bbf8a1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Vehicles.FiringArc
+  traverseLeft: 10
+  traverseRight: 10
+  minElevation: -7
+  maxElevation: 11
+  pivotHeight: 0.75
+  length: 2
 --- !u!1 &6766644730261745588
 GameObject:
   m_ObjectHideFlags: 0
@@ -595,6 +652,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7897539489638757362}
   - component: {fileID: 4976503218464712918}
+  - component: {fileID: 8555044981913994866}
   m_Layer: 0
   m_Name: Socket_StarboardFore
   m_TagString: Untagged
@@ -633,6 +691,24 @@ MonoBehaviour:
   type: {fileID: 11400000, guid: ea75ee8685d07c5449f91152d453273f, type: 2}
   startingPart: {fileID: 11400000, guid: 0fec49eb11096e1489e4528e5b48a728, type: 2}
   OverridingParts: []
+--- !u!114 &8555044981913994866
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6766644730261745588}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b0e7538df9ad5742b754c4d07bbf8a1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Vehicles.FiringArc
+  traverseLeft: 10
+  traverseRight: 10
+  minElevation: -7
+  maxElevation: 11
+  pivotHeight: 0.75
+  length: 2
 --- !u!1 &8569311148811175796
 GameObject:
   m_ObjectHideFlags: 0

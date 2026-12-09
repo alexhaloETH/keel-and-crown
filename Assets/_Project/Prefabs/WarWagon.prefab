@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8225566102772835122}
   - component: {fileID: 8046903366612094934}
+  - component: {fileID: 3335614645988730383}
   m_Layer: 0
   m_Name: Socket_StarboardFore
   m_TagString: Untagged
@@ -48,6 +49,24 @@ MonoBehaviour:
   type: {fileID: 11400000, guid: ea75ee8685d07c5449f91152d453273f, type: 2}
   startingPart: {fileID: 11400000, guid: 0fec49eb11096e1489e4528e5b48a728, type: 2}
   OverridingParts: []
+--- !u!114 &3335614645988730383
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2764417800115203412}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b0e7538df9ad5742b754c4d07bbf8a1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Vehicles.FiringArc
+  traverseLeft: 10
+  traverseRight: 10
+  minElevation: -7
+  maxElevation: 11
+  pivotHeight: 0.75
+  length: 2
 --- !u!1 &5898035620469037279
 GameObject:
   m_ObjectHideFlags: 0
@@ -58,6 +77,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5499290603798531501}
   - component: {fileID: 7896124240904485092}
+  - component: {fileID: 3476651756593757838}
   m_Layer: 0
   m_Name: Socket_PortFore
   m_TagString: Untagged
@@ -96,6 +116,24 @@ MonoBehaviour:
   type: {fileID: 11400000, guid: ea75ee8685d07c5449f91152d453273f, type: 2}
   startingPart: {fileID: 11400000, guid: 0fec49eb11096e1489e4528e5b48a728, type: 2}
   OverridingParts: []
+--- !u!114 &3476651756593757838
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5898035620469037279}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b0e7538df9ad5742b754c4d07bbf8a1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Vehicles.FiringArc
+  traverseLeft: 10
+  traverseRight: 10
+  minElevation: -7
+  maxElevation: 11
+  pivotHeight: 0.75
+  length: 2
 --- !u!1001 &306376811498796791
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -972,10 +1010,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 4228533289160813134, guid: 9bd7fdcbae87dac43a61212b59f0318f, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 2.85
-      objectReference: {fileID: 0}
     - target: {fileID: 424987868531416577, guid: 9bd7fdcbae87dac43a61212b59f0318f, type: 3}
       propertyPath: m_LocalPosition.y
       value: 2.85
@@ -1036,6 +1070,10 @@ PrefabInstance:
       propertyPath: 'sockets.Array.data[6]'
       value: 
       objectReference: {fileID: 8046903366612094934}
+    - target: {fileID: 4228533289160813134, guid: 9bd7fdcbae87dac43a61212b59f0318f, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 2.85
+      objectReference: {fileID: 0}
     - target: {fileID: 4478829885982020415, guid: 9bd7fdcbae87dac43a61212b59f0318f, type: 3}
       propertyPath: m_Name
       value: Socket_StarboardAft
@@ -1112,8 +1150,37 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 9002280825894396346, guid: 9bd7fdcbae87dac43a61212b59f0318f, type: 3}
       insertIndex: -1
       addedObject: {fileID: 8225566102772835122}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1755392966424899588, guid: 9bd7fdcbae87dac43a61212b59f0318f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2125317434172026581}
+    - targetCorrespondingSourceObject: {fileID: 4478829885982020415, guid: 9bd7fdcbae87dac43a61212b59f0318f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3928541563479587469}
   m_SourcePrefab: {fileID: 100100000, guid: 9bd7fdcbae87dac43a61212b59f0318f, type: 3}
+--- !u!1 &1646252974661913940 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1755392966424899588, guid: 9bd7fdcbae87dac43a61212b59f0318f, type: 3}
+  m_PrefabInstance: {fileID: 1046175149954366800}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2125317434172026581
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1646252974661913940}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b0e7538df9ad5742b754c4d07bbf8a1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Vehicles.FiringArc
+  traverseLeft: 10
+  traverseRight: 10
+  minElevation: -7
+  maxElevation: 11
+  pivotHeight: 0.75
+  length: 2
 --- !u!4 &2684120983421898530 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3151159719491940978, guid: 9bd7fdcbae87dac43a61212b59f0318f, type: 3}
@@ -1130,6 +1197,29 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 64e3a54318a579144977c034fa74e1eb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Vehicles.GroundVehicle
+--- !u!1 &3507392393970347631 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4478829885982020415, guid: 9bd7fdcbae87dac43a61212b59f0318f, type: 3}
+  m_PrefabInstance: {fileID: 1046175149954366800}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &3928541563479587469
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3507392393970347631}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b0e7538df9ad5742b754c4d07bbf8a1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Vehicles.FiringArc
+  traverseLeft: 10
+  traverseRight: 10
+  minElevation: -7
+  maxElevation: 11
+  pivotHeight: 0.75
+  length: 2
 --- !u!4 &8244477343639280874 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 9002280825894396346, guid: 9bd7fdcbae87dac43a61212b59f0318f, type: 3}
