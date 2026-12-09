@@ -179,7 +179,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Player.HelmInput
   label: man the helm
   standPoint: {fileID: 2439243589382674299}
-  repairableParts: []
+  repairableParts:
+  - {fileID: -942698956687794232}
   look: {fileID: -6841466631620254379, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   rudder: {fileID: 3322812123830103, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   climb: {fileID: -4404227742976051299, guid: 052faaac586de48259a63d0c4782560b, type: 3}

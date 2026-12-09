@@ -10,6 +10,7 @@ using KeelAndCrown.World;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 namespace KeelAndCrown.EditorTools
@@ -18,6 +19,7 @@ namespace KeelAndCrown.EditorTools
     {
         const string Root = "Assets/_Project/";
         const string ScenePath = Root + "Tests/ScenarioRun.unity";
+        const string InputActionsPath = "Assets/InputSystem_Actions.inputactions";
         const float WagonSpawnHeight = 4.2f;
 
         class Setup
@@ -25,6 +27,7 @@ namespace KeelAndCrown.EditorTools
             public readonly List<Vehicle> vehicles = new List<Vehicle>();
             public readonly List<ScenarioCommand> commands = new List<ScenarioCommand>();
             public PlayerWalker player;
+            public PlayerContext context;
             public float duration = 15f;
             public float clipYaw = 300f;
             public float clipPitch = 15f;
@@ -96,6 +99,18 @@ namespace KeelAndCrown.EditorTools
 
             public void Do(float time, ScenarioAction action, float value = 0f, string socket = "") =>
                 commands.Add(new ScenarioCommand { time = time, vehicle = -1, action = action, value = value, socket = socket });
+
+            public void Context()
+            {
+                context = player.gameObject.AddComponent<PlayerContext>();
+                context.menu = ActionReference("Global", "Menu");
+                context.interact = ActionReference("Global", "Interact");
+                context.repair = ActionReference("Global", "Repair");
+                context.move = ActionReference("Player", "Move");
+                context.look = ActionReference("Player", "Look");
+                context.jump = ActionReference("Player", "Jump");
+                context.sprint = ActionReference("Player", "Sprint");
+            }
 
             public void Ramp(float x, float z, float heading, float angle)
             {
@@ -339,6 +354,57 @@ namespace KeelAndCrown.EditorTools
                 s.Do(9f, ScenarioAction.Jump);
                 s.duration = 11f;
             },
+            ["player-walk-off-wagon"] = s =>
+            {
+                int w = s.Wagon("Wagon", 0f, 0f, 0f);
+                s.Player(w, 0f, 0f, -2f, 0f);
+                s.Context();
+                s.Do(2f, ScenarioAction.Face, 90f);
+                s.Do(2f, ScenarioAction.Move, 1f);
+                s.Do(3.5f, ScenarioAction.Move, 0f);
+                s.Do(5f, ScenarioAction.Face, -90f);
+                s.Do(5f, ScenarioAction.Sprint, 1f);
+                s.Do(5f, ScenarioAction.Move, 1f);
+                s.Do(6f, ScenarioAction.Move, 0f);
+                s.Do(6f, ScenarioAction.Sprint, 0f);
+                s.duration = 8f;
+            },
+            ["player-walk-off-skiff"] = s =>
+            {
+                int k = s.Skiff("Skiff", 0f, 40f, 0f, 0f);
+                s.Player(k, 0f, 0f, -2f, 0f);
+                s.Context();
+                s.Do(2f, ScenarioAction.Face, 90f);
+                s.Do(2f, ScenarioAction.Move, 1f);
+                s.Do(3.5f, ScenarioAction.Move, 0f);
+                s.Do(5f, ScenarioAction.Face, -90f);
+                s.Do(5f, ScenarioAction.Sprint, 1f);
+                s.Do(5f, ScenarioAction.Move, 1f);
+                s.Do(6f, ScenarioAction.Move, 0f);
+                s.Do(6f, ScenarioAction.Sprint, 0f);
+                s.duration = 8f;
+            },
+            ["player-repair-wagon"] = s =>
+            {
+                int w = s.Wagon("Wagon", 0f, 0f, 0f);
+                s.Player(w, 0f, 0f, -2f, 0f);
+                s.Context();
+                s.At(1f, w, ScenarioAction.Damage, 60f, "Socket_Engine");
+                s.At(1f, w, ScenarioAction.Damage, 75f, "Socket_Wheels", 2);
+                s.Do(2f, ScenarioAction.Repair, socket: "Socket_Helm");
+                s.duration = 18f;
+            },
+            ["player-repair-skiff"] = s =>
+            {
+                int k = s.Skiff("Skiff", 0f, 60f, 0f, 0f);
+                s.Player(k, 0f, 0f, -2f, 0f);
+                s.Context();
+                s.At(1f, k, ScenarioAction.Damage, 100000f, "Socket_LiftCellStarboard");
+                s.At(1f, k, ScenarioAction.Damage, 50f, "Socket_Sail");
+                s.Do(2f, ScenarioAction.Repair, socket: "Socket_Helm");
+                s.Do(14f, ScenarioAction.Repair, socket: "Socket_Sail");
+                s.duration = 22f;
+            },
             ["gunships-broadside"] = s =>
             {
                 int shooter = s.Skiff("Shooter", 0f, 20f, 0f, 0f, "Gunship");
@@ -414,6 +480,10 @@ namespace KeelAndCrown.EditorTools
         [MenuItem(PlayerMenu + "Jump On Wagon")] static void PlayerJumpWagon() => Play("player-jump-wagon");
         [MenuItem(PlayerMenu + "Sprint Across Deck")] static void PlayerSprintDeck() => Play("player-sprint-deck");
         [MenuItem(PlayerMenu + "Stairs At A Sprint")] static void PlayerStairsSprint() => Play("player-stairs-sprint");
+        [MenuItem(PlayerMenu + "Walk Off Wagon")] static void PlayerWalkOffWagon() => Play("player-walk-off-wagon");
+        [MenuItem(PlayerMenu + "Walk Off Skiff")] static void PlayerWalkOffSkiff() => Play("player-walk-off-skiff");
+        [MenuItem(PlayerMenu + "Repair Wagon")] static void PlayerRepairWagon() => Play("player-repair-wagon");
+        [MenuItem(PlayerMenu + "Repair Skiff")] static void PlayerRepairSkiff() => Play("player-repair-skiff");
 
         [MenuItem(CombatMenu + "Gunships Broadside")] static void GunshipsBroadside() => Play("gunships-broadside");
         [MenuItem(CombatMenu + "Part Looks")] static void PartLooks() => Play("part-looks");
@@ -450,6 +520,7 @@ namespace KeelAndCrown.EditorTools
             runner.duration = setup.duration;
             runner.outputPath = output;
             runner.player = setup.player;
+            runner.context = setup.context;
             if (setup.player != null && clip == null)
                 camera.gameObject.AddComponent<PlayerCamera>().player = setup.player;
 
@@ -473,6 +544,16 @@ namespace KeelAndCrown.EditorTools
 
             System.IO.Directory.CreateDirectory(Root + "Tests");
             EditorSceneManager.SaveScene(scene, ScenePath);
+        }
+
+        static InputActionReference ActionReference(string map, string action)
+        {
+            foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(InputActionsPath))
+                if (asset is InputActionReference reference && reference.action != null
+                    && reference.action.actionMap.name == map && reference.action.name == action)
+                    return reference;
+            Debug.LogError($"[Scenario] no input action {map}/{action}");
+            return null;
         }
 
         static Vector3 HelmStand(Vehicle vehicle)

@@ -20,6 +20,8 @@ namespace KeelAndCrown.Testing
         public float sampleInterval = 0.1f;
         [Tooltip("Results go to <outputPath>.samples.csv and <outputPath>.events.csv.")]
         public string outputPath = "Logs/Scenarios/scenario";
+        [Tooltip("Optional: the player's PlayerContext, for falling off and repairs. Move and Sprint only reach the player while it takes walking input.")]
+        public PlayerContext context;
 
         readonly StringBuilder _samples = new StringBuilder("t,vehicle,x,y,z,pitch,yaw,roll,vx,vy,vz,speed,yawRate,grounded,altitude,lift,thrust,mass\n");
         readonly StringBuilder _events = new StringBuilder("t,vehicle,event,other,relativeSpeed,impulse,x,y,z\n");
@@ -35,6 +37,15 @@ namespace KeelAndCrown.Testing
 
         string PlayerOn => player.Vehicle != null ? player.Vehicle.name : "";
 
+        Vector2 _walk;
+        bool _sprint;
+        Vehicle _steppedOff, _riding;
+        float _steppedOffAt, _steppedOffY, _lowestOff;
+        bool _wasBlack, _wasRespawning, _wasWalking = true;
+        PartHealth _repairing;
+        string _repairingName;
+        float _repairStart;
+
         void Start()
         {
             _rudder = new float[vehicles.Length];
@@ -48,6 +59,16 @@ namespace KeelAndCrown.Testing
                 vehicle.Damage.PartDamaged += (part, damage) => Damaged(vehicle, part, damage);
                 if (vehicle.Damage.Hull != null)
                     vehicle.Damage.Hull.Destroyed += _ => Event(Time.fixedTime, vehicle.name, "wrecked", "", 0f, 0f, vehicle.transform.position);
+            }
+            if (player != null)
+            {
+                player.SteppedOff += vehicle =>
+                {
+                    _steppedOff = vehicle;
+                    _steppedOffAt = Time.fixedTime;
+                    _wasGrounded = _inAir = false;
+                };
+                _riding = player.Vehicle;
             }
         }
 
@@ -73,7 +94,15 @@ namespace KeelAndCrown.Testing
             while (_next < commands.Length && commands[_next].time <= t)
                 Apply(commands[_next++], t);
             if (player != null)
+            {
+                if (context == null || context.Walking)
+                {
+                    player.Walk(_walk);
+                    player.Sprint(_sprint);
+                }
                 Track(t);
+                Watch(t);
+            }
             if (t >= _nextSample)
             {
                 Sample(t);
@@ -163,13 +192,21 @@ namespace KeelAndCrown.Testing
                     player.SetView(c.value, 0f);
                     break;
                 case ScenarioAction.Move:
-                    player.Walk(new Vector2(0f, c.value));
+                    _walk = new Vector2(0f, c.value);
                     break;
                 case ScenarioAction.Sprint:
-                    player.Sprint(c.value > 0.5f);
+                    _sprint = c.value > 0.5f;
                     break;
                 case ScenarioAction.Jump:
                     player.Jump();
+                    break;
+                case ScenarioAction.Repair:
+                    StationDriver station = player.Vehicle != null ? FindStation(player.Vehicle, c.socket) : null;
+                    if (station == null)
+                        PlayerEvent(t, $"no station at {c.socket}");
+                    else if (context == null || !context.RepairAt(station))
+                        PlayerEvent(t, $"nothing to repair at the {station.DisplayName}");
+                    _wasGrounded = _inAir = false;
                     break;
             }
             Event(t, player.name, $"{c.action}={F(c.value)}{(string.IsNullOrEmpty(c.socket) ? "" : "@" + c.socket)}", PlayerOn, 0f, 0f, player.LocalFeet);
@@ -234,6 +271,71 @@ namespace KeelAndCrown.Testing
                     return socket.Instances[copy].GetComponent<T>();
             return null;
         }
+
+        static StationDriver FindStation(Vehicle vehicle, string socketName)
+        {
+            foreach (VehicleSocket socket in vehicle.Sockets)
+                if (socket.name == socketName)
+                    foreach (VehiclePart part in socket.Parts)
+                        if (part is StationDriver station)
+                            return station;
+            return null;
+        }
+
+        void Watch(float t)
+        {
+            if (_steppedOff != null)
+            {
+                _steppedOffY = _lowestOff = player.FeetPosition.y;
+                Event(_steppedOffAt, player.name, "stepped off", _steppedOff.name, 0f, 0f, player.LocalFeet);
+                _steppedOff = null;
+            }
+            Vehicle riding = player.Vehicle;
+            if (riding == null)
+                _lowestOff = Mathf.Min(_lowestOff, player.FeetPosition.y);
+            if (context == null)
+                return;
+
+            bool black = context.Blackout >= 0.999f;
+            if (black && !_wasBlack)
+                PlayerEvent(t, $"black {F(t - _steppedOffAt)}s after stepping off");
+            _wasBlack = black;
+
+            if (riding != null && riding != _riding)
+                PlayerEvent(t, $"boarded {F(OffBoardPoint(riding))} m from its BoardPoint"
+                    + (_riding == null && t > 0.1f ? $" after falling {F(_steppedOffY - _lowestOff)} m" : ""));
+            _riding = riding;
+
+            if (_wasRespawning && !context.Respawning)
+                PlayerEvent(t, $"clear {F(t - _steppedOffAt)}s after stepping off and {F(riding != null ? OffBoardPoint(riding) : -1f)} m from the BoardPoint");
+            _wasRespawning = context.Respawning;
+
+            if (context.Walking != _wasWalking)
+                PlayerEvent(t, context.Walking ? "walking input on" : "walking input off");
+            _wasWalking = context.Walking;
+
+            PartHealth part = context.RepairingPart;
+            if (part == _repairing)
+                return;
+            if (_repairing != null)
+                PlayerEvent(t, $"repaired {_repairingName} to {F(_repairing.HealthRatio * 100f)}% in {F(t - _repairStart)}s");
+            if (part != null)
+                PlayerEvent(t, $"repairing {context.RepairingName} from {F(part.HealthRatio * 100f)}% at the {context.RepairingAt.DisplayName}");
+            else if (_repairing != null)
+                PlayerEvent(t, "repair finished");
+            _repairing = part;
+            _repairingName = context.RepairingName;
+            _repairStart = t;
+        }
+
+        float OffBoardPoint(Vehicle vehicle)
+        {
+            Transform point = vehicle.BoardPoint != null ? vehicle.BoardPoint : vehicle.transform;
+            return Vector3.Distance(vehicle.transform.InverseTransformPoint(player.FeetPosition), vehicle.transform.InverseTransformPoint(point.position));
+        }
+
+        void PlayerEvent(float t, string kind) =>
+            Event(t, player.name, kind, PlayerOn, 0f, 0f, player.LocalFeet);
 
         void Sample(float t)
         {

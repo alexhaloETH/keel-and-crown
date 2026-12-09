@@ -625,6 +625,7 @@ GameObject:
   m_Component:
   - component: {fileID: 424987868531416577}
   - component: {fileID: 7889168828858494470}
+  - component: {fileID: 507650380183139262}
   m_Layer: 0
   m_Name: Socket_Helm
   m_TagString: Untagged
@@ -663,6 +664,21 @@ MonoBehaviour:
   type: {fileID: 11400000, guid: 56b9fced208e88a4bb642b86517b60a4, type: 2}
   startingPart: {fileID: 11400000, guid: a87414a0f669f9e4795d2e9797b8c41b, type: 2}
   OverridingParts: []
+--- !u!114 &507650380183139262
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9083013901707524121}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2108c856e691147479fcfec2616437ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Parts.SocketRepairSection
+  sockets:
+  - {fileID: 3701981756318640438}
+  - {fileID: 7596940530108805651}
 --- !u!1001 &8193377888210605608
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -5,16 +5,7 @@ namespace KeelAndCrown.Parts
     [DisallowMultipleComponent]
     public class SocketRepairSection : MonoBehaviour
     {
-        // Start is called once before the first execution of Update after the MonoBehaviour is created
-        void Start()
-        {
-
-        }
-
-        // Update is called once per frame
-        void Update()
-        {
-
-        }
+        [Tooltip("The station fitted in this socket also repairs the parts fitted in these sockets.")]
+        public VehicleSocket[] sockets = new VehicleSocket[0];
     }
 }

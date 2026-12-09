@@ -154,7 +154,21 @@ namespace KeelAndCrown.Player
 
         void UpdateFrame(bool grounded, Vehicle under, Vector3 feet)
         {
-            // TODO
+            if (Vehicle == null)
+                return;
+            bool stillOn = grounded ? under == Vehicle : Over(Vehicle, feet);
+            if (stillOn)
+                return;
+            Vehicle left = Vehicle;
+            SwitchTo(null, feet);
+            SteppedOff?.Invoke(left);
+        }
+
+        bool Over(Vehicle vehicle, Vector3 feet)
+        {
+            Vector3 up = PhysicsPose().rotation * Vector3.up;
+            return Physics.Raycast(feet + up * Skin, -up, out RaycastHit hit, Mathf.Infinity, solid, QueryTriggerInteraction.Ignore)
+                && Vehicle.Of(hit.rigidbody) == vehicle;
         }
 
         void SwitchTo(Vehicle next, Vector3 feet)
