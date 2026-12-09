@@ -90,6 +90,11 @@ namespace KeelAndCrown.EditorTools
 
         static readonly Dictionary<string, System.Action<Setup>> All = new Dictionary<string, System.Action<Setup>>
         {
+            ["wagon-parked"] = s =>
+            {
+                s.Wagon("Wagon", 0f, 0f, 0f);
+                s.duration = 10f;
+            },
             ["wagon-drive"] = s =>
             {
                 int w = s.Wagon("Wagon", 0f, 0f, 0f);
@@ -98,17 +103,6 @@ namespace KeelAndCrown.EditorTools
                 s.At(10f, w, ScenarioAction.Rudder, 0f);
                 s.duration = 16f;
             },
-            ["wagon-parked"] = s =>
-            {
-                s.Wagon("Wagon", 0f, 0f, 0f);
-                s.duration = 10f;
-            },
-            ["wagon-on-raft"] = s =>
-            {
-                s.Raft(5f, 1000f);
-                s.Wagon("Wagon", 0f, 0f, 0f, 5f);
-                s.duration = 8f;
-            },
             ["wagon-ramp"] = s =>
             {
                 int w = s.Wagon("Wagon", 0f, 0f, 0f);
@@ -116,26 +110,21 @@ namespace KeelAndCrown.EditorTools
                 s.At(0.2f, w, ScenarioAction.Notch, 6f);
                 s.duration = 16f;
             },
-            ["wagons-headon"] = s =>
+            ["wagon-on-raft"] = s =>
             {
-                int a = s.Wagon("WagonA", 0f, -40f, 0f);
-                int b = s.Wagon("WagonB", 0f, 40f, 180f);
-                s.At(0.2f, a, ScenarioAction.Notch, 6f);
-                s.At(0.2f, b, ScenarioAction.Notch, 6f);
-                s.At(1f, a, ScenarioAction.Speed, 10f);
-                s.At(1f, b, ScenarioAction.Speed, 10f);
-                s.duration = 10f;
+                s.Raft(5f, 1000f);
+                s.Wagon("Wagon", 0f, 0f, 0f, 5f);
+                s.duration = 8f;
             },
-            ["wagons-tbone"] = s =>
+            ["warwagon-drive"] = s =>
             {
-                s.Wagon("WagonA", 0f, 0f, 90f);
-                int b = s.Wagon("WagonB", 0f, -40f, 0f);
-                s.At(0.2f, b, ScenarioAction.Notch, 6f);
-                s.At(1f, b, ScenarioAction.Speed, 12f);
-                s.duration = 10f;
-                s.clipYaw = 290f;
-                s.clipPitch = 14f;
+                int w = s.Wagon("WarWagon", 0f, 0f, 0f, prefab: "WarWagon");
+                s.At(0.2f, w, ScenarioAction.Notch, 6f);
+                s.At(6f, w, ScenarioAction.Rudder, 1f);
+                s.At(10f, w, ScenarioAction.Rudder, 0f);
+                s.duration = 16f;
             },
+
             ["skiff-climb"] = s =>
             {
                 int k = s.Skiff("Skiff", 0f, 40f, 0f, 0f);
@@ -144,6 +133,18 @@ namespace KeelAndCrown.EditorTools
                 s.At(16f, k, ScenarioAction.Climb, -1f);
                 s.At(22f, k, ScenarioAction.Climb, 0f);
                 s.duration = 30f;
+            },
+            ["skiff-sail"] = s =>
+            {
+                s.Wind(270f, 6f);
+                int up = s.Skiff("SailUp", 0f, 40f, -20f, 90f);
+                int down = s.Skiff("SailDown", 0f, 40f, 20f, 90f);
+                s.At(0f, up, ScenarioAction.Sail, 1f);
+                s.At(0f, down, ScenarioAction.Sail, 0f);
+                s.At(25f, up, ScenarioAction.Notch, 6f);
+                s.At(25f, down, ScenarioAction.Notch, 6f);
+                s.At(55f, up, ScenarioAction.Sail, 0f);
+                s.duration = 75f;
             },
             ["skiff-cell-loss"] = s =>
             {
@@ -164,17 +165,35 @@ namespace KeelAndCrown.EditorTools
                 s.clipPitch = 12f;
                 s.clipYawFollowsHeading = true;
             },
-            ["skiff-sail"] = s =>
+            ["gunship-climb"] = s =>
             {
-                s.Wind(270f, 6f);
-                int up = s.Skiff("SailUp", 0f, 40f, -20f, 90f);
-                int down = s.Skiff("SailDown", 0f, 40f, 20f, 90f);
-                s.At(0f, up, ScenarioAction.Sail, 1f);
-                s.At(0f, down, ScenarioAction.Sail, 0f);
-                s.At(25f, up, ScenarioAction.Notch, 6f);
-                s.At(25f, down, ScenarioAction.Notch, 6f);
-                s.At(55f, up, ScenarioAction.Sail, 0f);
-                s.duration = 75f;
+                int k = s.Skiff("Gunship", 0f, 40f, 0f, 0f, "Gunship");
+                s.At(2f, k, ScenarioAction.Climb, 1f);
+                s.At(10f, k, ScenarioAction.Climb, 0f);
+                s.At(16f, k, ScenarioAction.Climb, -1f);
+                s.At(22f, k, ScenarioAction.Climb, 0f);
+                s.duration = 30f;
+            },
+
+            ["wagons-headon"] = s =>
+            {
+                int a = s.Wagon("WagonA", 0f, -40f, 0f);
+                int b = s.Wagon("WagonB", 0f, 40f, 180f);
+                s.At(0.2f, a, ScenarioAction.Notch, 6f);
+                s.At(0.2f, b, ScenarioAction.Notch, 6f);
+                s.At(1f, a, ScenarioAction.Speed, 10f);
+                s.At(1f, b, ScenarioAction.Speed, 10f);
+                s.duration = 10f;
+            },
+            ["wagons-tbone"] = s =>
+            {
+                s.Wagon("WagonA", 0f, 0f, 90f);
+                int b = s.Wagon("WagonB", 0f, -40f, 0f);
+                s.At(0.2f, b, ScenarioAction.Notch, 6f);
+                s.At(1f, b, ScenarioAction.Speed, 12f);
+                s.duration = 10f;
+                s.clipYaw = 290f;
+                s.clipPitch = 14f;
             },
             ["skiffs-headon"] = s =>
             {
@@ -186,15 +205,6 @@ namespace KeelAndCrown.EditorTools
                 s.At(1f, b, ScenarioAction.Speed, 12f);
                 s.duration = 12f;
             },
-            ["skiff-lands-on-wagon"] = s =>
-            {
-                s.Wagon("Wagon", 0f, 0f, 0f);
-                int k = s.Skiff("Skiff", 0f, 15f, 0f, 0f);
-                s.At(2f, k, ScenarioAction.Climb, -1f);
-                s.duration = 25f;
-                s.clipYaw = 270f;
-                s.clipPitch = 8f;
-            },
             ["skiff-rams-wagon"] = s =>
             {
                 s.Wagon("Wagon", 0f, 30f, 90f);
@@ -205,6 +215,15 @@ namespace KeelAndCrown.EditorTools
                 s.clipYaw = 290f;
                 s.clipPitch = 10f;
             },
+            ["skiff-lands-on-wagon"] = s =>
+            {
+                s.Wagon("Wagon", 0f, 0f, 0f);
+                int k = s.Skiff("Skiff", 0f, 15f, 0f, 0f);
+                s.At(2f, k, ScenarioAction.Climb, -1f);
+                s.duration = 25f;
+                s.clipYaw = 270f;
+                s.clipPitch = 8f;
+            },
             ["wagon-under-skiff"] = s =>
             {
                 int k = s.Skiff("Skiff", 0f, 7f, 30f, 90f);
@@ -212,23 +231,6 @@ namespace KeelAndCrown.EditorTools
                 s.At(0.2f, w, ScenarioAction.Notch, 6f);
                 s.At(1f, w, ScenarioAction.Speed, 10f);
                 s.duration = 12f;
-            },
-            ["warwagon-drive"] = s =>
-            {
-                int w = s.Wagon("WarWagon", 0f, 0f, 0f, prefab: "WarWagon");
-                s.At(0.2f, w, ScenarioAction.Notch, 6f);
-                s.At(6f, w, ScenarioAction.Rudder, 1f);
-                s.At(10f, w, ScenarioAction.Rudder, 0f);
-                s.duration = 16f;
-            },
-            ["gunship-climb"] = s =>
-            {
-                int k = s.Skiff("Gunship", 0f, 40f, 0f, 0f, "Gunship");
-                s.At(2f, k, ScenarioAction.Climb, 1f);
-                s.At(10f, k, ScenarioAction.Climb, 0f);
-                s.At(16f, k, ScenarioAction.Climb, -1f);
-                s.At(22f, k, ScenarioAction.Climb, 0f);
-                s.duration = 30f;
             },
             ["gunship-rams-warwagon"] = s =>
             {
@@ -254,23 +256,29 @@ namespace KeelAndCrown.EditorTools
             EditorApplication.EnterPlaymode();
         }
 
-        [MenuItem("Boat Game/Scenarios/Wagon Drive")] static void WagonDrive() => Play("wagon-drive");
-        [MenuItem("Boat Game/Scenarios/Wagon Parked")] static void WagonParked() => Play("wagon-parked");
-        [MenuItem("Boat Game/Scenarios/Wagon On Raft")] static void WagonOnRaft() => Play("wagon-on-raft");
-        [MenuItem("Boat Game/Scenarios/Wagon Ramp")] static void WagonRamp() => Play("wagon-ramp");
-        [MenuItem("Boat Game/Scenarios/Wagons Head-On")] static void WagonsHeadOn() => Play("wagons-headon");
-        [MenuItem("Boat Game/Scenarios/Wagons T-Bone")] static void WagonsTBone() => Play("wagons-tbone");
-        [MenuItem("Boat Game/Scenarios/Skiff Climb")] static void SkiffClimb() => Play("skiff-climb");
-        [MenuItem("Boat Game/Scenarios/Skiff Cell Loss")] static void SkiffCellLoss() => Play("skiff-cell-loss");
-        [MenuItem("Boat Game/Scenarios/Skiff Showcase")] static void SkiffShowcase() => Play("skiff-showcase");
-        [MenuItem("Boat Game/Scenarios/Skiff Sail")] static void SkiffSail() => Play("skiff-sail");
-        [MenuItem("Boat Game/Scenarios/Skiffs Head-On")] static void SkiffsHeadOn() => Play("skiffs-headon");
-        [MenuItem("Boat Game/Scenarios/Skiff Lands On Wagon")] static void SkiffLandsOnWagon() => Play("skiff-lands-on-wagon");
-        [MenuItem("Boat Game/Scenarios/Skiff Rams Wagon")] static void SkiffRamsWagon() => Play("skiff-rams-wagon");
-        [MenuItem("Boat Game/Scenarios/Wagon Under Skiff")] static void WagonUnderSkiff() => Play("wagon-under-skiff");
-        [MenuItem("Boat Game/Scenarios/War Wagon Drive")] static void WarWagonDrive() => Play("warwagon-drive");
-        [MenuItem("Boat Game/Scenarios/Gunship Climb")] static void GunshipClimb() => Play("gunship-climb");
-        [MenuItem("Boat Game/Scenarios/Gunship Rams War Wagon")] static void GunshipRamsWarWagon() => Play("gunship-rams-warwagon");
+        const string GroundMenu = "Boat Game/Scenarios/Ground/";
+        const string AirMenu = "Boat Game/Scenarios/Air/";
+        const string CollisionsMenu = "Boat Game/Scenarios/Collisions/";
+
+        [MenuItem(GroundMenu + "Wagon Parked")] static void WagonParked() => Play("wagon-parked");
+        [MenuItem(GroundMenu + "Wagon Drive")] static void WagonDrive() => Play("wagon-drive");
+        [MenuItem(GroundMenu + "Wagon Ramp")] static void WagonRamp() => Play("wagon-ramp");
+        [MenuItem(GroundMenu + "Wagon On Raft")] static void WagonOnRaft() => Play("wagon-on-raft");
+        [MenuItem(GroundMenu + "War Wagon Drive")] static void WarWagonDrive() => Play("warwagon-drive");
+
+        [MenuItem(AirMenu + "Skiff Climb")] static void SkiffClimb() => Play("skiff-climb");
+        [MenuItem(AirMenu + "Skiff Sail")] static void SkiffSail() => Play("skiff-sail");
+        [MenuItem(AirMenu + "Skiff Cell Loss")] static void SkiffCellLoss() => Play("skiff-cell-loss");
+        [MenuItem(AirMenu + "Skiff Showcase")] static void SkiffShowcase() => Play("skiff-showcase");
+        [MenuItem(AirMenu + "Gunship Climb")] static void GunshipClimb() => Play("gunship-climb");
+
+        [MenuItem(CollisionsMenu + "Wagons Head-On")] static void WagonsHeadOn() => Play("wagons-headon");
+        [MenuItem(CollisionsMenu + "Wagons T-Bone")] static void WagonsTBone() => Play("wagons-tbone");
+        [MenuItem(CollisionsMenu + "Skiffs Head-On")] static void SkiffsHeadOn() => Play("skiffs-headon");
+        [MenuItem(CollisionsMenu + "Skiff Rams Wagon")] static void SkiffRamsWagon() => Play("skiff-rams-wagon");
+        [MenuItem(CollisionsMenu + "Skiff Lands On Wagon")] static void SkiffLandsOnWagon() => Play("skiff-lands-on-wagon");
+        [MenuItem(CollisionsMenu + "Wagon Under Skiff")] static void WagonUnderSkiff() => Play("wagon-under-skiff");
+        [MenuItem(CollisionsMenu + "Gunship Rams War Wagon")] static void GunshipRamsWarWagon() => Play("gunship-rams-warwagon");
 
         static void Play(string name)
         {
