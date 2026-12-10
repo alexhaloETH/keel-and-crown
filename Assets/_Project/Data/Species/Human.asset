@@ -12,9 +12,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 865329bf08c28994fbd563027b11dcef, type: 3}
   m_Name: Human
   m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Characters.SpeciesProfile
+  displayName: Human
+  description: Average at everything, so any trait can make them stand out.
   movement:
     walkSpeed: 3.5
     sprintSpeed: 6
     acceleration: 40
     airControl: 4
     jumpHeight: 0.6
+  work:
+    repair: 5
+    firefighting: 5
+    medicine: 5
+    gunnery: 5
+    piloting: 5
+    rigging: 5
+  body:
+    maxHealth: 100
+    fireResistance: 0
+  lockedTraits: []
+  possibleTraits:
+  - {fileID: 11400000, guid: 25fec3bb86325d8458106a40d70c02db, type: 2}
+  - {fileID: 11400000, guid: 28fbce79254e2c6488120d6739444caa, type: 2}
+  - {fileID: 11400000, guid: 4ae56726ca699b944a00baf5684c0df8, type: 2}
+  - {fileID: 11400000, guid: 1da6f5bb9c603e74d89d459e4df3ab38, type: 2}
+  - {fileID: 11400000, guid: d8ec5a1e97f63974db5ff6c3edb139a6, type: 2}

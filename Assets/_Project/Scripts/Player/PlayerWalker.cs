@@ -9,8 +9,8 @@ namespace KeelAndCrown.Player
     {
         [Tooltip("The vehicle you start on, at its board point. Empty starts you where this object stands.")]
         public Vehicle startOn;
-        [Tooltip("Your species' standard numbers; movement is read from it every step.")]
-        public SpeciesProfile species;
+        [Tooltip("Who is walking: species and traits. Movement is read from them every step.")]
+        public CrewMember crew;
         [Tooltip("Capsule height, m. The test hulls' stairs leave about 1.95 m under their hatch edges, so 1.8 catches your head.")]
         public float height = 1.6f;
         public float radius = 0.4f;
@@ -111,7 +111,7 @@ namespace KeelAndCrown.Player
         {
             float dt = Time.fixedDeltaTime;
             float now = Time.fixedTime;
-            MovementStats stats = species.movement;
+            MovementStats stats = crew.Movement;
             Pose frame = PhysicsPose();
             Vector3 up = frame.rotation * Vector3.up;
             Vector3 feet = frame.position + frame.rotation * _local;

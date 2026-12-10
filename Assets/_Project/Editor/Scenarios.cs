@@ -71,7 +71,8 @@ namespace KeelAndCrown.EditorTools
                 Spot(vehicle, "PlayerStart", x, y, z, yaw);
                 player = new GameObject("Player").AddComponent<PlayerWalker>();
                 player.startOn = vehicles[vehicle];
-                player.species = AssetDatabase.LoadAssetAtPath<SpeciesProfile>(Root + "Data/Species/Human.asset");
+                player.crew = player.gameObject.AddComponent<CrewMember>();
+                player.crew.species = AssetDatabase.LoadAssetAtPath<SpeciesProfile>(Root + "Data/Species/Human.asset");
                 Do(0f, ScenarioAction.Place, socket: "PlayerStart");
             }
 

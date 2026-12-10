@@ -16,5 +16,23 @@ namespace KeelAndCrown.Characters
         public float airControl;
         [Tooltip("How high your feet rise on a jump, m.")]
         public float jumpHeight;
+
+        public static MovementStats operator +(MovementStats a, MovementStats b) => new MovementStats
+        {
+            walkSpeed = a.walkSpeed + b.walkSpeed,
+            sprintSpeed = a.sprintSpeed + b.sprintSpeed,
+            acceleration = a.acceleration + b.acceleration,
+            airControl = a.airControl + b.airControl,
+            jumpHeight = a.jumpHeight + b.jumpHeight,
+        };
+
+        public MovementStats Clamped() => new MovementStats
+        {
+            walkSpeed = Mathf.Max(0f, walkSpeed),
+            sprintSpeed = Mathf.Max(walkSpeed, sprintSpeed, 0f),
+            acceleration = Mathf.Max(0f, acceleration),
+            airControl = Mathf.Max(0f, airControl),
+            jumpHeight = Mathf.Max(0f, jumpHeight),
+        };
     }
 }

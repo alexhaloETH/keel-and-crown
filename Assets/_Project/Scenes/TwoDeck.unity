@@ -130,6 +130,7 @@ GameObject:
   - component: {fileID: 255439350}
   - component: {fileID: 255439351}
   - component: {fileID: 255439348}
+  - component: {fileID: 255439352}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -186,7 +187,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Player.PlayerWalker
   startOn: {fileID: 911237760}
-  species: {fileID: 11400000, guid: 4e9e2648c22a55f45a90ac0de0ae10bc, type: 2}
+  crew: {fileID: 255439352}
   height: 1.6
   radius: 0.4
   eyeHeight: 1.5
@@ -199,6 +200,21 @@ MonoBehaviour:
     m_Bits: 4294967291
   lookSensitivity: 0.1
   maxLookPitch: 80
+--- !u!114 &255439352
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 255439347}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98f4af6445311244e8542ad70f35bff4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Characters.CrewMember
+  species: {fileID: 11400000, guid: 4e9e2648c22a55f45a90ac0de0ae10bc, type: 2}
+  traits: []
+  rolledTraits: 0
 --- !u!1001 &471780813
 PrefabInstance:
   m_ObjectHideFlags: 0

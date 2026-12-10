@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 865329bf08c28994fbd563027b11dcef, type: 3}
+  m_Name: Stoneborn
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Characters.SpeciesProfile
+  displayName: Stoneborn
+  description: Heavy and slow, but born to stand in a fire.
+  movement:
+    walkSpeed: 2.8
+    sprintSpeed: 4.8
+    acceleration: 30
+    airControl: 3
+    jumpHeight: 0.4
+  work:
+    repair: 5
+    firefighting: 5
+    medicine: 5
+    gunnery: 5
+    piloting: 5
+    rigging: 5
+  body:
+    maxHealth: 140
+    fireResistance: 0
+  lockedTraits:
+  - {fileID: 11400000, guid: 1e9d27d0bd1697f4c80bf420702fe3bf, type: 2}
+  possibleTraits:
+  - {fileID: 11400000, guid: 25fec3bb86325d8458106a40d70c02db, type: 2}
+  - {fileID: 11400000, guid: 28fbce79254e2c6488120d6739444caa, type: 2}
+  - {fileID: 11400000, guid: 1da6f5bb9c603e74d89d459e4df3ab38, type: 2}
+  - {fileID: 11400000, guid: d8ec5a1e97f63974db5ff6c3edb139a6, type: 2}

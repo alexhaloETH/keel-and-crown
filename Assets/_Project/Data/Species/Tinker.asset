@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 865329bf08c28994fbd563027b11dcef, type: 3}
+  m_Name: Tinker
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Characters.SpeciesProfile
+  displayName: Tinker
+  description: Small, frail and brilliant with machines.
+  movement:
+    walkSpeed: 3.5
+    sprintSpeed: 6
+    acceleration: 40
+    airControl: 4
+    jumpHeight: 0.6
+  work:
+    repair: 5
+    firefighting: 5
+    medicine: 5
+    gunnery: 5
+    piloting: 5
+    rigging: 5
+  body:
+    maxHealth: 80
+    fireResistance: 0
+  lockedTraits:
+  - {fileID: 11400000, guid: d4418206711689e41ac54c834d99f78c, type: 2}
+  possibleTraits:
+  - {fileID: 11400000, guid: 25fec3bb86325d8458106a40d70c02db, type: 2}
+  - {fileID: 11400000, guid: 28fbce79254e2c6488120d6739444caa, type: 2}
+  - {fileID: 11400000, guid: 4ae56726ca699b944a00baf5684c0df8, type: 2}
+  - {fileID: 11400000, guid: d8ec5a1e97f63974db5ff6c3edb139a6, type: 2}
