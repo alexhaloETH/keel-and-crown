@@ -1414,6 +1414,158 @@
           "range": 0.0
         }
       }
+    },
+    "player-jump-skiff": {
+      "recorded": "ed526f0 2026-12-10, 4 runs",
+      "metrics": {
+        "landings": {
+          "value": 5.0,
+          "unit": "count",
+          "tol": 0.0,
+          "range": 0.0
+        },
+        "standing jumps: largest landing offset": {
+          "value": 0.0,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "standing jumps: lowest apex": {
+          "value": 0.6,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "air time": {
+          "value": 0.68,
+          "unit": "s",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "sprint speed": {
+          "value": 6.0,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "sprint jump landing offset": {
+          "value": 4.2,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "still aboard at the end": {
+          "value": 1.0,
+          "unit": "count",
+          "tol": 0.0,
+          "range": 0.0
+        }
+      }
+    },
+    "player-jump-wagon": {
+      "recorded": "ed526f0 2026-12-10, 4 runs",
+      "metrics": {
+        "landings": {
+          "value": 12.0,
+          "unit": "count",
+          "tol": 0.0,
+          "range": 0.0
+        },
+        "largest landing offset": {
+          "value": 0.0,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "lowest apex": {
+          "value": 0.6,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "highest apex": {
+          "value": 0.6,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "still aboard at the end": {
+          "value": 1.0,
+          "unit": "count",
+          "tol": 0.0,
+          "range": 0.0
+        }
+      }
+    },
+    "player-sprint-deck": {
+      "recorded": "ed526f0 2026-12-10, 4 runs",
+      "metrics": {
+        "sprint speed": {
+          "value": 6.0,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "distance sprinted": {
+          "value": 12.0,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "standing drift after stopping": {
+          "value": 0.0,
+          "unit": "cm",
+          "tol": 1.0,
+          "range": 0.0
+        },
+        "still aboard at the end": {
+          "value": 1.0,
+          "unit": "count",
+          "tol": 0.0,
+          "range": 0.0
+        }
+      }
+    },
+    "player-stairs-sprint": {
+      "recorded": "ed526f0 2026-12-10, 4 runs",
+      "metrics": {
+        "lower floor height": {
+          "value": -2.68,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "time down the stairs": {
+          "value": 0.9476,
+          "unit": "s",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "time back up the stairs": {
+          "value": 2.0135,
+          "unit": "s",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "jump under the hatch: apex": {
+          "value": 0.36,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "jump under the hatch: air time": {
+          "value": 0.4,
+          "unit": "s",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "still aboard at the end": {
+          "value": 1.0,
+          "unit": "count",
+          "tol": 0.0,
+          "range": 0.0
+        }
+      }
     }
   }
 }

@@ -13,7 +13,7 @@ from collections import defaultdict
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 BASELINE = os.path.join(HERE, "baseline.json")
-FLOOR = {"m/s": 0.05, "m": 0.1, "cm/s": 0.1, "deg": 0.5, "deg/s": 0.2, "s": 0.1, "N s": 0.0, "count": 0.0}
+FLOOR = {"m/s": 0.05, "m": 0.1, "cm": 1.0, "cm/s": 0.1, "deg": 0.5, "deg/s": 0.2, "s": 0.1, "N s": 0.0, "count": 0.0}
 RELATIVE = {"N s": 0.02}
 NOISE_MARGIN = 3.0
 STOPPED = "(measuring stopped)"
@@ -108,6 +108,12 @@ class Run:
         for event in self.events:
             for key in ("t", "relativeSpeed", "impulse"):
                 event[key] = float(event[key])
+        self.walker = None
+        if os.path.exists(base + ".player.csv"):
+            with open(base + ".player.csv", newline="") as player:
+                rows = [{key: value if key == "on" else float(value) for key, value in row.items()} for row in csv.DictReader(player)]
+            if rows:
+                self.walker = Track(rows)
 
     def __getitem__(self, vehicle):
         if vehicle not in self.tracks:
@@ -128,6 +134,26 @@ class Run:
         if not hits:
             raise MetricError(f"{vehicle} never hit {other}")
         return hits[0]
+
+    @property
+    def player(self):
+        if self.walker is None:
+            raise MetricError("no player samples")
+        return self.walker
+
+    def landings(self, who="Player"):
+        found = []
+        for event in self.events:
+            if event["vehicle"] == who and event["event"].startswith("land "):
+                fields = dict(part.split("=", 1) for part in event["event"].split()[1:])
+                found.append({"t": event["t"], "on": event["other"], **{key: float(value) for key, value in fields.items()}})
+        return found
+
+    def landing(self, index):
+        found = self.landings()
+        if index >= len(found):
+            raise MetricError(f"only {len(found)} landings")
+        return found[index]
 
     def peak_impulse(self, vehicle, other):
         touches = [e for kind in ("hit", "separate", "touching") for e in self.contacts(vehicle, other, kind)]
@@ -477,6 +503,53 @@ def wagon_under_skiff(m, r):
     m("Wagon speed at the end", "m/s", lambda: w.end("speed"))
 
 
+def aboard(m, r, vehicle):
+    m("still aboard at the end", "count", lambda: 1.0 if r.player.end("on") == vehicle else 0.0)
+
+
+@measures("player-jump-skiff")
+def player_jump_skiff(m, r):
+    standing = lambda: r.landings()[:4]
+    m("landings", "count", lambda: len(r.landings()))
+    m("standing jumps: largest landing offset", "m", lambda: max(l["offset"] for l in standing()))
+    m("standing jumps: lowest apex", "m", lambda: min(l["apex"] for l in standing()))
+    m("air time", "s", lambda: r.landing(0)["air"])
+    m("sprint speed", "m/s", lambda: r.player.max("speed"))
+    m("sprint jump landing offset", "m", lambda: r.landing(4)["offset"])
+    aboard(m, r, "Skiff")
+
+
+@measures("player-jump-wagon")
+def player_jump_wagon(m, r):
+    m("landings", "count", lambda: len(r.landings()))
+    m("largest landing offset", "m", lambda: max(l["offset"] for l in r.landings()))
+    m("lowest apex", "m", lambda: min(l["apex"] for l in r.landings()))
+    m("highest apex", "m", lambda: max(l["apex"] for l in r.landings()))
+    aboard(m, r, "Wagon")
+
+
+@measures("player-sprint-deck")
+def player_sprint_deck(m, r):
+    p = r.player
+    go, stop = r.when("Player", "Sprint=1"), r.when("Player", "Move=0")
+    m("sprint speed", "m/s", lambda: p.max("speed", go, stop))
+    m("distance sprinted", "m", lambda: p.flat(go, stop + 1.0))
+    m("standing drift after stopping", "cm", lambda: p.flat(stop + 0.5, p.end("t")) * 100.0)
+    aboard(m, r, "Gunship")
+
+
+@measures("player-stairs-sprint")
+def player_stairs_sprint(m, r):
+    p = r.player
+    down, back = r.when("Player", "Move=1"), r.when("Player", "Face=0")
+    m("lower floor height", "m", lambda: p.min("y"))
+    m("time down the stairs", "s", lambda: p.cross("y", -2.5, down) - down)
+    m("time back up the stairs", "s", lambda: p.cross("y", -0.1, back, rising=True) - back)
+    m("jump under the hatch: apex", "m", lambda: r.landing(0)["apex"])
+    m("jump under the hatch: air time", "s", lambda: r.landing(0)["air"])
+    aboard(m, r, "Gunship")
+
+
 def floor(unit, value):
     return max(FLOOR.get(unit, 0.0), RELATIVE.get(unit, 0.0) * abs(value))
 
@@ -487,13 +560,15 @@ def native(path):
 
 
 def groups():
-    lists = {}
+    lines = {}
     with open(os.path.join(HERE, "run.sh"), encoding="utf-8") as script:
         for line in script:
-            match = re.match(r'^(GROUND|AIR|COLLISIONS)="(.*)"', line)
+            match = re.match(r'^([A-Z]+)="(.*)"', line)
             if match:
-                lists[match.group(1).lower()] = match.group(2).split()
-    lists["all"] = lists.get("ground", []) + lists.get("air", []) + lists.get("collisions", [])
+                lines[match.group(1)] = match.group(2)
+    order = re.findall(r"\$([A-Z]+)", lines.get("ALL", ""))
+    lists = {name.lower(): lines.get(name, "").split() for name in order}
+    lists["all"] = [scenario for name in order for scenario in lists[name.lower()]]
     return lists
 
 
