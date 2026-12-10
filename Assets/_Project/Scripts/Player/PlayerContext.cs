@@ -11,7 +11,7 @@ namespace KeelAndCrown.Player
         public InputActionReference menu;
         public InputActionReference interact;
         public InputActionReference repair;
-        [Tooltip("Move, Look, Jump and Sprint live in the walking map.")]
+        [Tooltip("Move, Look, Jump and Sprint live in the Player map, which is on while you walk.")]
         public InputActionReference move;
         public InputActionReference look;
         public InputActionReference jump;
