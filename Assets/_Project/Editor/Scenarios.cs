@@ -21,6 +21,7 @@ namespace KeelAndCrown.EditorTools
         const string ScenePath = Root + "Tests/ScenarioRun.unity";
         const string InputActionsPath = "Assets/InputSystem_Actions.inputactions";
         const float WagonSpawnHeight = 4.2f;
+        const float RampThickness = 1f;
 
         class Setup
         {
@@ -44,15 +45,32 @@ namespace KeelAndCrown.EditorTools
                 return Spawn(path, name, new Vector3(x, altitude + keel, z), heading);
             }
 
-            int Spawn(string path, string name, Vector3 at, float heading)
+            public int WagonOnRamp(string name, float x, float z, float heading, float angle, float length, float along)
+            {
+                Quaternion tilt = Quaternion.Euler(-angle, heading, 0f);
+                Vector3 at = RampMiddle(x, z, angle, length) + tilt * new Vector3(0f, RampThickness * 0.5f + WagonSpawnHeight, along - length * 0.5f);
+                return Spawn("Prefabs/Wagon.prefab", name, at, tilt);
+            }
+
+            int Spawn(string path, string name, Vector3 at, float heading) => Spawn(path, name, at, Quaternion.Euler(0f, heading, 0f));
+
+            int Spawn(string path, string name, Vector3 at, Quaternion rotation)
             {
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Root + path);
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
                 go.name = name;
-                go.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, heading, 0f));
+                go.transform.SetPositionAndRotation(at, rotation);
                 vehicles.Add(go.GetComponent<Vehicle>());
                 return vehicles.Count - 1;
             }
+
+            public void Cruise(int vehicle, int notch, float speed)
+            {
+                At(0.2f, vehicle, ScenarioAction.Notch, notch);
+                At(1f, vehicle, ScenarioAction.Speed, speed);
+            }
+
+            public void GustyWind() => new GameObject("Wind").AddComponent<WindField>().drawField = false;
 
             public void Wind(float fromHeading, float speed)
             {
@@ -112,16 +130,26 @@ namespace KeelAndCrown.EditorTools
                 context.sprint = ActionReference("Player", "Sprint");
             }
 
-            public void Ramp(float x, float z, float heading, float angle)
+            public void Ramp(float x, float z, float heading, float angle, float length = 14f)
             {
-                const float length = 14f, width = 8f, thickness = 1f;
-                float rad = angle * Mathf.Deg2Rad;
+                const float width = 8f;
                 GameObject ramp = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 ramp.name = $"Ramp_{angle:0}";
-                ramp.transform.SetPositionAndRotation(
-                    new Vector3(x, length * 0.5f * Mathf.Sin(rad) - thickness * 0.5f * Mathf.Cos(rad), z),
-                    Quaternion.Euler(-angle, heading, 0f));
-                ramp.transform.localScale = new Vector3(width, thickness, length);
+                ramp.transform.SetPositionAndRotation(RampMiddle(x, z, angle, length), Quaternion.Euler(-angle, heading, 0f));
+                ramp.transform.localScale = new Vector3(width, RampThickness, length);
+            }
+
+            public void Ridge(float x, float z, float angle, float length)
+            {
+                float rad = angle * Mathf.Deg2Rad;
+                Ramp(x, z, 0f, angle, length);
+                Ramp(x, z + length * Mathf.Cos(rad) - RampThickness * Mathf.Sin(rad), 180f, angle, length);
+            }
+
+            static Vector3 RampMiddle(float x, float z, float angle, float length)
+            {
+                float rad = angle * Mathf.Deg2Rad;
+                return new Vector3(x, length * 0.5f * Mathf.Sin(rad) - RampThickness * 0.5f * Mathf.Cos(rad), z);
             }
 
             public void Raft(float height, float mass)
@@ -173,6 +201,56 @@ namespace KeelAndCrown.EditorTools
                 s.At(10f, w, ScenarioAction.Rudder, 0f);
                 s.duration = 16f;
             },
+            ["wagon-brake"] = s =>
+            {
+                int brake = s.Wagon("Brake", -10f, 0f, 0f);
+                int coast = s.Wagon("Coast", 10f, 0f, 0f);
+                s.Cruise(brake, 6, 12f);
+                s.Cruise(coast, 6, 12f);
+                s.At(4f, brake, ScenarioAction.Notch, 0f);
+                s.At(4f, coast, ScenarioAction.Notch, 2f);
+                s.duration = 14f;
+            },
+            ["wagon-turns"] = s =>
+            {
+                int slow = s.Wagon("Slow", -100f, 0f, 0f);
+                int half = s.Wagon("Half", 0f, 0f, 0f);
+                int full = s.Wagon("Full", 100f, 0f, 0f);
+                s.Cruise(slow, 3, 3f);
+                s.Cruise(half, 4, 6f);
+                s.Cruise(full, 6, 12f);
+                foreach (int w in new[] { slow, half, full })
+                    s.At(3f, w, ScenarioAction.Rudder, 1f);
+                s.duration = 15f;
+            },
+            ["wagon-wheel-loss"] = s =>
+            {
+                int front = s.Wagon("FrontLeft", -30f, 0f, 0f);
+                int rear = s.Wagon("RearRight", 30f, 0f, 0f);
+                s.Cruise(front, 6, 12f);
+                s.Cruise(rear, 6, 12f);
+                s.At(4f, front, ScenarioAction.Damage, 100000f, "Socket_Wheels", 0);
+                s.At(4f, rear, ScenarioAction.Damage, 100000f, "Socket_Wheels", 3);
+                s.duration = 10f;
+            },
+            ["wagon-slopes"] = s =>
+            {
+                foreach (float angle in new[] { 5f, 10f, 15f })
+                {
+                    float x = (angle - 10f) * 6f;
+                    s.Ramp(x, 0f, 0f, angle, 70f);
+                    int w = s.WagonOnRamp($"Slope{angle:0}", x, 0f, 0f, angle, 70f, 35f);
+                    s.At(6f, w, ScenarioAction.Notch, 6f);
+                }
+                s.duration = 12f;
+            },
+            ["wagon-jump"] = s =>
+            {
+                int w = s.Wagon("Wagon", 0f, 0f, 0f);
+                s.Ridge(0f, 50f, 15f, 20f);
+                s.Cruise(w, 6, 12f);
+                s.duration = 12f;
+            },
 
             ["skiff-climb"] = s =>
             {
@@ -222,6 +300,63 @@ namespace KeelAndCrown.EditorTools
                 s.At(16f, k, ScenarioAction.Climb, -1f);
                 s.At(22f, k, ScenarioAction.Climb, 0f);
                 s.duration = 30f;
+            },
+            ["skiff-turns"] = s =>
+            {
+                int slow = s.Skiff("Slow", -400f, 40f, 0f, 0f);
+                int half = s.Skiff("Half", 0f, 40f, 0f, 0f);
+                int full = s.Skiff("Full", 400f, 40f, 0f, 0f);
+                s.Cruise(slow, 3, 5.5f);
+                s.Cruise(half, 4, 11f);
+                s.Cruise(full, 6, 22f);
+                foreach (int k in new[] { slow, half, full })
+                {
+                    s.At(0f, k, ScenarioAction.Sail, 0f);
+                    s.At(3f, k, ScenarioAction.Rudder, 1f);
+                }
+                s.duration = 20f;
+            },
+            ["skiff-gusts"] = s =>
+            {
+                s.GustyWind();
+                s.Skiff("Hover", 0f, 40f, 300f, 0f);
+                int cross = s.Skiff("Cross", 0f, 40f, -300f, 0f);
+                s.Cruise(cross, 4, 11f);
+                s.duration = 40f;
+            },
+            ["skiff-engine-loss"] = s =>
+            {
+                int k = s.Skiff("Skiff", 0f, 40f, -400f, 0f);
+                s.At(0f, k, ScenarioAction.Sail, 0f);
+                s.Cruise(k, 6, 22f);
+                s.At(5f, k, ScenarioAction.Damage, 100000f, "Socket_Engine");
+                s.duration = 25f;
+            },
+            ["skiff-ceiling"] = s =>
+            {
+                int k = s.Skiff("Skiff", 0f, 40f, 0f, 0f);
+                s.At(2f, k, ScenarioAction.Climb, 1f);
+                s.duration = 70f;
+            },
+            ["air-touchdown"] = s =>
+            {
+                int k = s.Skiff("Skiff", -50f, 60f, 0f, 0f);
+                int g = s.Skiff("Gunship", 50f, 60f, 0f, 0f, "Gunship");
+                s.At(2f, k, ScenarioAction.Climb, -1f);
+                s.At(2f, g, ScenarioAction.Climb, -1f);
+                s.duration = 30f;
+            },
+            ["skiff-sail-wind"] = s =>
+            {
+                s.Wind(270f, 6f);
+                int cross = s.Skiff("Cross", 0f, 40f, -100f, 0f);
+                int head = s.Skiff("Head", 0f, 40f, 300f, 270f);
+                foreach (int k in new[] { cross, head })
+                {
+                    s.At(0f, k, ScenarioAction.Sail, 1f);
+                    s.At(20f, k, ScenarioAction.Notch, 6f);
+                }
+                s.duration = 45f;
             },
 
             ["wagons-headon"] = s =>
@@ -288,6 +423,15 @@ namespace KeelAndCrown.EditorTools
                 s.At(0.2f, k, ScenarioAction.Notch, 6f);
                 s.At(1f, k, ScenarioAction.Speed, 12f);
                 s.duration = 10f;
+            },
+            ["wagons-glance-30"] = s => Glance(s, 30f),
+            ["wagons-glance-60"] = s => Glance(s, 60f),
+            ["gunship-rams-gunship"] = s =>
+            {
+                s.Skiff("Target", 0f, 20f, 0f, 90f, "Gunship");
+                int rammer = s.Skiff("Rammer", 0f, 20f, -50f, 0f, "Gunship");
+                s.Cruise(rammer, 6, 12f);
+                s.duration = 12f;
             },
 
             ["player-jump-skiff"] = s =>
@@ -436,6 +580,16 @@ namespace KeelAndCrown.EditorTools
             },
         };
 
+        static void Glance(Setup s, float angle)
+        {
+            s.Wagon("WagonA", 0f, 0f, 90f);
+            float heading = 90f - angle;
+            float rad = heading * Mathf.Deg2Rad;
+            int b = s.Wagon("WagonB", -40f * Mathf.Sin(rad), -40f * Mathf.Cos(rad), heading);
+            s.Cruise(b, 6, 12f);
+            s.duration = 10f;
+        }
+
         public static void Run()
         {
             string name = Arg("-scenario");
@@ -461,12 +615,23 @@ namespace KeelAndCrown.EditorTools
         [MenuItem(GroundMenu + "Wagon Ramp")] static void WagonRamp() => Play("wagon-ramp");
         [MenuItem(GroundMenu + "Wagon On Raft")] static void WagonOnRaft() => Play("wagon-on-raft");
         [MenuItem(GroundMenu + "War Wagon Drive")] static void WarWagonDrive() => Play("warwagon-drive");
+        [MenuItem(GroundMenu + "Wagon Brake")] static void WagonBrake() => Play("wagon-brake");
+        [MenuItem(GroundMenu + "Wagon Turns")] static void WagonTurns() => Play("wagon-turns");
+        [MenuItem(GroundMenu + "Wagon Wheel Loss")] static void WagonWheelLoss() => Play("wagon-wheel-loss");
+        [MenuItem(GroundMenu + "Wagon Slopes")] static void WagonSlopes() => Play("wagon-slopes");
+        [MenuItem(GroundMenu + "Wagon Jump")] static void WagonJump() => Play("wagon-jump");
 
         [MenuItem(AirMenu + "Skiff Climb")] static void SkiffClimb() => Play("skiff-climb");
         [MenuItem(AirMenu + "Skiff Sail")] static void SkiffSail() => Play("skiff-sail");
         [MenuItem(AirMenu + "Skiff Cell Loss")] static void SkiffCellLoss() => Play("skiff-cell-loss");
         [MenuItem(AirMenu + "Skiff Showcase")] static void SkiffShowcase() => Play("skiff-showcase");
         [MenuItem(AirMenu + "Gunship Climb")] static void GunshipClimb() => Play("gunship-climb");
+        [MenuItem(AirMenu + "Skiff Turns")] static void SkiffTurns() => Play("skiff-turns");
+        [MenuItem(AirMenu + "Skiff Gusts")] static void SkiffGusts() => Play("skiff-gusts");
+        [MenuItem(AirMenu + "Skiff Engine Loss")] static void SkiffEngineLoss() => Play("skiff-engine-loss");
+        [MenuItem(AirMenu + "Skiff Ceiling")] static void SkiffCeiling() => Play("skiff-ceiling");
+        [MenuItem(AirMenu + "Air Touchdown")] static void AirTouchdown() => Play("air-touchdown");
+        [MenuItem(AirMenu + "Skiff Sail Wind")] static void SkiffSailWind() => Play("skiff-sail-wind");
 
         [MenuItem(CollisionsMenu + "Wagons Head-On")] static void WagonsHeadOn() => Play("wagons-headon");
         [MenuItem(CollisionsMenu + "Wagons T-Bone")] static void WagonsTBone() => Play("wagons-tbone");
@@ -475,6 +640,9 @@ namespace KeelAndCrown.EditorTools
         [MenuItem(CollisionsMenu + "Skiff Lands On Wagon")] static void SkiffLandsOnWagon() => Play("skiff-lands-on-wagon");
         [MenuItem(CollisionsMenu + "Wagon Under Skiff")] static void WagonUnderSkiff() => Play("wagon-under-skiff");
         [MenuItem(CollisionsMenu + "Gunship Rams War Wagon")] static void GunshipRamsWarWagon() => Play("gunship-rams-warwagon");
+        [MenuItem(CollisionsMenu + "Wagons Glance 30")] static void WagonsGlance30() => Play("wagons-glance-30");
+        [MenuItem(CollisionsMenu + "Wagons Glance 60")] static void WagonsGlance60() => Play("wagons-glance-60");
+        [MenuItem(CollisionsMenu + "Gunship Rams Gunship")] static void GunshipRamsGunship() => Play("gunship-rams-gunship");
 
         [MenuItem(PlayerMenu + "Jump On Skiff")] static void PlayerJumpSkiff() => Play("player-jump-skiff");
         [MenuItem(PlayerMenu + "Jump On Wagon")] static void PlayerJumpWagon() => Play("player-jump-wagon");

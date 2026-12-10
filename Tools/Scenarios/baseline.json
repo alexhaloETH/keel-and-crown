@@ -1,0 +1,1419 @@
+{
+  "scenarios": {
+    "wagon-parked": {
+      "recorded": "0dd91cc 2026-12-10, 4 runs",
+      "metrics": {
+        "settled height": {
+          "value": 3.966,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "settled pitch": {
+          "value": 1.585,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        },
+        "creep": {
+          "value": 0.5578,
+          "unit": "cm/s",
+          "tol": 0.1,
+          "range": 0.0
+        }
+      }
+    },
+    "wagon-drive": {
+      "recorded": "0dd91cc 2026-12-10, 4 runs",
+      "metrics": {
+        "top speed": {
+          "value": 11.87,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "time to 11 m/s": {
+          "value": 4.3496,
+          "unit": "s",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "turn rate": {
+          "value": 33.2349,
+          "unit": "deg/s",
+          "tol": 0.2,
+          "range": 0.0
+        },
+        "max roll in the turn": {
+          "value": 1.503,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        },
+        "heading at the end": {
+          "value": 127.597,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        }
+      }
+    },
+    "wagon-ramp": {
+      "recorded": "0dd91cc 2026-12-10, 4 runs",
+      "metrics": {
+        "launch speed": {
+          "value": 9.264,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "air time": {
+          "value": 1.12,
+          "unit": "s",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "jump length": {
+          "value": 11.573,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "pitch at touchdown": {
+          "value": 14.67,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        },
+        "max pitch after landing": {
+          "value": 14.67,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        },
+        "max roll after landing": {
+          "value": 0.007,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        },
+        "speed 1 s after landing": {
+          "value": 11.998,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        }
+      }
+    },
+    "wagon-on-raft": {
+      "recorded": "0dd91cc 2026-12-10, 4 runs",
+      "metrics": {
+        "lowest point": {
+          "value": 4.678,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "height at the end": {
+          "value": 4.966,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "pitch at the end": {
+          "value": 1.585,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        }
+      }
+    },
+    "warwagon-drive": {
+      "recorded": "0dd91cc 2026-12-10, 4 runs",
+      "metrics": {
+        "top speed": {
+          "value": 11.87,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "time to 11 m/s": {
+          "value": 4.35,
+          "unit": "s",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "turn rate": {
+          "value": 33.3438,
+          "unit": "deg/s",
+          "tol": 0.2,
+          "range": 0.0
+        },
+        "max roll in the turn": {
+          "value": 1.599,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        },
+        "heading at the end": {
+          "value": 128.5305,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.001
+        }
+      }
+    },
+    "wagon-brake": {
+      "recorded": "0dd91cc 2026-12-10, 4 runs",
+      "metrics": {
+        "speed at the call": {
+          "value": 11.776,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "Brake stopping distance": {
+          "value": 12.2787,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "Brake stopping time": {
+          "value": 2.1383,
+          "unit": "s",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "Brake max nose-down pitch": {
+          "value": 2.28,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        },
+        "Coast stopping distance": {
+          "value": 44.2349,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "Coast stopping time": {
+          "value": 7.9617,
+          "unit": "s",
+          "tol": 0.1,
+          "range": 0.0
+        }
+      }
+    },
+    "wagon-turns": {
+      "recorded": "0dd91cc 2026-12-10, 4 runs",
+      "metrics": {
+        "Slow turn radius": {
+          "value": 18.4462,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "Slow speed in the turn": {
+          "value": 3.0649,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "Slow max roll": {
+          "value": 0.363,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        },
+        "Half turn radius": {
+          "value": 18.6736,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "Half speed in the turn": {
+          "value": 6.0164,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "Half max roll": {
+          "value": 0.818,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        },
+        "Full turn radius": {
+          "value": 20.4661,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "Full speed in the turn": {
+          "value": 11.8784,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "Full max roll": {
+          "value": 1.501,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        }
+      }
+    },
+    "wagon-wheel-loss": {
+      "recorded": "0dd91cc 2026-12-10, 4 runs",
+      "metrics": {
+        "FrontLeft heading change": {
+          "value": 0.39,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        },
+        "FrontLeft sideways drift": {
+          "value": -0.4914,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "FrontLeft max roll": {
+          "value": 12.817,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        },
+        "FrontLeft speed at the end": {
+          "value": 12.004,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "FrontLeft hull hits on the ground": {
+          "value": 1.0,
+          "unit": "count",
+          "tol": 0.0,
+          "range": 0.0
+        },
+        "RearRight heading change": {
+          "value": 0.9788,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        },
+        "RearRight sideways drift": {
+          "value": 1.0546,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "RearRight max roll": {
+          "value": 5.566,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        },
+        "RearRight speed at the end": {
+          "value": 11.575,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "RearRight hull hits on the ground": {
+          "value": 0.0,
+          "unit": "count",
+          "tol": 0.0,
+          "range": 0.0
+        }
+      }
+    },
+    "wagon-slopes": {
+      "recorded": "0dd91cc 2026-12-10, 4 runs",
+      "metrics": {
+        "Slope5 moved uphill at Stop": {
+          "value": -0.096,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "Slope5 speed at Stop": {
+          "value": 0.035,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "Slope5 speed under full power": {
+          "value": 10.538,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "Slope10 moved uphill at Stop": {
+          "value": -0.1842,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "Slope10 speed at Stop": {
+          "value": 0.004,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "Slope10 speed under full power": {
+          "value": 6.416,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "Slope15 moved uphill at Stop": {
+          "value": -13.2956,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "Slope15 speed at Stop": {
+          "value": -4.2044,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "Slope15 speed under full power": {
+          "value": 1.694,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        }
+      }
+    },
+    "wagon-jump": {
+      "recorded": "0dd91cc 2026-12-10, 4 runs",
+      "metrics": {
+        "launch speed": {
+          "value": 10.573,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "air time": {
+          "value": 0.7,
+          "unit": "s",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "jump length": {
+          "value": 8.346,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "pitch at touchdown": {
+          "value": 22.599,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        },
+        "max pitch after landing": {
+          "value": 23.023,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        },
+        "max roll after landing": {
+          "value": 0.562,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        },
+        "speed 1 s after landing": {
+          "value": 12.409,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        }
+      }
+    },
+    "skiff-climb": {
+      "recorded": "0dd91cc 2026-12-10, 4 runs",
+      "metrics": {
+        "climb rate": {
+          "value": 6.0,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "height gained": {
+          "value": 40.485,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "sink rate": {
+          "value": 6.0,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "altitude at the end": {
+          "value": 47.345,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "max pitch": {
+          "value": 1.432,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        },
+        "max roll": {
+          "value": 0.0,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        }
+      }
+    },
+    "skiff-sail": {
+      "recorded": "0dd91cc 2026-12-10, 4 runs",
+      "metrics": {
+        "SailUp speed after 15 s": {
+          "value": 5.6856,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "SailDown speed after 15 s": {
+          "value": 3.1662,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "SailUp top speed under power": {
+          "value": 15.896,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "SailDown top speed under power": {
+          "value": 27.45,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "SailUp speed at the end": {
+          "value": 27.45,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        }
+      }
+    },
+    "skiff-cell-loss": {
+      "recorded": "0dd91cc 2026-12-10, 4 runs",
+      "metrics": {
+        "sink rate": {
+          "value": 3.509,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "list at the end": {
+          "value": -1.594,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        },
+        "pitch at the end": {
+          "value": 0.0,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        },
+        "altitude at the end": {
+          "value": 0.069,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        }
+      }
+    },
+    "skiff-showcase": {
+      "recorded": "0dd91cc 2026-12-10, 4 runs",
+      "metrics": {
+        "turn rate": {
+          "value": 6.75,
+          "unit": "deg/s",
+          "tol": 0.2,
+          "range": 0.0
+        },
+        "heading change": {
+          "value": 34.224,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        },
+        "list after the cell loss": {
+          "value": -8.717,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        },
+        "altitude at the end": {
+          "value": 10.802,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        }
+      }
+    },
+    "gunship-climb": {
+      "recorded": "0dd91cc 2026-12-10, 4 runs",
+      "metrics": {
+        "climb rate": {
+          "value": 6.0,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "height gained": {
+          "value": 40.486,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "sink rate": {
+          "value": 6.0,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "altitude at the end": {
+          "value": 47.343,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "max pitch": {
+          "value": 0.0,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        },
+        "max roll": {
+          "value": 0.0,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        }
+      }
+    },
+    "skiff-turns": {
+      "recorded": "0dd91cc 2026-12-10, 4 runs",
+      "metrics": {
+        "Slow turn rate": {
+          "value": 5.8647,
+          "unit": "deg/s",
+          "tol": 0.2,
+          "range": 0.0
+        },
+        "Slow time to 90% of it": {
+          "value": 3.7084,
+          "unit": "s",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "Slow speed in the turn": {
+          "value": 5.307,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "Slow bank": {
+          "value": -0.8226,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        },
+        "Half turn rate": {
+          "value": 7.5757,
+          "unit": "deg/s",
+          "tol": 0.2,
+          "range": 0.0
+        },
+        "Half time to 90% of it": {
+          "value": 3.5575,
+          "unit": "s",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "Half speed in the turn": {
+          "value": 10.5421,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "Half bank": {
+          "value": -2.1126,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        },
+        "Full turn rate": {
+          "value": 9.9201,
+          "unit": "deg/s",
+          "tol": 0.2,
+          "range": 0.0
+        },
+        "Full time to 90% of it": {
+          "value": 2.5628,
+          "unit": "s",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "Full speed in the turn": {
+          "value": 18.402,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "Full bank": {
+          "value": -4.9766,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        }
+      }
+    },
+    "skiff-gusts": {
+      "recorded": "0dd91cc 2026-12-10, 4 runs",
+      "metrics": {
+        "Hover drift": {
+          "value": 200.8402,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "Hover drift heading": {
+          "value": 85.1739,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        },
+        "Hover heading change": {
+          "value": -0.135,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        },
+        "Hover max roll": {
+          "value": 6.822,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        },
+        "Hover height range": {
+          "value": 6.572,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "Cross drift off its track": {
+          "value": 217.8196,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "Cross heading change": {
+          "value": -0.015,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        },
+        "Cross max roll": {
+          "value": 5.657,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        },
+        "Cross height range": {
+          "value": 1.68,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        }
+      }
+    },
+    "skiff-engine-loss": {
+      "recorded": "0dd91cc 2026-12-10, 4 runs",
+      "metrics": {
+        "speed at the loss": {
+          "value": 21.433,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "speed 10 s later": {
+          "value": 13.005,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "speed at the end": {
+          "value": 7.886,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "pitch change": {
+          "value": -0.8146,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        },
+        "height change": {
+          "value": 0.003,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "heading change": {
+          "value": 0.0,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        }
+      }
+    },
+    "skiff-ceiling": {
+      "recorded": "0dd91cc 2026-12-10, 4 runs",
+      "metrics": {
+        "climb rate": {
+          "value": 6.0,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "time to 300 m": {
+          "value": 43.9536,
+          "unit": "s",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "highest point": {
+          "value": 302.504,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "bob over the last 10 s": {
+          "value": 0.022,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "height at the end": {
+          "value": 300.008,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        }
+      }
+    },
+    "air-touchdown": {
+      "recorded": "0dd91cc 2026-12-10, 4 runs",
+      "metrics": {
+        "Skiff touchdown time": {
+          "value": 16.62,
+          "unit": "s",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "Skiff touchdown speed": {
+          "value": 1.344,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "Skiff touchdown impulse": {
+          "value": 598.4,
+          "unit": "N s",
+          "tol": 11.968,
+          "range": 0.011
+        },
+        "Skiff bounce": {
+          "value": 0.0,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "Skiff max tilt after touchdown": {
+          "value": 1.042,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        },
+        "Gunship touchdown time": {
+          "value": 16.9,
+          "unit": "s",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "Gunship touchdown speed": {
+          "value": 1.282,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "Gunship touchdown impulse": {
+          "value": 856.8,
+          "unit": "N s",
+          "tol": 17.136,
+          "range": 1.161
+        },
+        "Gunship bounce": {
+          "value": -0.0224,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "Gunship max tilt after touchdown": {
+          "value": 0.0,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        }
+      }
+    },
+    "skiff-sail-wind": {
+      "recorded": "0dd91cc 2026-12-10, 4 runs",
+      "metrics": {
+        "Cross drift speed before power": {
+          "value": 6.0,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "Cross lean before power": {
+          "value": -0.001,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        },
+        "Cross speed under power": {
+          "value": 9.857,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "Cross heading change": {
+          "value": 0.019,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        },
+        "Head speed before power": {
+          "value": -5.882,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "Head speed under power": {
+          "value": 3.859,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "Head pitch under power": {
+          "value": -1.9802,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        }
+      }
+    },
+    "wagons-headon": {
+      "recorded": "0dd91cc 2026-12-10, 4 runs",
+      "metrics": {
+        "impact time": {
+          "value": 3.62,
+          "unit": "s",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "closing speed": {
+          "value": 23.759,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "peak impulse": {
+          "value": 28365.56,
+          "unit": "N s",
+          "tol": 567.3112,
+          "range": 0.0
+        },
+        "WagonA max pitch": {
+          "value": 5.749,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.066
+        },
+        "WagonA speed at the end": {
+          "value": 0.016,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.002
+        },
+        "WagonB speed at the end": {
+          "value": -0.017,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.002
+        }
+      }
+    },
+    "wagons-tbone": {
+      "recorded": "0dd91cc 2026-12-10, 4 runs",
+      "metrics": {
+        "impact time": {
+          "value": 3.34,
+          "unit": "s",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "closing speed": {
+          "value": 11.883,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "peak impulse": {
+          "value": 12158.55,
+          "unit": "N s",
+          "tol": 243.171,
+          "range": 1.8
+        },
+        "WagonA max roll": {
+          "value": 25.542,
+          "unit": "deg",
+          "tol": 0.624,
+          "range": 0.208
+        },
+        "WagonA shoved": {
+          "value": 5.2899,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0281
+        },
+        "WagonB speed at the end": {
+          "value": 0.1515,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.001
+        }
+      }
+    },
+    "skiffs-headon": {
+      "recorded": "0dd91cc 2026-12-10, 4 runs",
+      "metrics": {
+        "impact time": {
+          "value": 5.52,
+          "unit": "s",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "closing speed": {
+          "value": 21.567,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "peak impulse": {
+          "value": 10259.61,
+          "unit": "N s",
+          "tol": 205.1922,
+          "range": 0.0
+        },
+        "SkiffA max pitch": {
+          "value": 10.275,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.009
+        },
+        "SkiffB max pitch": {
+          "value": 10.284,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.009
+        },
+        "SkiffA speed at the end": {
+          "value": 0.0,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        }
+      }
+    },
+    "skiff-rams-wagon": {
+      "recorded": "0dd91cc 2026-12-10, 4 runs",
+      "metrics": {
+        "impact time": {
+          "value": 6.22,
+          "unit": "s",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "closing speed": {
+          "value": 10.674,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "peak impulse": {
+          "value": 7125.108,
+          "unit": "N s",
+          "tol": 142.5022,
+          "range": 0.002
+        },
+        "Skiff ride-up": {
+          "value": 0.8476,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "Skiff max pitch": {
+          "value": 3.601,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        },
+        "Skiff speed at the end": {
+          "value": 0.039,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "Wagon max roll": {
+          "value": 5.231,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        },
+        "Wagon shoved": {
+          "value": 0.6878,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "Wagon height lost": {
+          "value": 0.0414,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        }
+      }
+    },
+    "skiff-lands-on-wagon": {
+      "recorded": "0dd91cc 2026-12-10, 4 runs",
+      "metrics": {
+        "touchdown time": {
+          "value": 7.52,
+          "unit": "s",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "touchdown speed": {
+          "value": 1.371,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "Skiff height at the end": {
+          "value": 7.74,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "Skiff altitude at the end": {
+          "value": 0.001,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "Wagon max roll": {
+          "value": 0.0035,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.001
+        },
+        "Wagon max pitch": {
+          "value": 1.765,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.002
+        }
+      }
+    },
+    "wagon-under-skiff": {
+      "recorded": "0dd91cc 2026-12-10, 4 runs",
+      "metrics": {
+        "hits": {
+          "value": 0.0,
+          "unit": "count",
+          "tol": 0.0,
+          "range": 0.0
+        },
+        "Skiff lowest altitude reading": {
+          "value": 2.856,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "Skiff height range": {
+          "value": 0.001,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "Skiff max roll": {
+          "value": 0.0,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        },
+        "Wagon speed at the end": {
+          "value": 11.878,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        }
+      }
+    },
+    "gunship-rams-warwagon": {
+      "recorded": "0dd91cc 2026-12-10, 4 runs",
+      "metrics": {
+        "impact time": {
+          "value": 6.06,
+          "unit": "s",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "closing speed": {
+          "value": 10.696,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "peak impulse": {
+          "value": 7822.386,
+          "unit": "N s",
+          "tol": 156.4477,
+          "range": 0.001
+        },
+        "Gunship ride-up": {
+          "value": 0.1126,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "Gunship max pitch": {
+          "value": 4.1125,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.003
+        },
+        "Gunship speed at the end": {
+          "value": -0.069,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "WarWagon max roll": {
+          "value": 5.8735,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.001
+        },
+        "WarWagon shoved": {
+          "value": 0.88,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "WarWagon height lost": {
+          "value": 0.021,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        }
+      }
+    },
+    "wagons-glance-30": {
+      "recorded": "0dd91cc 2026-12-10, 4 runs",
+      "metrics": {
+        "impact time": {
+          "value": 2.94,
+          "unit": "s",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "closing speed": {
+          "value": 11.878,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "peak impulse": {
+          "value": 11970.15,
+          "unit": "N s",
+          "tol": 239.403,
+          "range": 0.0
+        },
+        "WagonB speed 0.5 s after the hit": {
+          "value": 6.4594,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "WagonB deflection 0.5 s after the hit": {
+          "value": -4.081,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        },
+        "WagonA spin 0.5 s after the hit": {
+          "value": 11.8046,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        },
+        "WagonA shoved 0.5 s after the hit": {
+          "value": 2.7699,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "WagonA max roll in the 0.5 s after the hit": {
+          "value": 5.632,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        }
+      }
+    },
+    "wagons-glance-60": {
+      "recorded": "0dd91cc 2026-12-10, 4 runs",
+      "metrics": {
+        "impact time": {
+          "value": 3.18,
+          "unit": "s",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "closing speed": {
+          "value": 11.881,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "peak impulse": {
+          "value": 7956.363,
+          "unit": "N s",
+          "tol": 159.1273,
+          "range": 16.241
+        },
+        "WagonB speed 0.5 s after the hit": {
+          "value": 6.7034,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0128
+        },
+        "WagonB deflection 0.5 s after the hit": {
+          "value": -4.4272,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0372
+        },
+        "WagonA spin 0.5 s after the hit": {
+          "value": 17.1838,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0894
+        },
+        "WagonA shoved 0.5 s after the hit": {
+          "value": 2.381,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0039
+        },
+        "WagonA max roll in the 0.5 s after the hit": {
+          "value": 12.032,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.066
+        }
+      }
+    },
+    "gunship-rams-gunship": {
+      "recorded": "0dd91cc 2026-12-10, 4 runs",
+      "metrics": {
+        "impact time": {
+          "value": 4.2,
+          "unit": "s",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "closing speed": {
+          "value": 11.035,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "peak impulse": {
+          "value": 5687.497,
+          "unit": "N s",
+          "tol": 113.7499,
+          "range": 0.0
+        },
+        "Rammer ride-up": {
+          "value": 0.252,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "Rammer max pitch": {
+          "value": 3.868,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.002
+        },
+        "Rammer speed at the end": {
+          "value": 2.965,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "Target max roll": {
+          "value": 1.355,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        },
+        "Target shoved": {
+          "value": 29.09,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "Target height lost": {
+          "value": 0.001,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,649 @@
+import argparse
+import csv
+import datetime
+import json
+import math
+import os
+import re
+import statistics
+import subprocess
+import sys
+from collections import defaultdict
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(os.path.dirname(HERE))
+BASELINE = os.path.join(HERE, "baseline.json")
+FLOOR = {"m/s": 0.05, "m": 0.1, "cm/s": 0.1, "deg": 0.5, "deg/s": 0.2, "s": 0.1, "N s": 0.0, "count": 0.0}
+RELATIVE = {"N s": 0.02}
+NOISE_MARGIN = 3.0
+STOPPED = "(measuring stopped)"
+MEASURES = {}
+
+
+class MetricError(Exception):
+    pass
+
+
+def measures(*names):
+    def register(measure):
+        for name in names:
+            MEASURES[name] = measure
+        return measure
+    return register
+
+
+class Track:
+    def __init__(self, rows):
+        self.rows = rows
+        heading = None
+        for row in rows:
+            heading = row["yaw"] if heading is None else heading + (row["yaw"] - heading + 180.0) % 360.0 - 180.0
+            row["heading"] = heading
+            row["ground"] = math.hypot(row["vx"], row["vz"])
+
+    def window(self, t0=-math.inf, t1=math.inf):
+        rows = [row for row in self.rows if t0 - 1e-6 <= row["t"] <= t1 + 1e-6]
+        if not rows:
+            raise MetricError(f"no samples between {t0} and {t1} s")
+        return rows
+
+    def at(self, key, t):
+        rows = self.rows
+        if t <= rows[0]["t"]:
+            return rows[0][key]
+        for a, b in zip(rows, rows[1:]):
+            if t <= b["t"]:
+                return a[key] + (b[key] - a[key]) * (t - a["t"]) / (b["t"] - a["t"])
+        return rows[-1][key]
+
+    def start(self, key):
+        return self.rows[0][key]
+
+    def end(self, key):
+        return self.rows[-1][key]
+
+    def max(self, key, t0=-math.inf, t1=math.inf):
+        return max(row[key] for row in self.window(t0, t1))
+
+    def min(self, key, t0=-math.inf, t1=math.inf):
+        return min(row[key] for row in self.window(t0, t1))
+
+    def peak(self, key, t0=-math.inf, t1=math.inf):
+        return max(abs(row[key]) for row in self.window(t0, t1))
+
+    def mean(self, key, t0, t1):
+        rows = self.window(t0, t1)
+        return sum(row[key] for row in rows) / len(rows)
+
+    def cross(self, key, level, t0=-math.inf, rising=False):
+        rows = self.window(t0)
+        for a, b in zip(rows, rows[1:]):
+            if (a[key] < level <= b[key]) if rising else (a[key] > level >= b[key]):
+                return a["t"] + (b["t"] - a["t"]) * (level - a[key]) / (b[key] - a[key])
+        raise MetricError(f"{key} never crosses {level}")
+
+    def flat(self, t0, t1):
+        return math.hypot(self.at("x", t1) - self.at("x", t0), self.at("z", t1) - self.at("z", t0))
+
+    def flight(self, t0):
+        takeoff = None
+        for row in self.window(t0):
+            if takeoff is None and row["grounded"] == 0:
+                takeoff = row
+            elif takeoff is not None and row["grounded"] > 0:
+                return takeoff, row
+        raise MetricError("never left the ground and came back")
+
+
+class Run:
+    def __init__(self, base):
+        tracks = defaultdict(list)
+        with open(base + ".samples.csv", newline="") as samples:
+            for row in csv.DictReader(samples):
+                vehicle = row.pop("vehicle")
+                tracks[vehicle].append({key: float(value) if value != "" else None for key, value in row.items()})
+        self.tracks = {vehicle: Track(rows) for vehicle, rows in tracks.items()}
+        with open(base + ".events.csv", newline="") as events:
+            self.events = list(csv.DictReader(events))
+        for event in self.events:
+            for key in ("t", "relativeSpeed", "impulse"):
+                event[key] = float(event[key])
+
+    def __getitem__(self, vehicle):
+        if vehicle not in self.tracks:
+            raise MetricError(f"no samples for {vehicle}")
+        return self.tracks[vehicle]
+
+    def when(self, vehicle, command):
+        for event in self.events:
+            if event["vehicle"] == vehicle and event["event"].startswith(command):
+                return event["t"]
+        raise MetricError(f"{vehicle} never got {command}")
+
+    def contacts(self, vehicle, other, kind="hit"):
+        return [e for e in self.events if e["vehicle"] == vehicle and e["other"] == other and e["event"] == kind]
+
+    def first_hit(self, vehicle, other):
+        hits = self.contacts(vehicle, other)
+        if not hits:
+            raise MetricError(f"{vehicle} never hit {other}")
+        return hits[0]
+
+    def peak_impulse(self, vehicle, other):
+        touches = [e for kind in ("hit", "separate", "touching") for e in self.contacts(vehicle, other, kind)]
+        if not touches:
+            raise MetricError(f"{vehicle} never touched {other}")
+        return max(e["impulse"] for e in touches)
+
+
+def measure(name, run):
+    found = {}
+
+    def metric(label, unit, value):
+        try:
+            found[label] = (float(value()), unit, "")
+        except (MetricError, ArithmeticError, TypeError, ValueError) as error:
+            found[label] = (None, unit, str(error))
+
+    try:
+        MEASURES.get(name, generic)(metric, run)
+    except (MetricError, ArithmeticError, TypeError, ValueError) as error:
+        found[STOPPED] = (None, "", str(error))
+    return found
+
+
+def generic(m, r):
+    for name, k in r.tracks.items():
+        m(f"{name} top speed", "m/s", lambda: k.max("speed"))
+        m(f"{name} max roll", "deg", lambda: k.peak("roll"))
+        m(f"{name} max pitch", "deg", lambda: k.peak("pitch"))
+        m(f"{name} heading change", "deg", lambda: k.end("heading") - k.start("heading"))
+        m(f"{name} moved", "m", lambda: k.flat(k.start("t"), k.end("t")))
+        m(f"{name} height at the end", "m", lambda: k.end("y"))
+
+
+def drive(m, r, name):
+    w = r[name]
+    turn, straight = r.when(name, "Rudder=1"), r.when(name, "Rudder=0")
+    m("top speed", "m/s", lambda: w.max("speed", 0.0, turn))
+    m("time to 11 m/s", "s", lambda: w.cross("speed", 11.0, rising=True))
+    m("turn rate", "deg/s", lambda: w.mean("yawRate", straight - 2.0, straight))
+    m("max roll in the turn", "deg", lambda: w.peak("roll", turn, straight + 1.0))
+    m("heading at the end", "deg", lambda: w.end("heading"))
+
+
+def jump(m, w, t0):
+    takeoff, touchdown = w.flight(t0)
+    landed = touchdown["t"]
+    m("launch speed", "m/s", lambda: takeoff["speed"])
+    m("air time", "s", lambda: landed - takeoff["t"])
+    m("jump length", "m", lambda: math.hypot(touchdown["x"] - takeoff["x"], touchdown["z"] - takeoff["z"]))
+    m("pitch at touchdown", "deg", lambda: touchdown["pitch"])
+    m("max pitch after landing", "deg", lambda: w.peak("pitch", landed, landed + 2.0))
+    m("max roll after landing", "deg", lambda: w.peak("roll", landed))
+    m("speed 1 s after landing", "m/s", lambda: w.at("speed", landed + 1.0))
+
+
+def climb(m, r, name):
+    k = r[name]
+    up, hold, down = r.when(name, "Climb=1"), r.when(name, "Climb=0"), r.when(name, "Climb=-1")
+    m("climb rate", "m/s", lambda: k.max("vy", up, hold))
+    m("height gained", "m", lambda: k.at("y", hold) - k.at("y", up))
+    m("sink rate", "m/s", lambda: -k.min("vy", down))
+    m("altitude at the end", "m", lambda: k.end("altitude"))
+    m("max pitch", "deg", lambda: k.peak("pitch"))
+    m("max roll", "deg", lambda: k.peak("roll"))
+
+
+def collision(m, r, striker, struck):
+    hit = r.first_hit(striker, struck)
+    m("impact time", "s", lambda: hit["t"])
+    m("closing speed", "m/s", lambda: hit["relativeSpeed"])
+    m("peak impulse", "N s", lambda: r.peak_impulse(striker, struck))
+    return r[striker], r[struck], hit["t"]
+
+
+@measures("wagon-parked")
+def wagon_parked(m, r):
+    w = r["Wagon"]
+    m("settled height", "m", lambda: w.end("y"))
+    m("settled pitch", "deg", lambda: w.end("pitch"))
+    m("creep", "cm/s", lambda: w.flat(5.0, w.end("t")) / (w.end("t") - 5.0) * 100.0)
+
+
+@measures("wagon-drive")
+def wagon_drive(m, r):
+    drive(m, r, "Wagon")
+
+
+@measures("warwagon-drive")
+def warwagon_drive(m, r):
+    drive(m, r, "WarWagon")
+
+
+@measures("wagon-ramp", "wagon-jump")
+def wagon_jumps(m, r):
+    jump(m, r["Wagon"], 2.0)
+
+
+@measures("wagon-on-raft")
+def wagon_on_raft(m, r):
+    w = r["Wagon"]
+    m("lowest point", "m", lambda: w.min("y", 1.0))
+    m("height at the end", "m", lambda: w.end("y"))
+    m("pitch at the end", "deg", lambda: w.end("pitch"))
+
+
+@measures("wagon-brake")
+def wagon_brake(m, r):
+    b, c = r["Brake"], r["Coast"]
+    call, coast = r.when("Brake", "Notch=0"), r.when("Coast", "Notch=2")
+    m("speed at the call", "m/s", lambda: b.at("speed", call))
+    m("Brake stopping distance", "m", lambda: b.flat(call, b.cross("speed", 0.0, call)))
+    m("Brake stopping time", "s", lambda: b.cross("speed", 0.0, call) - call)
+    m("Brake max nose-down pitch", "deg", lambda: b.max("pitch", call, b.cross("speed", 0.0, call)))
+    m("Coast stopping distance", "m", lambda: c.flat(coast, c.cross("speed", 0.05, coast)))
+    m("Coast stopping time", "s", lambda: c.cross("speed", 0.05, coast) - coast)
+
+
+@measures("wagon-turns")
+def wagon_turns(m, r):
+    for name in ("Slow", "Half", "Full"):
+        w = r[name]
+        start, end = r.when(name, "Rudder=1"), w.end("t")
+        m(f"{name} turn radius", "m", lambda: w.mean("ground", end - 4.0, end) / math.radians(abs(w.mean("yawRate", end - 4.0, end))))
+        m(f"{name} speed in the turn", "m/s", lambda: w.mean("ground", end - 4.0, end))
+        m(f"{name} max roll", "deg", lambda: w.peak("roll", start))
+
+
+@measures("wagon-wheel-loss")
+def wagon_wheel_loss(m, r):
+    for name in ("FrontLeft", "RearRight"):
+        w = r[name]
+        loss = r.when(name, "Damage")
+        m(f"{name} heading change", "deg", lambda: w.end("heading") - w.at("heading", loss))
+        m(f"{name} sideways drift", "m", lambda: w.end("x") - w.at("x", loss))
+        m(f"{name} max roll", "deg", lambda: w.peak("roll", loss))
+        m(f"{name} speed at the end", "m/s", lambda: w.end("speed"))
+        m(f"{name} hull hits on the ground", "count", lambda: len(r.contacts(name, "Ground")))
+
+
+@measures("wagon-slopes")
+def wagon_slopes(m, r):
+    for angle in (5, 10, 15):
+        name = f"Slope{angle}"
+        w = r[name]
+        power = r.when(name, "Notch=6")
+        m(f"{name} moved uphill at Stop", "m", lambda: (w.at("z", power) - w.at("z", 1.0)) / math.cos(math.radians(angle)))
+        m(f"{name} speed at Stop", "m/s", lambda: w.at("speed", power))
+        m(f"{name} speed under full power", "m/s", lambda: w.end("speed"))
+
+
+@measures("skiff-climb")
+def skiff_climb(m, r):
+    climb(m, r, "Skiff")
+
+
+@measures("gunship-climb")
+def gunship_climb(m, r):
+    climb(m, r, "Gunship")
+
+
+@measures("skiff-sail")
+def skiff_sail(m, r):
+    up, down = r["SailUp"], r["SailDown"]
+    engine, lowered = r.when("SailUp", "Notch=6"), r.when("SailUp", "Sail=0")
+    m("SailUp speed after 15 s", "m/s", lambda: up.at("speed", 15.0))
+    m("SailDown speed after 15 s", "m/s", lambda: down.at("speed", 15.0))
+    m("SailUp top speed under power", "m/s", lambda: up.max("speed", engine, lowered))
+    m("SailDown top speed under power", "m/s", lambda: down.max("speed", engine))
+    m("SailUp speed at the end", "m/s", lambda: up.end("speed"))
+
+
+@measures("skiff-cell-loss")
+def skiff_cell_loss(m, r):
+    k = r["Skiff"]
+    loss = r.when("Skiff", "Damage")
+    m("sink rate", "m/s", lambda: -k.min("vy", loss))
+    m("list at the end", "deg", lambda: k.end("roll"))
+    m("pitch at the end", "deg", lambda: k.end("pitch"))
+    m("altitude at the end", "m", lambda: k.end("altitude"))
+
+
+@measures("skiff-showcase")
+def skiff_showcase(m, r):
+    k = r["Skiff"]
+    straight = r.when("Skiff", "Rudder=0")
+    m("turn rate", "deg/s", lambda: k.at("yawRate", straight))
+    m("heading change", "deg", lambda: k.end("heading") - k.start("heading"))
+    m("list after the cell loss", "deg", lambda: k.end("roll"))
+    m("altitude at the end", "m", lambda: k.end("altitude"))
+
+
+@measures("skiff-turns")
+def skiff_turns(m, r):
+    for name in ("Slow", "Half", "Full"):
+        k = r[name]
+        start, end = r.when(name, "Rudder=1"), k.end("t")
+        rate = k.mean("yawRate", end - 4.0, end)
+        m(f"{name} turn rate", "deg/s", lambda: rate)
+        m(f"{name} time to 90% of it", "s", lambda: k.cross("yawRate", 0.9 * rate, start, rising=True) - start)
+        m(f"{name} speed in the turn", "m/s", lambda: k.mean("speed", end - 4.0, end))
+        m(f"{name} bank", "deg", lambda: k.mean("roll", end - 4.0, end))
+
+
+@measures("skiff-gusts")
+def skiff_gusts(m, r):
+    h, c = r["Hover"], r["Cross"]
+    end = h.end("t")
+    m("Hover drift", "m", lambda: h.flat(1.0, end))
+    m("Hover drift heading", "deg", lambda: math.degrees(math.atan2(h.end("x") - h.at("x", 1.0), h.end("z") - h.at("z", 1.0))))
+    m("Hover heading change", "deg", lambda: h.end("heading") - h.start("heading"))
+    m("Hover max roll", "deg", lambda: h.peak("roll"))
+    m("Hover height range", "m", lambda: h.max("y") - h.min("y"))
+    m("Cross drift off its track", "m", lambda: c.end("x") - c.at("x", 1.0))
+    m("Cross heading change", "deg", lambda: c.end("heading") - c.start("heading"))
+    m("Cross max roll", "deg", lambda: c.peak("roll"))
+    m("Cross height range", "m", lambda: c.max("y") - c.min("y"))
+
+
+@measures("skiff-engine-loss")
+def skiff_engine_loss(m, r):
+    k = r["Skiff"]
+    loss = r.when("Skiff", "Damage")
+    m("speed at the loss", "m/s", lambda: k.at("speed", loss))
+    m("speed 10 s later", "m/s", lambda: k.at("speed", loss + 10.0))
+    m("speed at the end", "m/s", lambda: k.end("speed"))
+    m("pitch change", "deg", lambda: k.end("pitch") - k.at("pitch", loss))
+    m("height change", "m", lambda: k.end("y") - k.at("y", loss))
+    m("heading change", "deg", lambda: k.end("heading") - k.at("heading", loss))
+
+
+@measures("skiff-ceiling")
+def skiff_ceiling(m, r):
+    k = r["Skiff"]
+    climbing, end = r.when("Skiff", "Climb=1"), k.end("t")
+    m("climb rate", "m/s", lambda: k.mean("vy", climbing + 8.0, climbing + 28.0))
+    m("time to 300 m", "s", lambda: k.cross("y", 300.0, climbing, rising=True) - climbing)
+    m("highest point", "m", lambda: k.max("y"))
+    m("bob over the last 10 s", "m", lambda: k.max("y", end - 10.0) - k.min("y", end - 10.0))
+    m("height at the end", "m", lambda: k.end("y"))
+
+
+@measures("air-touchdown")
+def air_touchdown(m, r):
+    for name in ("Skiff", "Gunship"):
+        k = r[name]
+        landed = lambda: r.first_hit(name, "Ground")
+        m(f"{name} touchdown time", "s", lambda: landed()["t"])
+        m(f"{name} touchdown speed", "m/s", lambda: landed()["relativeSpeed"])
+        m(f"{name} touchdown impulse", "N s", lambda: r.peak_impulse(name, "Ground"))
+        m(f"{name} bounce", "m", lambda: k.max("y", landed()["t"]) - k.at("y", landed()["t"]))
+        m(f"{name} max tilt after touchdown", "deg", lambda: max(k.peak("pitch", landed()["t"]), k.peak("roll", landed()["t"])))
+
+
+@measures("skiff-sail-wind")
+def skiff_sail_wind(m, r):
+    c, h = r["Cross"], r["Head"]
+    power, end = r.when("Cross", "Notch=6"), c.end("t")
+    m("Cross drift speed before power", "m/s", lambda: c.at("vx", power))
+    m("Cross lean before power", "deg", lambda: c.mean("roll", power - 5.0, power))
+    m("Cross speed under power", "m/s", lambda: c.end("speed"))
+    m("Cross heading change", "deg", lambda: c.end("heading") - c.start("heading"))
+    m("Head speed before power", "m/s", lambda: h.at("speed", power))
+    m("Head speed under power", "m/s", lambda: h.end("speed"))
+    m("Head pitch under power", "deg", lambda: h.mean("pitch", end - 5.0, end))
+
+
+@measures("wagons-headon")
+def wagons_headon(m, r):
+    a, b, hit = collision(m, r, "WagonA", "WagonB")
+    m("WagonA max pitch", "deg", lambda: a.peak("pitch", hit))
+    m("WagonA speed at the end", "m/s", lambda: a.end("speed"))
+    m("WagonB speed at the end", "m/s", lambda: b.end("speed"))
+
+
+@measures("wagons-tbone")
+def wagons_tbone(m, r):
+    b, a, hit = collision(m, r, "WagonB", "WagonA")
+    m("WagonA max roll", "deg", lambda: a.peak("roll", hit))
+    m("WagonA shoved", "m", lambda: a.flat(hit, a.end("t")))
+    m("WagonB speed at the end", "m/s", lambda: b.end("speed"))
+
+
+@measures("wagons-glance-30", "wagons-glance-60")
+def wagons_glance(m, r):
+    b, a, hit = collision(m, r, "WagonB", "WagonA")
+    after = hit + 0.5
+    m("WagonB speed 0.5 s after the hit", "m/s", lambda: b.at("speed", after))
+    m("WagonB deflection 0.5 s after the hit", "deg", lambda: b.at("heading", after) - b.at("heading", hit))
+    m("WagonA spin 0.5 s after the hit", "deg", lambda: a.at("heading", after) - a.at("heading", hit))
+    m("WagonA shoved 0.5 s after the hit", "m", lambda: a.flat(hit, after))
+    m("WagonA max roll in the 0.5 s after the hit", "deg", lambda: a.peak("roll", hit, after))
+
+
+@measures("skiffs-headon")
+def skiffs_headon(m, r):
+    a, b, hit = collision(m, r, "SkiffA", "SkiffB")
+    m("SkiffA max pitch", "deg", lambda: a.peak("pitch", hit))
+    m("SkiffB max pitch", "deg", lambda: b.peak("pitch", hit))
+    m("SkiffA speed at the end", "m/s", lambda: a.end("speed"))
+
+
+def ram(m, r, striker, struck):
+    s, t, hit = collision(m, r, striker, struck)
+    m(f"{striker} ride-up", "m", lambda: s.max("y", hit) - s.at("y", hit))
+    m(f"{striker} max pitch", "deg", lambda: s.peak("pitch", hit))
+    m(f"{striker} speed at the end", "m/s", lambda: s.end("speed"))
+    m(f"{struck} max roll", "deg", lambda: t.peak("roll", hit))
+    m(f"{struck} shoved", "m", lambda: t.flat(hit, t.end("t")))
+    m(f"{struck} height lost", "m", lambda: t.at("y", hit) - t.min("y", hit))
+
+
+@measures("skiff-rams-wagon")
+def skiff_rams_wagon(m, r):
+    ram(m, r, "Skiff", "Wagon")
+
+
+@measures("gunship-rams-warwagon")
+def gunship_rams_warwagon(m, r):
+    ram(m, r, "Gunship", "WarWagon")
+
+
+@measures("gunship-rams-gunship")
+def gunship_rams_gunship(m, r):
+    ram(m, r, "Rammer", "Target")
+
+
+@measures("skiff-lands-on-wagon")
+def skiff_lands_on_wagon(m, r):
+    k, w = r["Skiff"], r["Wagon"]
+    hit = r.first_hit("Skiff", "Wagon")
+    m("touchdown time", "s", lambda: hit["t"])
+    m("touchdown speed", "m/s", lambda: hit["relativeSpeed"])
+    m("Skiff height at the end", "m", lambda: k.end("y"))
+    m("Skiff altitude at the end", "m", lambda: k.end("altitude"))
+    m("Wagon max roll", "deg", lambda: w.peak("roll", hit["t"]))
+    m("Wagon max pitch", "deg", lambda: w.peak("pitch", hit["t"]))
+
+
+@measures("wagon-under-skiff")
+def wagon_under_skiff(m, r):
+    k, w = r["Skiff"], r["Wagon"]
+    m("hits", "count", lambda: len(r.contacts("Wagon", "Skiff")))
+    m("Skiff lowest altitude reading", "m", lambda: k.min("altitude", 1.0))
+    m("Skiff height range", "m", lambda: k.max("y", 1.0) - k.min("y", 1.0))
+    m("Skiff max roll", "deg", lambda: k.peak("roll"))
+    m("Wagon speed at the end", "m/s", lambda: w.end("speed"))
+
+
+def floor(unit, value):
+    return max(FLOOR.get(unit, 0.0), RELATIVE.get(unit, 0.0) * abs(value))
+
+
+def native(path):
+    match = re.match(r"^/([a-zA-Z])/(.*)$", path)
+    return f"{match.group(1).upper()}:/{match.group(2)}" if match and os.name == "nt" else path
+
+
+def groups():
+    lists = {}
+    with open(os.path.join(HERE, "run.sh"), encoding="utf-8") as script:
+        for line in script:
+            match = re.match(r'^(GROUND|AIR|COLLISIONS)="(.*)"', line)
+            if match:
+                lists[match.group(1).lower()] = match.group(2).split()
+    lists["all"] = lists.get("ground", []) + lists.get("air", []) + lists.get("collisions", [])
+    return lists
+
+
+def scenario_list(names, baseline):
+    lists = groups()
+    wanted = []
+    for name in names or lists["all"] + list(baseline["scenarios"]):
+        for each in lists.get(name, [name]):
+            if each not in wanted:
+                wanted.append(each)
+    return wanted
+
+
+def load(path):
+    if not os.path.exists(path):
+        return {"scenarios": {}}
+    with open(path, encoding="utf-8") as file:
+        return json.load(file)
+
+
+def save(path, baseline):
+    order = scenario_list([], baseline)
+    baseline["scenarios"] = {name: baseline["scenarios"][name] for name in order if name in baseline["scenarios"]}
+    with open(path, "w", encoding="utf-8", newline="\n") as file:
+        json.dump(baseline, file, indent=2)
+        file.write("\n")
+
+
+def stamp():
+    try:
+        commit = subprocess.run(["git", "-C", REPO, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
+    except OSError:
+        commit = "unknown"
+    return f"{commit or 'unknown'} {datetime.date.today().isoformat()}"
+
+
+def text(value, signed=False):
+    if value is None:
+        return "n/a"
+    digits = 0 if abs(value) >= 1000 else 1 if abs(value) >= 100 else 2
+    return f"{value:+.{digits}f}" if signed else f"{value:.{digits}f}"
+
+
+def compare(names, results, baseline):
+    counts = defaultdict(int)
+    drifting = []
+    print(f"{'scenario':<22} {'metric':<46} {'baseline':>9} {'now':>9} {'delta':>9} {'tol':>7}")
+    for name in names:
+        known = baseline["scenarios"].get(name, {}).get("metrics", {})
+        base = os.path.join(results, name)
+        if not os.path.exists(base + ".samples.csv"):
+            print(f"{name:<22} {'(no results)':<46} {'':>9} {'':>9} {'':>9} {'':>7}  MISSING")
+            counts["MISSING"] += 1
+            continue
+        found = measure(name, Run(base))
+        if STOPPED in found:
+            print(f"{name:<22} measuring stopped early: {found.pop(STOPPED)[2]}")
+        for label, entry in known.items():
+            value, _, reason = found.get(label, (None, entry["unit"], "not measured"))
+            delta = None if value is None else value - entry["value"]
+            status = "OK" if delta is not None and abs(delta) <= entry["tol"] + 1e-9 else "DRIFT"
+            counts[status] += 1
+            if status == "DRIFT" and name not in drifting:
+                drifting.append(name)
+            note = f"  ({reason})" if reason else ""
+            print(f"{name:<22} {label + ' (' + entry['unit'] + ')':<46} {text(entry['value']):>9} {text(value):>9} {text(delta, True) if delta is not None else '':>9} {text(entry['tol']):>7}  {status}{note}")
+        for label, (value, unit, reason) in found.items():
+            if label not in known:
+                counts["NEW"] += 1
+                note = f"  ({reason})" if reason else ""
+                print(f"{name:<22} {label + ' (' + unit + ')':<46} {'':>9} {text(value):>9} {'':>9} {'':>7}  NEW{note}")
+    print()
+    print(", ".join(f"{counts[k]} {k}" for k in ("OK", "DRIFT", "MISSING", "NEW")))
+    if drifting:
+        print("drift in: " + " ".join(drifting))
+    if counts["NEW"]:
+        print("NEW metrics aren't checked until recorded: compare.py <scenario> --record")
+    return 1 if counts["DRIFT"] or counts["MISSING"] else 0
+
+
+def record(names, results, baseline):
+    for name in names:
+        base = os.path.join(results, name)
+        if not os.path.exists(base + ".samples.csv"):
+            print(f"{name}: no results, left as it was")
+            continue
+        old = baseline["scenarios"].get(name, {}).get("metrics", {})
+        metrics = {}
+        for label, (value, unit, reason) in measure(name, Run(base)).items():
+            if value is None:
+                print(f"{name}: {label} left out ({reason})")
+                continue
+            entry = old.get(label)
+            tol = max(entry["tol"], floor(unit, value)) if entry else floor(unit, value)
+            metrics[label] = {"value": round(value, 4), "unit": unit, "tol": round(tol, 4), "range": entry["range"] if entry else 0.0}
+            if entry is None:
+                print(f"{name}: {label} = {text(value)} {unit} (new)")
+            elif round(value, 4) != entry["value"]:
+                print(f"{name}: {label} {text(entry['value'])} -> {text(value)} {unit}")
+        for label in old:
+            if label not in metrics:
+                print(f"{name}: {label} dropped")
+        baseline["scenarios"][name] = {"recorded": stamp(), "metrics": metrics}
+
+
+def noise(names, folders, baseline):
+    for name in names:
+        bases = [os.path.join(folder, name) for folder in folders]
+        if not all(os.path.exists(base + ".samples.csv") for base in bases):
+            print(f"{name}: missing from some runs, left as it was")
+            continue
+        runs = [measure(name, Run(base)) for base in bases]
+        metrics = {}
+        for label, (_, unit, _) in runs[0].items():
+            values = [run.get(label, (None,))[0] for run in runs]
+            if any(value is None for value in values):
+                print(f"{name}: {label} left out (not measured in every run)")
+                continue
+            spread = max(values) - min(values)
+            value = statistics.median(values)
+            tol = max(floor(unit, value), NOISE_MARGIN * spread)
+            metrics[label] = {"value": round(value, 4), "unit": unit, "tol": round(tol, 4), "range": round(spread, 4)}
+            if spread > 0:
+                print(f"{name}: {label} varies by {text(spread)} {unit} over {len(runs)} runs")
+        baseline["scenarios"][name] = {"recorded": f"{stamp()}, {len(runs)} runs", "metrics": metrics}
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Measure scenario results and compare them with baseline.json.")
+    parser.add_argument("scenarios", nargs="*", help="scenario names or groups (ground, air, collisions, all); default: all and every scenario in the baseline")
+    parser.add_argument("--results", default=os.path.join(native(os.environ.get("BOAT_LAB") or os.path.join(os.path.expanduser("~"), "BoatGameLab")), "Results"),
+                        help="folder with <scenario>.samples.csv and .events.csv (default: $BOAT_LAB/Results, else ~/BoatGameLab/Results)")
+    parser.add_argument("--baseline", default=BASELINE)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--record", action="store_true", help="write the results into the baseline as the new values, keeping each tolerance")
+    mode.add_argument("--noise", nargs="+", metavar="FOLDER", help="record from several runs of the same code: value is the median, tolerance is the larger of the unit floor and 3x the run-to-run range")
+    args = parser.parse_args()
+
+    baseline = load(args.baseline)
+    names = scenario_list(args.scenarios, baseline)
+    if args.noise:
+        noise(names, [native(folder) for folder in args.noise], baseline)
+    elif args.record:
+        record(names, native(args.results), baseline)
+    else:
+        return compare(names, native(args.results), baseline)
+    save(args.baseline, baseline)
+    print(f"baseline written to {args.baseline}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

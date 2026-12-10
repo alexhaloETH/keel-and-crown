@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 set -u
 export MSYS_NO_PATHCONV=1
-GROUND="wagon-parked wagon-drive wagon-ramp wagon-on-raft warwagon-drive"
-AIR="skiff-climb skiff-sail skiff-cell-loss skiff-showcase gunship-climb"
-COLLISIONS="wagons-headon wagons-tbone skiffs-headon skiff-rams-wagon skiff-lands-on-wagon wagon-under-skiff gunship-rams-warwagon"
+GROUND="wagon-parked wagon-drive wagon-ramp wagon-on-raft warwagon-drive wagon-brake wagon-turns wagon-wheel-loss wagon-slopes wagon-jump"
+AIR="skiff-climb skiff-sail skiff-cell-loss skiff-showcase gunship-climb skiff-turns skiff-gusts skiff-engine-loss skiff-ceiling air-touchdown skiff-sail-wind"
+COLLISIONS="wagons-headon wagons-tbone skiffs-headon skiff-rams-wagon skiff-lands-on-wagon wagon-under-skiff gunship-rams-warwagon wagons-glance-30 wagons-glance-60 gunship-rams-gunship"
 PLAYER="player-jump-skiff player-jump-wagon player-sprint-deck player-stairs-sprint player-walk-off-wagon player-walk-off-skiff player-repair-wagon player-repair-skiff"
 COMBAT="gunships-broadside part-looks"
 ALL="$GROUND $AIR $COLLISIONS $PLAYER $COMBAT"
 if [ $# -eq 0 ]; then
   echo "usage: Tools/Scenarios/run.sh <scenario or group>...   groups: ground, air, collisions, player, combat, all"
+  echo "       Tools/Scenarios/run.sh check [scenario or group]...   runs them (default all), then compare.py against baseline.json; exits 1 on drift"
   echo "ground: $GROUND"
   echo "air: $AIR"
   echo "collisions: $COLLISIONS"
@@ -18,6 +19,12 @@ if [ $# -eq 0 ]; then
   echo "     BOAT_CLIP=1 renders with graphics and writes <scenario>.mp4 (needs ffmpeg)"
   echo "     BOAT_CLIP_VIEW=deck rides the first vehicle's helm instead and writes <scenario>.deck.mp4"
   exit 2
+fi
+CHECK=""
+if [ "$1" = check ]; then
+  CHECK=1
+  shift
+  [ $# -eq 0 ] && set -- all
 fi
 HERE="$(cd "$(dirname "$0")" && pwd)"
 SRC="${BOAT_SRC:-$(cd "$HERE/../.." && pwd)}"
@@ -62,11 +69,17 @@ for s in $SCENARIOS; do
       -vf "scale=1280:-2:flags=lanczos" -c:v libx264 -preset slow -crf 20 -pix_fmt yuv420p -movflags +faststart \
       "$(cygpath -w "$clip.mp4")" && echo "$s: clip in $clip.mp4"
   fi
-  if [ -f "$OUT/$s.samples.csv" ]; then
+  if [ -f "$OUT/$s.samples.csv" ] && [ -n "$CHECK" ]; then
+    echo "$s: done"
+  elif [ -f "$OUT/$s.samples.csv" ]; then
     python "$(cygpath -w "$HERE/summarize.py")" "$(cygpath -w "$OUT/$s")"
   else
     echo "$s: no results, see $OUT/$s.log"
     status=1
   fi
 done
+if [ -n "$CHECK" ]; then
+  python "$(cygpath -w "$HERE/compare.py")" --results "$(cygpath -w "$OUT")" $SCENARIOS
+  exit $?
+fi
 exit $status

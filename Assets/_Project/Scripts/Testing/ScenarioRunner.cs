@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
@@ -26,6 +27,7 @@ namespace KeelAndCrown.Testing
         readonly StringBuilder _samples = new StringBuilder("t,vehicle,x,y,z,pitch,yaw,roll,vx,vy,vz,speed,yawRate,grounded,altitude,lift,thrust,mass\n");
         readonly StringBuilder _events = new StringBuilder("t,vehicle,event,other,relativeSpeed,impulse,x,y,z\n");
         readonly StringBuilder _player = new StringBuilder("t,on,x,y,z,vx,vy,vz,speed,grounded,yaw\n");
+        readonly List<CollisionRecorder> _recorders = new List<CollisionRecorder>();
         float[] _rudder;
         float[] _climb;
         int _next;
@@ -46,6 +48,12 @@ namespace KeelAndCrown.Testing
         string _repairingName;
         float _repairStart;
 
+        void Awake()
+        {
+            if (Application.isBatchMode && Time.captureDeltaTime == 0f)
+                Time.captureDeltaTime = Time.fixedDeltaTime;
+        }
+
         void Start()
         {
             _rudder = new float[vehicles.Length];
@@ -53,7 +61,9 @@ namespace KeelAndCrown.Testing
             System.Array.Sort(commands, (a, b) => a.time.CompareTo(b.time));
             foreach (Vehicle vehicle in vehicles)
             {
-                vehicle.gameObject.AddComponent<CollisionRecorder>().Bind(this, vehicle.name);
+                var recorder = vehicle.gameObject.AddComponent<CollisionRecorder>();
+                recorder.Bind(this, vehicle.name);
+                _recorders.Add(recorder);
                 if (vehicle.Damage == null)
                     continue;
                 vehicle.Damage.PartDamaged += (part, damage) => Damaged(vehicle, part, damage);
@@ -384,6 +394,12 @@ namespace KeelAndCrown.Testing
             Event(Time.fixedTime, vehicle, kind, otherName, collision.relativeVelocity.magnitude, impulse, point);
         }
 
+        public void Touching(string vehicle, Collider collider, float peak)
+        {
+            Rigidbody other = collider.attachedRigidbody;
+            Event(Time.fixedTime, vehicle, "touching", other != null ? other.name : collider.name, 0f, peak, collider.bounds.center);
+        }
+
         void Event(float t, string vehicle, string kind, string other, float relativeSpeed, float impulse, Vector3 at)
         {
             _events.Append(F(t)).Append(',').Append(vehicle).Append(',').Append(kind).Append(',').Append(other).Append(',')
@@ -394,6 +410,8 @@ namespace KeelAndCrown.Testing
         void Finish()
         {
             _done = true;
+            foreach (CollisionRecorder recorder in _recorders)
+                recorder.Flush();
             string directory = Path.GetDirectoryName(Path.GetFullPath(outputPath));
             if (!string.IsNullOrEmpty(directory))
                 Directory.CreateDirectory(directory);

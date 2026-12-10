@@ -35,5 +35,13 @@ namespace KeelAndCrown.Testing
             _peak.Remove(collision.collider);
             _runner.Contact(_label, "separate", collision, peak);
         }
+
+        public void Flush()
+        {
+            foreach (KeyValuePair<Collider, float> touch in _peak)
+                if (touch.Key != null)
+                    _runner.Touching(_label, touch.Key, touch.Value);
+            _peak.Clear();
+        }
     }
 }
