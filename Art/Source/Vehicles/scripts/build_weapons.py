@@ -114,13 +114,20 @@ def build_arc_bolt(family, layout=(0, 0, 0)):
 
 
 # ---------------------------------------------------------------- Tether harpoon
+HARPOON_Z = 1.31
+HARPOON_EYE = -0.06
+
+
+def harpoon(bm):
+    lathe_z(bm, [(0.0, -0.31), (0.035, -0.31), (0.035, 0.09), (0.0, 0.09)], 6, mats=[WOOD] * 3)     # shaft
+    lathe_z(bm, [(0.035, 0.07), (0.12, 0.05), (0.05, 0.15), (0.0, 0.31)], 4, mats=[IRON] * 3)       # barbed head
+    ring_z(bm, 0.035, 0.07, -0.09, -0.03, 6, ROPE)                                                   # rope eye
+
+
 def harpoon_barrel(bm):
-    """Launcher tube with a barbed harpoon head standing out of the muzzle, rope eye on the shaft."""
+    """Launcher tube; the loaded harpoon is its Harpoon child."""
     lathe_z(bm, [(0.0, -0.40), (0.10, -0.40), (0.13, -0.30), (0.12, 1.05), (0.13, 1.10), (0.13, 1.18),
                  (0.06, 1.18), (0.06, 1.0), (0.0, 1.0)], 8, mats=[IRON] * 8, phase=math.pi / 8)
-    lathe_z(bm, [(0.0, 1.0), (0.035, 1.0), (0.035, 1.40), (0.0, 1.40)], 6, mats=[WOOD] * 3)     # shaft
-    lathe_z(bm, [(0.035, 1.38), (0.12, 1.36), (0.05, 1.46), (0.0, 1.62)], 4, mats=[IRON] * 3)   # barbed head
-    ring_z(bm, 0.035, 0.07, 1.22, 1.28, 6, ROPE)                                                 # rope eye
     trunnions(bm)
 
 
@@ -146,8 +153,18 @@ def harpoon_yoke(bm):
 
 
 def build_tether_harpoon(family, layout=(0, 0, 0)):
-    return assemble("Weapon_TetherHarpoon", family, layout,
+    root = assemble("Weapon_TetherHarpoon", family, layout,
                     lambda bm: carriage(bm, WOOD, IRON), harpoon_yoke, harpoon_barrel)
+    M = all_materials()
+    coll = root.users_collection[0]
+    bm = bmesh.new()
+    harpoon(bm)
+    ob = mesh_object("Harpoon_TetherHarpoon", bm, coll, [M[n] for n in SLOTS])
+    ob["kit_name"] = "Harpoon"
+    ob.parent = bpy.data.objects["Barrel_TetherHarpoon"]
+    ob.location = U(0, 0, HARPOON_Z)
+    empty("Tether_TetherHarpoon", coll, ob, U(0, 0, HARPOON_EYE), size=0.1)["kit_name"] = "Tether"
+    return root
 
 
 def build(save=True):

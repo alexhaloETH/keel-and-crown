@@ -437,8 +437,11 @@ def export_root(root):
             o.hide_set(False)
             o.select_set(True)
         bpy.context.view_layer.objects.active = root
-        win = bpy.context.window_manager.windows[0]
-        with bpy.context.temp_override(window=win, scene=bpy.context.scene, view_layer=bpy.context.view_layer):
+        wins = bpy.context.window_manager.windows
+        if wins:
+            with bpy.context.temp_override(window=wins[0], scene=bpy.context.scene, view_layer=bpy.context.view_layer):
+                bpy.ops.export_scene.fbx(filepath=path, **FBX_SETTINGS)
+        else:
             bpy.ops.export_scene.fbx(filepath=path, **FBX_SETTINGS)
     finally:
         for me in meshes:

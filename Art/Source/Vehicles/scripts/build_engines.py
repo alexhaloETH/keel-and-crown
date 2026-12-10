@@ -37,16 +37,50 @@ STANDARD_BLADES = [  # radius, chord, thickness, pitch: a broad wooden airscrew
     (1.32, 0.20, 0.03, 12), (1.50, 0.10, 0.02, 10)]
 
 
+STANDARD_HUB = [(0.0, 0.12), (0.17, 0.12), (0.21, 0.04), (0.21, -0.08), (0.17, -0.14), (0.10, -0.30), (0.0, -0.38)]
+STANDARD_SNAPS = [(3 * math.pi / 4, 0.75, 0.0), (7 * math.pi / 4, 1.15, 0.12)]
+
+
 def build_propeller_standard(family, layout=(0, 0, 0)):
     M = all_materials()
     coll = component("Propeller_Standard", family)
     bm = bmesh.new()
     # Hub and spinner, nose aft (-Z); the front face meets the nacelle's shaft.
-    lathe_z(bm, [(0.0, 0.12), (0.17, 0.12), (0.21, 0.04), (0.21, -0.08), (0.17, -0.14),
-                 (0.10, -0.30), (0.0, -0.38)], 10, mats=[0, 0, 0, 0, 2, 2])
+    lathe_z(bm, STANDARD_HUB, 10, mats=[0, 0, 0, 0, 2, 2])
     propeller(bm, 4, STANDARD_BLADES, 1.32, 1, 2, phase=math.pi / 4)
     root = mesh_object("Propeller_Standard", bm, coll, [M["Metal"], M["Wood_Dark"], M["Brass"]])
     mark_export(root, "Engines/Propeller_Standard")
+    place_component(root, coll, layout)
+    return root
+
+
+def blade_at(r):
+    for a, b in zip(STANDARD_BLADES, STANDARD_BLADES[1:]):
+        if a[0] <= r <= b[0]:
+            t = (r - a[0]) / (b[0] - a[0])
+            return tuple(p + (q - p) * t for p, q in zip(a, b))
+    return STANDARD_BLADES[-1]
+
+
+def snapped_blade(bm, theta, r_break, bend, mat):
+    secs = [s for s in STANDARD_BLADES if s[0] < r_break] + [blade_at(r_break)]
+    rings = [blade_section(theta, r, chord, thick, pitch, -bend * max(0.0, (r - 0.45) / (r_break - 0.45)) ** 2)
+             for r, chord, thick, pitch in secs]
+    r, chord, thick, pitch = secs[-1]
+    rings.append(blade_section(theta + 0.04, r + 0.08, chord * 0.35, thick * 0.6, pitch, -bend * 1.1))
+    add_loft(bm, [lift_ring(rg) for rg in rings], mat)
+
+
+def build_propeller_standard_broken(family, layout=(0, 0, 0)):
+    M = all_materials()
+    coll = component("Propeller_Standard_Broken", family)
+    bm = bmesh.new()
+    lathe_z(bm, STANDARD_HUB, 10, mats=[0, 0, 0, 0, 2, 2])
+    propeller(bm, 2, STANDARD_BLADES, 1.32, 1, 2, phase=math.pi / 4)
+    for theta, r_break, bend in STANDARD_SNAPS:
+        snapped_blade(bm, theta, r_break, bend, 1)
+    root = mesh_object("Propeller_Standard_Broken", bm, coll, [M["Metal"], M["Wood_Dark"], M["Brass"]])
+    mark_export(root, "Engines/Propeller_Standard_Broken")
     place_component(root, coll, layout)
     return root
 
@@ -122,7 +156,7 @@ def build(save=True):
     reset_scene()
     fam = collection("Engines")
     out = [build_propeller_standard(fam), build_propeller_racing(fam, (4, 0, 0)), build_engine_nacelle(fam, (8, 0, 0)),
-           build_engine_arcane(fam, (11, 0, 0))]
+           build_engine_arcane(fam, (11, 0, 0)), build_propeller_standard_broken(fam, (15, 0, 0))]
     if save:
         save_blend("Engines")
     return out

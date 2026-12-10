@@ -152,6 +152,9 @@ def build_rag_bandit(family, layout):
     return finish("Rag_Bandit", bm, family, layout, M)
 
 
+WHEEL_HUB = [(0.0, -0.2), (0.12, -0.2), (0.18, -0.12), (0.18, 0.12), (0.12, 0.18), (0.0, 0.18)]
+
+
 def build_wheel_wagon(family, layout):
     """Wagon wheel, 2 m across, pivot at the axle centre, rolls about X. Mount at (+-2.6, -3.0, -4)
     and (+-2.6, -3.0, 3.5) on the wagon; the hub's inner face reaches x=-0.2 toward the axle end."""
@@ -159,13 +162,60 @@ def build_wheel_wagon(family, layout):
     bm = bmesh.new()
     ring_z(bm, 0.84, 0.95, -0.1, 0.1, 14, DARK)                                       # felloe
     ring_z(bm, 0.95, 1.0, -0.12, 0.12, 14, IRON)                                      # iron tyre
-    lathe_z(bm, [(0.0, -0.2), (0.12, -0.2), (0.18, -0.12), (0.18, 0.12), (0.12, 0.18), (0.0, 0.18)], 8, mats=[IRON] * 5)
+    lathe_z(bm, WHEEL_HUB, 8, mats=[IRON] * 5)
     for k in range(8):
         a = 2 * math.pi * k / 8
         beam_between(bm, U(math.cos(a) * 0.16, math.sin(a) * 0.16, 0), U(math.cos(a) * 0.86, math.sin(a) * 0.86, 0),
                      0.07, DARK)
     rotate_y(bm, bm.verts, 90)  # axle from Z to X
     return finish("Wheel_Wagon", bm, family, layout, M)
+
+
+WHEEL_SIDES = 14
+WHEEL_ARC = (3, 15)
+WHEEL_SPOKES = {1: [(0.16, 0.42)], 4: [(0.16, 0.38), (0.6, 0.86)], 6: [(0.16, 0.24)]}
+
+
+def arc_ring(bm, r_in, r_out, z0, z1, a0, a1, steps, mat, jag=0.0, rnd=None):
+    rings = []
+    for i in range(steps + 1):
+        a = a0 + (a1 - a0) * i / steps
+        ring = []
+        for r, z in ((r_in, z0), (r_out, z0), (r_out, z1), (r_in, z1)):
+            inward = rnd.uniform(0.0, jag) if rnd and i in (0, steps) else 0.0
+            aa = a + (inward if i == 0 else -inward)
+            ring.append(U(r * math.cos(aa), r * math.sin(aa), z))
+        rings.append(ring)
+    add_loft(bm, rings, mat)
+
+
+def splinter(bm, a, r, out, rnd):
+    da = rnd.uniform(-0.08, 0.08)
+    beam_between(bm, U(math.cos(a) * r, math.sin(a) * r, 0),
+                 U(math.cos(a + da) * (r + out), math.sin(a + da) * (r + out), rnd.uniform(-0.02, 0.02)), 0.03, DARK)
+
+
+def build_wheel_wagon_broken(family, layout):
+    import random
+    rnd = random.Random(5)
+    M = all_materials()
+    bm = bmesh.new()
+    a0, a1 = (2 * math.pi * k / WHEEL_SIDES for k in WHEEL_ARC)
+    steps = WHEEL_ARC[1] - WHEEL_ARC[0]
+    arc_ring(bm, 0.84, 0.95, -0.1, 0.1, a0, a1, steps, DARK, math.radians(9), rnd)
+    arc_ring(bm, 0.95, 1.0, -0.12, 0.12, a0, a1, steps, IRON)
+    lathe_z(bm, WHEEL_HUB, 8, mats=[IRON] * 5)
+    for k in range(8):
+        a = 2 * math.pi * k / 8
+        for r0, r1 in WHEEL_SPOKES.get(k, [(0.16, 0.86)]):
+            beam_between(bm, U(math.cos(a) * r0, math.sin(a) * r0, 0), U(math.cos(a) * r1, math.sin(a) * r1, 0),
+                         0.07, DARK)
+            if r1 < 0.86:
+                splinter(bm, a, r1, 0.08, rnd)
+            if r0 > 0.16:
+                splinter(bm, a, r0, -0.08, rnd)
+    rotate_y(bm, bm.verts, 90)
+    return finish("Wheel_Wagon_Broken", bm, family, layout, M)
 
 
 def build(save=True):
@@ -175,7 +225,7 @@ def build(save=True):
            crate("Crate_S", 0.8, fam, (6, 0, 0)), crate("Crate_M", 1.0, fam, (8, 0, 0)), crate("Crate_L", 1.2, fam, (10, 0, 0)),
            build_cargo_sacks(fam, (12, 0, 0)), build_cargo_barrels(fam, (14, 0, 0)),
            build_pennant_crown(fam, (17, 0, 0)), build_banner_guild(fam, (20, 0, 0)), build_rag_bandit(fam, (23, 0, 0)),
-           build_wheel_wagon(fam, (26, 1, 0))]
+           build_wheel_wagon(fam, (26, 1, 0)), build_wheel_wagon_broken(fam, (29, 1, 0))]
     if save:
         save_blend("Fittings")
     return out

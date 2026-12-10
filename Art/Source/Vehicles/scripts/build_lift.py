@@ -52,6 +52,79 @@ def build_lift_cell_gas(family, layout=(0, 0, 0)):
     return gas_cell("LiftCell_Gas", family, layout)
 
 
+SAG_ANCHORS = [-4.0, -2.4, 0.0, 2.4, 4.0]
+SAG_DEPTH = [0.3, 0.45, 0.7, 0.35]
+TEAR = (0.6, 1.8)
+FLAP_TURN = 165.0
+
+
+def sag(z):
+    for a, b, d in zip(SAG_ANCHORS, SAG_ANCHORS[1:], SAG_DEPTH):
+        if a <= z <= b:
+            return d * math.sin(math.pi * (z - a) / (b - a)) ** 2
+    return 0.0
+
+
+def unity_co(co):
+    return -co.x, co.z, -co.y
+
+
+def is_tear(f):
+    x, y, z = unity_co(f.calc_center_median())
+    return TEAR[0] < z < TEAR[1] and y > 0 and 0 < x < 0.45
+
+
+def peel(bm, tear):
+    torn = {v for f in tear for v in f.verts}
+    flap = [g for g in bmesh.ops.duplicate(bm, geom=tear)["geom"] if isinstance(g, bmesh.types.BMVert)]
+    c, s = math.cos(math.radians(FLAP_TURN)), math.sin(math.radians(FLAP_TURN))
+    for v in flap:
+        x, y, z = unity_co(v.co)
+        seam = min((t for t in torn if abs(unity_co(t.co)[2] - z) < 1e-4), key=lambda t: abs(unity_co(t.co)[0]))
+        hx, hy, _ = unity_co(seam.co)
+        dx, dy = x - hx, y - hy
+        v.co.x = -(hx + dx * c - dy * s)
+        v.co.z = hy + dx * s + dy * c + 0.008
+    bmesh.ops.delete(bm, geom=tear, context="FACES")
+
+
+def build_lift_cell_gas_broken(family, layout=(0, 0, 0)):
+    import random
+    rnd = random.Random(11)
+    M = all_materials()
+    coll = component("LiftCell_Gas_Broken", family)
+    phase = math.pi / SEG
+    zs = sorted({z for _, z in BAG} | {round(-3.6 + 0.6 * i, 2) for i in range(13)})
+    bag = bmesh.new()
+    lathe_z(bag, [(bag_radius(z), z) for z in zs], SEG, mats=[0] * (len(zs) - 1), phase=phase)
+    bmesh.ops.remove_doubles(bag, verts=bag.verts, dist=1e-5)
+    for v in bag.verts:
+        x, y, z = unity_co(v.co)
+        s = sag(z) * max(0.0, min(1.0, (y + 0.3) / 1.3))
+        if s > 0:
+            w = rnd.uniform(0.0, 0.03)
+            v.co.x = -x * (1 - 0.12 * s - w)
+            v.co.z = y * (1 - w) - s
+    bmesh.ops.recalc_face_normals(bag, faces=bag.faces)
+    peel(bag, [f for f in bag.faces if is_tear(f)])
+    bmesh.ops.solidify(bag, geom=list(bag.faces), thickness=0.025)
+    me = bpy.data.meshes.new("_bag")
+    bag.to_mesh(me)
+    bag.free()
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bpy.data.meshes.remove(me)
+    for z in BANDS:
+        band(bm, z, bag_radius(z), 0.12, 0.04, 1, phase)
+    for sz in (-1, 1):
+        lathe_z(bm, [(0.0, sz * 4.24), (0.13, sz * 4.24), (0.13, sz * 4.42), (0.07, sz * 4.5), (0.0, sz * 4.5)],
+                6, mats=[2, 2, 2, 2])
+    root = mesh_object("LiftCell_Gas_Broken", bm, coll, [M["Canvas"], M["Rope"], M["Brass"]])
+    mark_export(root, "Lift/LiftCell_Gas_Broken")
+    place_component(root, coll, layout)
+    return root
+
+
 def build_lift_cell_gas_large(family, layout=(0, 0, 0)):
     """Upgrade cell for the same slot: 2.5 m across, 10.5 m long (outgrows the skiff's 2 x 9 m hitbox;
     the cells' sides overlap the 2.3 m spacing, so pair it with wider cell spacing or one per ship)."""
@@ -121,7 +194,7 @@ def build(save=True):
     reset_scene()
     fam = collection("Lift")
     out = [build_lift_cell_gas(fam), build_lift_cell_gas_large(fam, (4, 0, 0)), build_lift_stone(fam, (8, 0, 0)),
-           build_tilt_canvas(fam, (12, 0, 0))]
+           build_tilt_canvas(fam, (12, 0, 0)), build_lift_cell_gas_broken(fam, (17, 0, 0))]
     if save:
         save_blend("Lift")
     return out
