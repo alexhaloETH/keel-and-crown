@@ -13,7 +13,7 @@ from collections import defaultdict
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 BASELINE = os.path.join(HERE, "baseline.json")
-FLOOR = {"m/s": 0.05, "m": 0.1, "cm": 1.0, "cm/s": 0.1, "deg": 0.5, "deg/s": 0.2, "s": 0.1, "N s": 0.0, "count": 0.0}
+FLOOR = {"m/s": 0.05, "m": 0.1, "cm": 1.0, "cm/s": 0.1, "deg": 0.5, "deg/s": 0.2, "s": 0.1, "N s": 0.0, "hp": 1.0, "count": 0.0}
 RELATIVE = {"N s": 0.02}
 NOISE_MARGIN = 3.0
 STOPPED = "(measuring stopped)"
@@ -155,6 +155,21 @@ class Run:
             raise MetricError(f"only {len(found)} landings")
         return found[index]
 
+    def tagged(self, vehicle, prefix):
+        found = []
+        for event in self.events:
+            if event["vehicle"] == vehicle and event["event"].startswith(prefix):
+                fields = {}
+                for part in event["event"].split():
+                    key, _, value = part.partition("=")
+                    if value:
+                        try:
+                            fields[key] = float(value)
+                        except ValueError:
+                            fields[key] = value
+                found.append({**event, **fields})
+        return found
+
     def peak_impulse(self, vehicle, other):
         touches = [e for kind in ("hit", "separate", "touching") for e in self.contacts(vehicle, other, kind)]
         if not touches:
@@ -168,12 +183,12 @@ def measure(name, run):
     def metric(label, unit, value):
         try:
             found[label] = (float(value()), unit, "")
-        except (MetricError, ArithmeticError, TypeError, ValueError) as error:
+        except (MetricError, ArithmeticError, LookupError, TypeError, ValueError) as error:
             found[label] = (None, unit, str(error))
 
     try:
         MEASURES.get(name, generic)(metric, run)
-    except (MetricError, ArithmeticError, TypeError, ValueError) as error:
+    except (MetricError, ArithmeticError, LookupError, TypeError, ValueError) as error:
         found[STOPPED] = (None, "", str(error))
     return found
 
@@ -548,6 +563,36 @@ def player_stairs_sprint(m, r):
     m("jump under the hatch: apex", "m", lambda: r.landing(0)["apex"])
     m("jump under the hatch: air time", "s", lambda: r.landing(0)["air"])
     aboard(m, r, "Gunship")
+
+
+@measures("gunships-broadside")
+def gunships_broadside(m, r):
+    s = r["Shooter"]
+    wreck = r.when("Target", "Damage=")
+    landed = lambda: r.tagged("Shooter", "landed ")
+    on_target = lambda: [e for e in landed() if e["other"].startswith("Target")]
+    shot = lambda kind: [e for e in on_target() if kind in e["event"]][0]
+    m("shots that hit the Target", "count", lambda: len(on_target()))
+    m("shots refused", "count", lambda: len(r.tagged("Shooter", "refused")))
+    m("iron ball impact speed", "m/s", lambda: shot("IronBall")["relativeSpeed"])
+    m("arc bolt impact speed", "m/s", lambda: shot("ArcBolt")["relativeSpeed"])
+    m("lobbed shot flight time", "s", lambda: [e for e in landed() if e["other"] == "Ground"][0]["flight"])
+    m("Target hull left before the wreck", "hp", lambda: [e for e in r.tagged("Target", "damage=") if e["other"] == "Hull" and e["t"] < wreck][-1]["left"])
+    m("Shooter pushed by recoil", "m", lambda: s.flat(s.start("t"), s.end("t")))
+    m("Shooter turned by recoil", "deg", lambda: s.end("heading") - s.start("heading"))
+    m("Target wrecked", "count", lambda: len(r.tagged("Target", "wrecked")))
+
+
+@measures("part-looks")
+def part_looks(m, r):
+    w, k = r["Wagon"], r["Skiff"]
+    m("look changes", "count", lambda: sum(1 for e in r.events if e["event"].startswith("look=")))
+    m("Wagon max roll on a broken wheel", "deg", lambda: w.peak("roll"))
+    m("Wagon hull hits on the ground", "count", lambda: len(r.contacts("Wagon", "Ground")))
+    m("Wagon height at the end", "m", lambda: w.end("y"))
+    m("Skiff max roll", "deg", lambda: k.peak("roll"))
+    m("Skiff height lost", "m", lambda: k.start("y") - k.min("y"))
+    m("Skiff height at the end", "m", lambda: k.end("y"))
 
 
 def floor(unit, value):

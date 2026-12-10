@@ -1357,7 +1357,7 @@
       }
     },
     "gunship-rams-gunship": {
-      "recorded": "0dd91cc 2026-12-10, 4 runs",
+      "recorded": "1a42765 2026-12-10, 4 runs",
       "metrics": {
         "impact time": {
           "value": 4.2,
@@ -1375,34 +1375,34 @@
           "value": 5687.497,
           "unit": "N s",
           "tol": 113.7499,
-          "range": 0.0
-        },
-        "Rammer ride-up": {
-          "value": 0.252,
-          "unit": "m",
-          "tol": 0.1,
-          "range": 0.0
-        },
-        "Rammer max pitch": {
-          "value": 3.868,
-          "unit": "deg",
-          "tol": 0.5,
           "range": 0.002
         },
+        "Rammer ride-up": {
+          "value": 0.249,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.001
+        },
+        "Rammer max pitch": {
+          "value": 3.818,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.001
+        },
         "Rammer speed at the end": {
-          "value": 2.965,
+          "value": 3.043,
           "unit": "m/s",
           "tol": 0.05,
           "range": 0.0
         },
         "Target max roll": {
-          "value": 1.355,
+          "value": 1.333,
           "unit": "deg",
           "tol": 0.5,
           "range": 0.0
         },
         "Target shoved": {
-          "value": 29.09,
+          "value": 29.597,
           "unit": "m",
           "tol": 0.1,
           "range": 0.0
@@ -1563,6 +1563,112 @@
           "value": 1.0,
           "unit": "count",
           "tol": 0.0,
+          "range": 0.0
+        }
+      }
+    },
+    "gunships-broadside": {
+      "recorded": "1a42765 2026-12-10, 4 runs",
+      "metrics": {
+        "shots that hit the Target": {
+          "value": 2.0,
+          "unit": "count",
+          "tol": 0.0,
+          "range": 0.0
+        },
+        "shots refused": {
+          "value": 2.0,
+          "unit": "count",
+          "tol": 0.0,
+          "range": 0.0
+        },
+        "iron ball impact speed": {
+          "value": 90.076,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "arc bolt impact speed": {
+          "value": 159.829,
+          "unit": "m/s",
+          "tol": 0.05,
+          "range": 0.0
+        },
+        "lobbed shot flight time": {
+          "value": 1.312,
+          "unit": "s",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "Target hull left before the wreck": {
+          "value": 510.0,
+          "unit": "hp",
+          "tol": 1.0,
+          "range": 0.0
+        },
+        "Shooter pushed by recoil": {
+          "value": 1.5,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "Shooter turned by recoil": {
+          "value": 4.419,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        },
+        "Target wrecked": {
+          "value": 1.0,
+          "unit": "count",
+          "tol": 0.0,
+          "range": 0.0
+        }
+      }
+    },
+    "part-looks": {
+      "recorded": "1a42765 2026-12-10, 4 runs",
+      "metrics": {
+        "look changes": {
+          "value": 9.0,
+          "unit": "count",
+          "tol": 0.0,
+          "range": 0.0
+        },
+        "Wagon max roll on a broken wheel": {
+          "value": 14.179,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        },
+        "Wagon hull hits on the ground": {
+          "value": 1.0,
+          "unit": "count",
+          "tol": 0.0,
+          "range": 0.0
+        },
+        "Wagon height at the end": {
+          "value": 3.963,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "Skiff max roll": {
+          "value": 14.185,
+          "unit": "deg",
+          "tol": 0.5,
+          "range": 0.0
+        },
+        "Skiff height lost": {
+          "value": 1.968,
+          "unit": "m",
+          "tol": 0.1,
+          "range": 0.0
+        },
+        "Skiff height at the end": {
+          "value": 21.832,
+          "unit": "m",
+          "tol": 0.1,
           "range": 0.0
         }
       }
