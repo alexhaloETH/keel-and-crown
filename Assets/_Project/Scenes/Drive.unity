@@ -487,10 +487,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Cameras.PlayerCamera
   player: {fileID: 255439351}
-  chaseDistance: 45
-  minChaseDistance: 12
-  maxChaseDistance: 250
-  chasePitch: 12
 --- !u!114 &1236330224
 MonoBehaviour:
   m_ObjectHideFlags: 0

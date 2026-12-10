@@ -246,7 +246,7 @@ namespace KeelAndCrown.Player
             GUI.Label(new Rect(Screen.width / 2f - 10f, Screen.height / 2f - 12f, 20f, 24f), "+", _centerStyle);
             string text = Station != null ? Station.Hud
                 : _nearest != null ? $"<b>E</b>   {_nearest.label}"
-                : "WASD walk   Shift sprint   Space jump   Mouse look   E use   Esc menu   C chase view";
+                : "WASD walk   Shift sprint   Space jump   Mouse look   E use   Esc menu";
             GUI.Label(new Rect(0f, 0f, Screen.width, Screen.height - 24f), text ?? "", _hudStyle);
             
             if (_repairingPart != null)
