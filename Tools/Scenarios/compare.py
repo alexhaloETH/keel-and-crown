@@ -13,7 +13,7 @@ from collections import defaultdict
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 BASELINE = os.path.join(HERE, "baseline.json")
-FLOOR = {"m/s": 0.05, "m": 0.1, "cm": 1.0, "cm/s": 0.1, "deg": 0.5, "deg/s": 0.2, "s": 0.1, "N s": 0.0, "hp": 1.0, "count": 0.0}
+FLOOR = {"m/s": 0.05, "m": 0.1, "cm": 1.0, "cm/s": 0.1, "deg": 0.5, "deg/s": 0.2, "s": 0.1, "N s": 0.0, "hp": 1.0, "%": 1.0, "count": 0.0}
 RELATIVE = {"N s": 0.02}
 NOISE_MARGIN = 3.0
 STOPPED = "(measuring stopped)"
@@ -167,6 +167,15 @@ class Run:
                             fields[key] = float(value)
                         except ValueError:
                             fields[key] = value
+                found.append({**event, **fields})
+        return found
+
+    def said(self, pattern, who="Player"):
+        found = []
+        for event in self.events:
+            match = re.fullmatch(pattern, event["event"]) if event["vehicle"] == who else None
+            if match:
+                fields = {key: float(value) if re.fullmatch(r"-?[\d.]+", value) else value for key, value in match.groupdict().items()}
                 found.append({**event, **fields})
         return found
 
@@ -563,6 +572,69 @@ def player_stairs_sprint(m, r):
     m("jump under the hatch: apex", "m", lambda: r.landing(0)["apex"])
     m("jump under the hatch: air time", "s", lambda: r.landing(0)["air"])
     aboard(m, r, "Gunship")
+
+
+def nth(found, i, what):
+    if i >= len(found):
+        raise MetricError(f"only {len(found)} {what}")
+    return found[i]
+
+
+def walk_off(m, r, vehicle):
+    moves = lambda: [e["t"] for e in r.events if e["vehicle"] == "Player" and e["event"] == "Move=1"]
+    off = lambda: r.said(r"stepped off")
+    black = lambda: r.said(r"black (?P<after>-?[\d.]+)s after stepping off")
+    boarded = lambda: r.said(r"boarded (?P<off>-?[\d.]+) m from its BoardPoint after falling (?P<fall>-?[\d.]+) m")
+    clear = lambda: r.said(r"clear (?P<after>-?[\d.]+)s after stepping off and (?P<off>-?[\d.]+) m from the BoardPoint")
+    m("times stepped off", "count", lambda: len(off()))
+    for i, walk in enumerate(("walk", "sprint")):
+        m(f"{walk}: time to the edge", "s", lambda: nth(off(), i, "step-offs")["t"] - nth(moves(), i, "walks"))
+        m(f"{walk}: black after stepping off", "s", lambda: nth(black(), i, "blackouts")["after"])
+        m(f"{walk}: fall before boarding back", "m", lambda: nth(boarded(), i, "boardings")["fall"])
+        m(f"{walk}: boarded back from the BoardPoint", "m", lambda: nth(boarded(), i, "boardings")["off"])
+        m(f"{walk}: clear after stepping off", "s", lambda: nth(clear(), i, "fade-ins")["after"])
+    aboard(m, r, vehicle)
+
+
+@measures("player-walk-off-wagon")
+def player_walk_off_wagon(m, r):
+    walk_off(m, r, "Wagon")
+
+
+@measures("player-walk-off-skiff")
+def player_walk_off_skiff(m, r):
+    walk_off(m, r, "Skiff")
+
+
+def repairs(m, r, count):
+    started = lambda: r.said(r"repairing (?P<part>.+) from (?P<health>-?[\d.]+)% at the (?P<station>.+)")
+    done = lambda: r.said(r"repaired (?P<part>.+) to (?P<health>-?[\d.]+)% in (?P<took>-?[\d.]+)s")
+    m("parts repaired", "count", lambda: len(done()))
+    m("repairs finished", "count", lambda: len(r.said(r"repair finished")))
+    m("refused repairs", "count", lambda: len(r.said(r"(no station at|nothing to repair at the) .+")))
+    for i, label in enumerate(("first", "second", "third", "fourth")[:count]):
+        m(f"{label} repair: health at the start", "%", lambda: nth(started(), i, "repairs started")["health"])
+        m(f"{label} repair: health at the end", "%", lambda: nth(done(), i, "repairs done")["health"])
+        m(f"{label} repair: time", "s", lambda: nth(done(), i, "repairs done")["took"])
+
+
+@measures("player-repair-wagon")
+def player_repair_wagon(m, r):
+    w = r["Wagon"]
+    repairs(m, r, 2)
+    m("Wagon max roll", "deg", lambda: w.peak("roll"))
+    m("Wagon height at the end", "m", lambda: w.end("y"))
+    aboard(m, r, "Wagon")
+
+
+@measures("player-repair-skiff")
+def player_repair_skiff(m, r):
+    k = r["Skiff"]
+    repairs(m, r, 2)
+    m("Skiff max roll", "deg", lambda: k.peak("roll"))
+    m("Skiff height lost", "m", lambda: k.start("y") - k.min("y"))
+    m("Skiff height at the end", "m", lambda: k.end("y"))
+    aboard(m, r, "Skiff")
 
 
 @measures("gunships-broadside")
