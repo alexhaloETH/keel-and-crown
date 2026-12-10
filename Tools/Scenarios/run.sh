@@ -5,7 +5,7 @@ GROUND="wagon-parked wagon-drive wagon-ramp wagon-on-raft warwagon-drive"
 AIR="skiff-climb skiff-sail skiff-cell-loss skiff-showcase gunship-climb"
 COLLISIONS="wagons-headon wagons-tbone skiffs-headon skiff-rams-wagon skiff-lands-on-wagon wagon-under-skiff gunship-rams-warwagon"
 PLAYER="player-jump-skiff player-jump-wagon player-sprint-deck player-stairs-sprint"
-COMBAT="gunships-broadside"
+COMBAT="gunships-broadside part-looks"
 ALL="$GROUND $AIR $COLLISIONS $PLAYER $COMBAT"
 if [ $# -eq 0 ]; then
   echo "usage: Tools/Scenarios/run.sh <scenario or group>...   groups: ground, air, collisions, player, combat, all"

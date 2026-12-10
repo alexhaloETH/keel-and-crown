@@ -353,6 +353,21 @@ namespace KeelAndCrown.EditorTools
                 s.At(9f, target, ScenarioAction.Damage, 1000f, "Hull");
                 s.duration = 10f;
             },
+            ["part-looks"] = s =>
+            {
+                int wagon = s.Wagon("Wagon", 0f, 0f, 0f);
+                int skiff = s.Skiff("Skiff", 30f, 20f, 0f, 0f);
+                s.At(1f, wagon, ScenarioAction.Damage, 60f, "Socket_Wheels");
+                s.At(2f, wagon, ScenarioAction.Damage, 60f, "Socket_Wheels");
+                s.At(3f, wagon, ScenarioAction.Restore, 100f, "Socket_Wheels");
+                s.At(1f, skiff, ScenarioAction.Damage, 100f, "Socket_LiftCellPort");
+                s.At(1f, skiff, ScenarioAction.Damage, 100f, "Socket_Engine");
+                s.At(1f, skiff, ScenarioAction.Damage, 100f, "Socket_Helm");
+                s.At(2f, skiff, ScenarioAction.Restore, 100f, "Socket_LiftCellPort");
+                s.At(2f, skiff, ScenarioAction.Restore, 100f, "Socket_Engine");
+                s.At(2f, skiff, ScenarioAction.Restore, 30f, "Socket_Helm");
+                s.duration = 4f;
+            },
         };
 
         public static void Run()
@@ -401,6 +416,7 @@ namespace KeelAndCrown.EditorTools
         [MenuItem(PlayerMenu + "Stairs At A Sprint")] static void PlayerStairsSprint() => Play("player-stairs-sprint");
 
         [MenuItem(CombatMenu + "Gunships Broadside")] static void GunshipsBroadside() => Play("gunships-broadside");
+        [MenuItem(CombatMenu + "Part Looks")] static void PartLooks() => Play("part-looks");
 
         static void Play(string name)
         {

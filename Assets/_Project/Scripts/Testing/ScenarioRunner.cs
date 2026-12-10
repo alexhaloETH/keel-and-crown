@@ -109,9 +109,12 @@ namespace KeelAndCrown.Testing
                         helm.Steer(_rudder[c.vehicle], _climb[c.vehicle]);
                     break;
                 case ScenarioAction.Damage:
-                    PartHealth health = c.socket == "Hull" && vehicle.Damage != null ? vehicle.Damage.Hull : Find<PartHealth>(vehicle, c.socket, c.copy);
+                    PartHealth health = HealthAt(vehicle, c);
                     if (health != null)
+                    {
                         health.TakeDamage(c.value);
+                        Looked(t, vehicle, c.socket, health);
+                    }
                     break;
                 case ScenarioAction.Speed:
                     vehicle.Body.linearVelocity = vehicle.transform.forward * c.value;
@@ -133,6 +136,14 @@ namespace KeelAndCrown.Testing
                         shot.Landed += landed => Landed(vehicle.name, landed);
                     else
                         Event(t, vehicle.name, cannon == null ? "refused (no cannon)" : cannon.Broken ? "refused (broken)" : $"refused (reloading {F(cannon.Reloading)} s)", c.socket, 0f, 0f, vehicle.transform.position);
+                    break;
+                case ScenarioAction.Restore:
+                    PartHealth restored = HealthAt(vehicle, c);
+                    if (restored != null)
+                    {
+                        restored.RestoreHealth(c.value);
+                        Looked(t, vehicle, c.socket, restored);
+                    }
                     break;
             }
             Event(t, vehicle.name, $"{c.action}={F(c.value)}{(string.IsNullOrEmpty(c.socket) ? "" : "@" + c.socket)}", "", 0f, 0f, vehicle.transform.position);
@@ -195,6 +206,25 @@ namespace KeelAndCrown.Testing
                 .Append(F(v.x)).Append(',').Append(F(v.y)).Append(',').Append(F(v.z)).Append(',')
                 .Append(F(new Vector2(v.x, v.z).magnitude)).Append(',')
                 .Append(grounded ? "1" : "0").Append(',').Append(F(player.ViewYaw)).Append('\n');
+        }
+
+        static PartHealth HealthAt(Vehicle vehicle, in ScenarioCommand c) =>
+            c.socket == "Hull" && vehicle.Damage != null ? vehicle.Damage.Hull : Find<PartHealth>(vehicle, c.socket, c.copy);
+
+        void Looked(float t, Vehicle vehicle, string socket, PartHealth health)
+        {
+            if (health.looks.Length == 0)
+                return;
+            var shown = new StringBuilder();
+            foreach (PartLook look in health.looks)
+            {
+                int on = 0;
+                foreach (Renderer renderer in look.renderers)
+                    if (renderer != null && renderer.enabled)
+                        on++;
+                shown.Append(shown.Length > 0 ? " " : "").Append(on).Append('/').Append(look.renderers.Length);
+            }
+            Event(t, vehicle.name, $"look={health.Look} health={F(health.CurrentHealth)} shown={shown}", socket, 0f, 0f, health.transform.position);
         }
 
         static T Find<T>(Vehicle vehicle, string socketName, int copy) where T : Component

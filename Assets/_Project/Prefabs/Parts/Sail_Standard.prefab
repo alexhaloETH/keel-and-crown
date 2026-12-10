@@ -82,9 +82,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Vehicles.PartHealth
   maxHealth: 100
   repairRate: 10
-  models:
-  - {fileID: 320539258072960117}
-  - {fileID: 788246368877289080}
+  looks:
+  - health: 1
+    renderers:
+    - {fileID: 320539258072960117}
+    - {fileID: 788246368877289080}
+  - health: 0
+    renderers: []
 --- !u!114 &6119187856505743127
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -286,7 +286,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Vehicles.PartHealth
   maxHealth: 400
   repairRate: 10
-  models: []
+  looks: []
 --- !u!114 &4429054637778998755
 MonoBehaviour:
   m_ObjectHideFlags: 0
