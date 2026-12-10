@@ -11,9 +11,11 @@ namespace KeelAndCrown.Player
         public InputActionReference menu;
         public InputActionReference interact;
         public InputActionReference repair;
-        [Tooltip("Move and Look live in the walking map.")]
+        [Tooltip("Move, Look, Jump and Sprint live in the walking map.")]
         public InputActionReference move;
         public InputActionReference look;
+        public InputActionReference jump;
+        public InputActionReference sprint;
         [Tooltip("How close you must be to a station's stand point to use it, m.")]
         public float reach = 2f;
         [Tooltip("Debug: in Play mode, right-click this component and pick Board Target to move onto this vehicle.")]
@@ -130,6 +132,9 @@ namespace KeelAndCrown.Player
             }
             _player.Look(look.action.ReadValue<Vector2>());
             _player.Walk(move.action.ReadValue<Vector2>());
+            _player.Sprint(sprint.action.IsPressed());
+            if (jump.action.WasPressedThisFrame())
+                _player.Jump();
         }
 
         void Enter(StationDriver station)
@@ -241,7 +246,7 @@ namespace KeelAndCrown.Player
             GUI.Label(new Rect(Screen.width / 2f - 10f, Screen.height / 2f - 12f, 20f, 24f), "+", _centerStyle);
             string text = Station != null ? Station.Hud
                 : _nearest != null ? $"<b>E</b>   {_nearest.label}"
-                : "WASD walk   Mouse look   E use   Esc menu   C chase view";
+                : "WASD walk   Shift sprint   Space jump   Mouse look   E use   Esc menu   C chase view";
             GUI.Label(new Rect(0f, 0f, Screen.width, Screen.height - 24f), text ?? "", _hudStyle);
             
             if (_repairingPart != null)

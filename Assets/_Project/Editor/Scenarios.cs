@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using KeelAndCrown.Cameras;
+using KeelAndCrown.Characters;
 using KeelAndCrown.Clips;
 using KeelAndCrown.Parts;
 using KeelAndCrown.Player;
@@ -22,6 +24,7 @@ namespace KeelAndCrown.EditorTools
         {
             public readonly List<Vehicle> vehicles = new List<Vehicle>();
             public readonly List<ScenarioCommand> commands = new List<ScenarioCommand>();
+            public PlayerWalker player;
             public float duration = 15f;
             public float clipYaw = 300f;
             public float clipPitch = 15f;
@@ -62,6 +65,25 @@ namespace KeelAndCrown.EditorTools
 
             public void At(float time, int vehicle, ScenarioAction action, float value = 0f, string socket = "", int copy = 0) =>
                 commands.Add(new ScenarioCommand { time = time, vehicle = vehicle, action = action, value = value, socket = socket, copy = copy });
+
+            public void Player(int vehicle, float x, float y, float z, float yaw)
+            {
+                Spot(vehicle, "PlayerStart", x, y, z, yaw);
+                player = new GameObject("Player").AddComponent<PlayerWalker>();
+                player.startOn = vehicles[vehicle];
+                player.species = AssetDatabase.LoadAssetAtPath<SpeciesProfile>(Root + "Data/Species/Human.asset");
+                Do(0f, ScenarioAction.Place, socket: "PlayerStart");
+            }
+
+            public void Spot(int vehicle, string name, float x, float y, float z, float yaw)
+            {
+                Transform spot = new GameObject(name).transform;
+                spot.SetParent(vehicles[vehicle].transform, false);
+                spot.SetLocalPositionAndRotation(new Vector3(x, y, z), Quaternion.Euler(0f, yaw, 0f));
+            }
+
+            public void Do(float time, ScenarioAction action, float value = 0f, string socket = "") =>
+                commands.Add(new ScenarioCommand { time = time, vehicle = -1, action = action, value = value, socket = socket });
 
             public void Ramp(float x, float z, float heading, float angle)
             {
@@ -240,6 +262,71 @@ namespace KeelAndCrown.EditorTools
                 s.At(1f, k, ScenarioAction.Speed, 12f);
                 s.duration = 10f;
             },
+
+            ["player-jump-skiff"] = s =>
+            {
+                int k = s.Skiff("Skiff", 0f, 40f, 0f, 0f);
+                s.Player(k, 0f, 0f, -4f, 0f);
+                s.At(0f, k, ScenarioAction.Sail, 0f);
+                s.At(0.2f, k, ScenarioAction.Notch, 6f);
+                s.At(1f, k, ScenarioAction.Speed, 20f);
+                s.Do(3f, ScenarioAction.Jump);
+                s.At(4.5f, k, ScenarioAction.Rudder, 1f);
+                s.Do(5.5f, ScenarioAction.Jump);
+                s.At(7f, k, ScenarioAction.Rudder, 0f);
+                s.At(8f, k, ScenarioAction.Climb, 1f);
+                s.Do(8.3f, ScenarioAction.Jump);
+                s.Do(9.5f, ScenarioAction.Jump);
+                s.At(11f, k, ScenarioAction.Climb, 0f);
+                s.Do(12f, ScenarioAction.Sprint, 1f);
+                s.Do(12f, ScenarioAction.Move, 1f);
+                s.Do(12.6f, ScenarioAction.Jump);
+                s.Do(13.6f, ScenarioAction.Move, 0f);
+                s.Do(13.6f, ScenarioAction.Sprint, 0f);
+                s.duration = 16f;
+            },
+            ["player-jump-wagon"] = s =>
+            {
+                int w = s.Wagon("Wagon", 0f, 0f, 0f);
+                s.Ramp(0f, 60f, 0f, 20f);
+                s.Player(w, 0f, 0f, -2f, 0f);
+                s.At(0.2f, w, ScenarioAction.Notch, 6f);
+                for (int i = 2; i <= 13; i++)
+                    s.Do(i, ScenarioAction.Jump);
+                s.duration = 15f;
+            },
+            ["player-sprint-deck"] = s =>
+            {
+                int g = s.Skiff("Gunship", 0f, 40f, 0f, 0f, "Gunship");
+                s.Player(g, 1.8f, 0f, -7f, 0f);
+                s.At(0.2f, g, ScenarioAction.Notch, 6f);
+                s.At(1f, g, ScenarioAction.Speed, 12f);
+                s.At(2f, g, ScenarioAction.Rudder, 1f);
+                s.Do(4f, ScenarioAction.Sprint, 1f);
+                s.Do(4f, ScenarioAction.Move, 1f);
+                s.Do(6f, ScenarioAction.Move, 0f);
+                s.Do(6f, ScenarioAction.Sprint, 0f);
+                s.duration = 9f;
+            },
+            ["player-stairs-sprint"] = s =>
+            {
+                int g = s.Skiff("Gunship", 0f, 40f, 0f, 0f, "Gunship");
+                s.Player(g, 0f, 0f, 7f, 180f);
+                s.Spot(g, "UnderHatch", 0f, -2.35f, 2f, 0f);
+                s.At(0.2f, g, ScenarioAction.Notch, 6f);
+                s.At(1f, g, ScenarioAction.Speed, 12f);
+                s.At(1.5f, g, ScenarioAction.Rudder, 1f);
+                s.Do(2f, ScenarioAction.Sprint, 1f);
+                s.Do(2f, ScenarioAction.Move, 1f);
+                s.Do(4f, ScenarioAction.Move, 0f);
+                s.Do(5f, ScenarioAction.Face, 0f);
+                s.Do(5f, ScenarioAction.Move, 1f);
+                s.Do(7f, ScenarioAction.Move, 0f);
+                s.Do(7f, ScenarioAction.Sprint, 0f);
+                s.Do(8f, ScenarioAction.Place, socket: "UnderHatch");
+                s.Do(9f, ScenarioAction.Jump);
+                s.duration = 11f;
+            },
         };
 
         public static void Run()
@@ -259,6 +346,7 @@ namespace KeelAndCrown.EditorTools
         const string GroundMenu = "Boat Game/Scenarios/Ground/";
         const string AirMenu = "Boat Game/Scenarios/Air/";
         const string CollisionsMenu = "Boat Game/Scenarios/Collisions/";
+        const string PlayerMenu = "Boat Game/Scenarios/Player/";
 
         [MenuItem(GroundMenu + "Wagon Parked")] static void WagonParked() => Play("wagon-parked");
         [MenuItem(GroundMenu + "Wagon Drive")] static void WagonDrive() => Play("wagon-drive");
@@ -279,6 +367,11 @@ namespace KeelAndCrown.EditorTools
         [MenuItem(CollisionsMenu + "Skiff Lands On Wagon")] static void SkiffLandsOnWagon() => Play("skiff-lands-on-wagon");
         [MenuItem(CollisionsMenu + "Wagon Under Skiff")] static void WagonUnderSkiff() => Play("wagon-under-skiff");
         [MenuItem(CollisionsMenu + "Gunship Rams War Wagon")] static void GunshipRamsWarWagon() => Play("gunship-rams-warwagon");
+
+        [MenuItem(PlayerMenu + "Jump On Skiff")] static void PlayerJumpSkiff() => Play("player-jump-skiff");
+        [MenuItem(PlayerMenu + "Jump On Wagon")] static void PlayerJumpWagon() => Play("player-jump-wagon");
+        [MenuItem(PlayerMenu + "Sprint Across Deck")] static void PlayerSprintDeck() => Play("player-sprint-deck");
+        [MenuItem(PlayerMenu + "Stairs At A Sprint")] static void PlayerStairsSprint() => Play("player-stairs-sprint");
 
         static void Play(string name)
         {
@@ -311,6 +404,9 @@ namespace KeelAndCrown.EditorTools
             runner.commands = setup.commands.ToArray();
             runner.duration = setup.duration;
             runner.outputPath = output;
+            runner.player = setup.player;
+            if (setup.player != null && clip == null)
+                camera.gameObject.AddComponent<PlayerCamera>().player = setup.player;
 
             if (clip != null)
             {

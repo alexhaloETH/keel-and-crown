@@ -154,6 +154,8 @@ MonoBehaviour:
   repair: {fileID: 3110891346767370041, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   move: {fileID: -1680190386980627800, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   look: {fileID: -5630151704836100654, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  jump: {fileID: 7801195786616934662, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  sprint: {fileID: -128670548414596123, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   reach: 2
   boardTarget: {fileID: 471780814}
 --- !u!4 &255439350
@@ -184,13 +186,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Player.PlayerWalker
   startOn: {fileID: 911237760}
+  species: {fileID: 11400000, guid: 4e9e2648c22a55f45a90ac0de0ae10bc, type: 2}
   height: 1.6
   radius: 0.4
   eyeHeight: 1.5
-  walkSpeed: 3.5
   maxSlope: 50
   snapDistance: 0.3
   gravity: 9.81
+  jumpGrace: 0.1
   solid:
     serializedVersion: 2
     m_Bits: 4294967291

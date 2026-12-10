@@ -4,12 +4,14 @@ export MSYS_NO_PATHCONV=1
 GROUND="wagon-parked wagon-drive wagon-ramp wagon-on-raft warwagon-drive"
 AIR="skiff-climb skiff-sail skiff-cell-loss skiff-showcase gunship-climb"
 COLLISIONS="wagons-headon wagons-tbone skiffs-headon skiff-rams-wagon skiff-lands-on-wagon wagon-under-skiff gunship-rams-warwagon"
-ALL="$GROUND $AIR $COLLISIONS"
+PLAYER="player-jump-skiff player-jump-wagon player-sprint-deck player-stairs-sprint"
+ALL="$GROUND $AIR $COLLISIONS $PLAYER"
 if [ $# -eq 0 ]; then
-  echo "usage: Tools/Scenarios/run.sh <scenario or group>...   groups: ground, air, collisions, all"
+  echo "usage: Tools/Scenarios/run.sh <scenario or group>...   groups: ground, air, collisions, player, all"
   echo "ground: $GROUND"
   echo "air: $AIR"
   echo "collisions: $COLLISIONS"
+  echo "player: $PLAYER"
   echo "env: BOAT_SRC (project to copy, default this repo), BOAT_LAB (default ~/BoatGameLab), BOAT_NO_SYNC=1, BOAT_TIMEOUT (s), UNITY_EXE"
   echo "     BOAT_CLIP=1 renders with graphics and writes <scenario>.mp4 (needs ffmpeg)"
   echo "     BOAT_CLIP_VIEW=deck rides the first vehicle's helm instead and writes <scenario>.deck.mp4"
@@ -26,6 +28,7 @@ for name in "$@"; do
     ground) SCENARIOS="$SCENARIOS $GROUND" ;;
     air) SCENARIOS="$SCENARIOS $AIR" ;;
     collisions) SCENARIOS="$SCENARIOS $COLLISIONS" ;;
+    player) SCENARIOS="$SCENARIOS $PLAYER" ;;
     all) SCENARIOS="$SCENARIOS $ALL" ;;
     *) SCENARIOS="$SCENARIOS $name" ;;
   esac
@@ -39,7 +42,7 @@ if [ -z "${BOAT_NO_SYNC:-}" ]; then
 fi
 status=0
 for s in $SCENARIOS; do
-  rm -f "$OUT/$s".samples.csv "$OUT/$s".events.csv
+  rm -f "$OUT/$s".samples.csv "$OUT/$s".events.csv "$OUT/$s".player.csv
   render=(-nographics)
   if [ -n "${BOAT_CLIP:-}" ]; then
     view="${BOAT_CLIP_VIEW:-chase}"

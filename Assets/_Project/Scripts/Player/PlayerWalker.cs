@@ -1,4 +1,5 @@
 using System;
+using KeelAndCrown.Characters;
 using KeelAndCrown.Vehicles;
 using UnityEngine;
 
@@ -8,17 +9,20 @@ namespace KeelAndCrown.Player
     {
         [Tooltip("The vehicle you start on, at its board point. Empty starts you where this object stands.")]
         public Vehicle startOn;
+        [Tooltip("Your species' standard numbers; movement is read from it every step.")]
+        public SpeciesProfile species;
         [Tooltip("Capsule height, m. The test hulls' stairs leave about 1.95 m under their hatch edges, so 1.8 catches your head.")]
         public float height = 1.6f;
         public float radius = 0.4f;
         public float eyeHeight = 1.5f;
-        public float walkSpeed = 3.5f;
         [Tooltip("Steepest surface you can stand on, degrees. The stair ramps are about 38°.")]
         public float maxSlope = 50f;
         [Tooltip("How far below your feet a floor still holds you, m. Keeps you on ramps on the way down.")]
         public float snapDistance = 0.3f;
         [Tooltip("Pull toward the floor of whatever you stand on, m/s².")]
         public float gravity = 9.81f;
+        [Tooltip("How long a jump press waits for a floor, and how long after leaving one you can still jump, s.")]
+        public float jumpGrace = 0.1f;
         [Tooltip("Colliders you stand on and bump into.")]
         public LayerMask solid = Physics.DefaultRaycastLayers;
         [Tooltip("Degrees per pixel of mouse movement.")]
@@ -29,6 +33,8 @@ namespace KeelAndCrown.Player
         public bool Grounded { get; private set; }
         public float ViewYaw { get; private set; }
         public float ViewPitch { get; private set; }
+        public Vector3 LocalFeet => _local;
+        public Vector3 LocalVelocity => _velocity;
         public event Action<Vehicle> SteppedOff;
 
         public Vector3 FeetPosition => ToWorld(RenderLocal);
@@ -37,9 +43,12 @@ namespace KeelAndCrown.Player
 
         const float Skin = 0.02f;
         const float FloorLift = 0.25f;
+        const float RestSpeed = 0.01f;
 
         Vector3 _local, _previousLocal, _velocity;
         Vector2 _input;
+        bool _sprint;
+        float _jumpAt = float.NegativeInfinity, _groundedAt = float.NegativeInfinity;
 
         Transform Frame => Vehicle != null ? Vehicle.transform : null;
         Quaternion FrameRotation => Frame != null ? Frame.rotation : Quaternion.identity;
@@ -56,6 +65,10 @@ namespace KeelAndCrown.Player
         }
 
         public void Walk(Vector2 input) => _input = Vector2.ClampMagnitude(input, 1f);
+
+        public void Sprint(bool held) => _sprint = held;
+
+        public void Jump() => _jumpAt = Time.time;
 
         public void Look(Vector2 delta) =>
             SetView(ViewYaw + delta.x * lookSensitivity, ViewPitch - delta.y * lookSensitivity);
@@ -91,25 +104,44 @@ namespace KeelAndCrown.Player
             _local = _previousLocal = local;
             _velocity = Vector3.zero;
             Grounded = false;
+            _jumpAt = _groundedAt = float.NegativeInfinity;
         }
 
         void FixedUpdate()
         {
             float dt = Time.fixedDeltaTime;
+            float now = Time.fixedTime;
+            MovementStats stats = species.movement;
             Pose frame = PhysicsPose();
             Vector3 up = frame.rotation * Vector3.up;
             Vector3 feet = frame.position + frame.rotation * _local;
 
-            if (!Grounded)
-                _velocity += Vector3.down * (gravity * dt);
-            Vector3 walk = Quaternion.Euler(0f, ViewYaw, 0f) * new Vector3(_input.x, 0f, _input.y) * walkSpeed;
-            feet = Slide(feet, up, frame.rotation * ((walk + _velocity) * dt));
+            bool wasGrounded = Grounded;
+            
+            Vector3 deck = Steer(new Vector3(_velocity.x, 0f, _velocity.z), _input, _sprint, Grounded, stats, dt);
+            
+            float rise = _velocity.y;
+            bool jump = now - _jumpAt <= jumpGrace && now - _groundedAt <= jumpGrace;
+            if (jump)
+            {
+                rise = Mathf.Sqrt(2f * gravity * stats.jumpHeight);
+                _jumpAt = _groundedAt = float.NegativeInfinity;
+            }
+            float fall = jump || !Grounded ? gravity * dt : 0f;
+            _velocity = new Vector3(deck.x, rise - fall, deck.z);
 
-            Grounded = Probe(feet, up, out RaycastHit floor);
+            Vector3 velocity = frame.rotation * _velocity;
+            Vector3 move = frame.rotation * new Vector3(deck.x, rise - 0.5f * fall, deck.z) * dt;
+            feet = Slide(feet, up, move, ref velocity);
+            _velocity = Quaternion.Inverse(frame.rotation) * velocity;
+
+            RaycastHit floor = default;
+            Grounded = _velocity.y <= RestSpeed && Probe(feet, up, wasGrounded ? snapDistance : 2f * Skin, out floor);
             if (Grounded)
             {
                 feet += up * (FloorLift + Skin - floor.distance);
-                _velocity = Vector3.zero;
+                _velocity.y = 0f;
+                _groundedAt = now;
             }
 
             Vehicle before = Vehicle;
@@ -145,7 +177,7 @@ namespace KeelAndCrown.Player
                 : new Pose(Vehicle.transform.position, Vehicle.transform.rotation);
         }
 
-        Vector3 Slide(Vector3 feet, Vector3 up, Vector3 move)
+        Vector3 Slide(Vector3 feet, Vector3 up, Vector3 move, ref Vector3 velocity)
         {
             for (int i = 0; i < 4; i++)
             {
@@ -160,18 +192,41 @@ namespace KeelAndCrown.Player
                 float travel = Mathf.Max(0f, hit.distance - Skin);
                 feet += direction * travel;
                 Vector3 normal = hit.normal;
+                float facing = Vector3.Dot(normal, up);
+                float rising = Vector3.Dot(velocity, up);
+                if (facing >= FloorDot && rising < -RestSpeed)
+                    return feet;
+                if (facing < 0f && rising > RestSpeed)
+                    velocity -= up * rising;
                 Vector3 flat = Vector3.ProjectOnPlane(normal, up);
-                if (Vector3.Dot(normal, up) < FloorDot && flat.sqrMagnitude > 1e-6f)
+                if (facing < FloorDot && flat.sqrMagnitude > 1e-6f)
+                {
                     normal = flat.normalized;
+                    velocity -= normal * Mathf.Min(0f, Vector3.Dot(velocity, normal));
+                }
                 move = Vector3.ProjectOnPlane(direction * (distance - travel), normal);
             }
             return feet;
         }
 
-        bool Probe(Vector3 feet, Vector3 up, out RaycastHit floor) =>
-            Physics.SphereCast(feet + up * (radius + FloorLift), radius, -up, out floor, FloorLift + snapDistance,
+        bool Probe(Vector3 feet, Vector3 up, float reach, out RaycastHit floor) =>
+            Physics.SphereCast(feet + up * (radius + FloorLift), radius, -up, out floor, FloorLift + reach,
                 solid, QueryTriggerInteraction.Ignore)
             && Vector3.Dot(floor.normal, up) >= FloorDot;
+
+        Vector3 Steer(Vector3 velocity, Vector2 input, bool sprint, bool grounded, MovementStats stats, float dt)
+        {
+            if (!grounded && input == Vector2.zero)
+                return velocity;
+
+            var movementSpeed = sprint && input.y > 0 ? stats.sprintSpeed : stats.walkSpeed;
+            var target = OnDeck(input) * movementSpeed;
+            var rate = grounded ? stats.acceleration : stats.airControl;
+
+            return Vector3.MoveTowards(velocity, target, rate * dt);
+        }
+
+        Vector3 OnDeck(Vector2 input) => Quaternion.Euler(0f, ViewYaw, 0f) * new Vector3(input.x, 0f, input.y);
 
         void LateUpdate() =>
             transform.SetPositionAndRotation(FeetPosition, FrameRotation * Quaternion.Euler(0f, ViewYaw, 0f));

@@ -2,6 +2,7 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 using KeelAndCrown.Parts;
+using KeelAndCrown.Player;
 using KeelAndCrown.Vehicles;
 using UnityEngine;
 
@@ -11,6 +12,8 @@ namespace KeelAndCrown.Testing
     public class ScenarioRunner : MonoBehaviour
     {
         public Vehicle[] vehicles = new Vehicle[0];
+        [Tooltip("Driven by the commands whose vehicle is -1. Its rows go to <outputPath>.player.csv, in its vehicle's space.")]
+        public PlayerWalker player;
         public ScenarioCommand[] commands = new ScenarioCommand[0];
         public float duration = 15f;
         public float sampleInterval = 0.1f;
@@ -19,11 +22,17 @@ namespace KeelAndCrown.Testing
 
         readonly StringBuilder _samples = new StringBuilder("t,vehicle,x,y,z,pitch,yaw,roll,vx,vy,vz,speed,yawRate,grounded,altitude,lift,thrust,mass\n");
         readonly StringBuilder _events = new StringBuilder("t,vehicle,event,other,relativeSpeed,impulse,x,y,z\n");
+        readonly StringBuilder _player = new StringBuilder("t,on,x,y,z,vx,vy,vz,speed,grounded,yaw\n");
         float[] _rudder;
         float[] _climb;
         int _next;
         float _nextSample;
         bool _done;
+        bool _wasGrounded, _inAir;
+        Vector3 _floor, _takeoff;
+        float _takeoffAt, _apex;
+
+        string PlayerOn => player.Vehicle != null ? player.Vehicle.name : "";
 
         void Start()
         {
@@ -54,6 +63,8 @@ namespace KeelAndCrown.Testing
             float t = Time.fixedTime;
             while (_next < commands.Length && commands[_next].time <= t)
                 Apply(commands[_next++], t);
+            if (player != null)
+                Track(t);
             if (t >= _nextSample)
             {
                 Sample(t);
@@ -65,6 +76,11 @@ namespace KeelAndCrown.Testing
 
         void Apply(in ScenarioCommand c, float t)
         {
+            if (c.vehicle < 0)
+            {
+                Drive(c, t);
+                return;
+            }
             Vehicle vehicle = vehicles[c.vehicle];
             Helm helm = vehicle.Find<Helm>();
             switch (c.action)
@@ -98,6 +114,65 @@ namespace KeelAndCrown.Testing
                     break;
             }
             Event(t, vehicle.name, $"{c.action}={F(c.value)}{(string.IsNullOrEmpty(c.socket) ? "" : "@" + c.socket)}", "", 0f, 0f, vehicle.transform.position);
+        }
+
+        void Drive(in ScenarioCommand c, float t)
+        {
+            switch (c.action)
+            {
+                case ScenarioAction.Place:
+                    Transform spot = player.Vehicle != null ? player.Vehicle.transform.Find(c.socket) : null;
+                    if (spot != null)
+                        player.StandAt(spot);
+                    _wasGrounded = _inAir = false;
+                    break;
+                case ScenarioAction.Face:
+                    player.SetView(c.value, 0f);
+                    break;
+                case ScenarioAction.Move:
+                    player.Walk(new Vector2(0f, c.value));
+                    break;
+                case ScenarioAction.Sprint:
+                    player.Sprint(c.value > 0.5f);
+                    break;
+                case ScenarioAction.Jump:
+                    player.Jump();
+                    break;
+            }
+            Event(t, player.name, $"{c.action}={F(c.value)}{(string.IsNullOrEmpty(c.socket) ? "" : "@" + c.socket)}", PlayerOn, 0f, 0f, player.LocalFeet);
+        }
+
+        void Track(float t)
+        {
+            bool grounded = player.Grounded;
+            Vector3 at = player.LocalFeet;
+            if (grounded && _inAir)
+            {
+                Vector3 offset = at - _takeoff;
+                Event(t, player.name, $"land air={F(t - _takeoffAt)} apex={F(_apex - _takeoff.y)} offset={F(new Vector2(offset.x, offset.z).magnitude)} drop={F(-offset.y)}",
+                    PlayerOn, 0f, 0f, at);
+                _inAir = false;
+            }
+            else if (!grounded && _wasGrounded)
+            {
+                _inAir = true;
+                _takeoff = _floor;
+                _takeoffAt = t;
+                _apex = at.y;
+                Event(t, player.name, "takeoff", PlayerOn, 0f, 0f, _floor);
+            }
+            if (grounded)
+                _floor = at;
+            else
+                _apex = Mathf.Max(_apex, at.y);
+            _wasGrounded = grounded;
+
+            Vector3 v = player.LocalVelocity;
+            _player.Append(F(t)).Append(',').Append(PlayerOn).Append(',')
+                .Append(F(at.x)).Append(',').Append(F(at.y)).Append(',').Append(F(at.z)).Append(',')
+                .Append(F(v.x)).Append(',').Append(F(v.y)).Append(',').Append(F(v.z)).Append(',')
+                .Append(F(new Vector2(v.x, v.z).magnitude)).Append(',')
+                .Append(grounded ? "1" : "0").Append(',').Append(F(player.ViewYaw)).Append('\n');
         }
 
         static PartHealth FindHealth(Vehicle vehicle, string socketName, int copy)
@@ -170,6 +245,8 @@ namespace KeelAndCrown.Testing
                 Directory.CreateDirectory(directory);
             File.WriteAllText(outputPath + ".samples.csv", _samples.ToString());
             File.WriteAllText(outputPath + ".events.csv", _events.ToString());
+            if (player != null)
+                File.WriteAllText(outputPath + ".player.csv", _player.ToString());
             Debug.Log($"[Scenario] finished, results in {Path.GetFullPath(outputPath)}.*.csv");
 #if UNITY_EDITOR
             if (Application.isBatchMode)
