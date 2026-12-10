@@ -1,3 +1,4 @@
+using KeelAndCrown.Characters;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using KeelAndCrown.Vehicles;
@@ -123,11 +124,13 @@ namespace KeelAndCrown.Player
             {
                 _player.Walk(Vector2.zero);
                 Station.Tick();
+                Practice(JobAt(Station));
                 return;
             }
             if (_repairingPart != null)
             {
                 _player.Walk(Vector2.zero);
+                Practice(Job.Repair);
                 return;
             }
             _player.Look(look.action.ReadValue<Vector2>());
@@ -136,6 +139,20 @@ namespace KeelAndCrown.Player
             if (jump.action.WasPressedThisFrame())
                 _player.Jump();
         }
+
+        void Practice(Job? job)
+        {
+            if (job != null && _player.crew != null)
+                _player.crew.Practice(job.Value, Time.deltaTime);
+        }
+
+        static Job? JobAt(StationDriver station) => station switch
+        {
+            HelmInput => Job.Piloting,
+            CannonInput => Job.Gunnery,
+            SailInput => Job.Rigging,
+            _ => null,
+        };
 
         void Enter(StationDriver station)
         {

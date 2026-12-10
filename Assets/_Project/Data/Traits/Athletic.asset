@@ -15,7 +15,9 @@ MonoBehaviour:
   displayName: Athletic
   description: Fast on their feet and hard to tire.
   weight: 0.8
-  incompatible: []
+  incompatible:
+  - {fileID: 11400000, guid: 3d1679ee79f31564996bd8aad17f187c, type: 2}
+  - {fileID: 11400000, guid: c9622590c474635419f70e1d4ea4f2a2, type: 2}
   movement:
     walkSpeed: 0.5
     sprintSpeed: 1
@@ -29,6 +31,8 @@ MonoBehaviour:
     gunnery: 0
     piloting: 0
     rigging: 1
+    learnRate: 0
   body:
     maxHealth: 10
     fireResistance: 0
+  conditional: []

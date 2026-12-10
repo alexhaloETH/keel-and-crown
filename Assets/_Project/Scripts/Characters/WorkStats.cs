@@ -20,6 +20,33 @@ namespace KeelAndCrown.Characters
         public float piloting;
         [Tooltip("Handling sails and rigging, 0 to 10.")]
         public float rigging;
+        [Tooltip("How fast practice turns into skill. 1 is an average human; 0 never learns.")]
+        public float learnRate;
+
+        public float this[Job job]
+        {
+            get => job switch
+            {
+                Job.Repair => repair,
+                Job.Firefighting => firefighting,
+                Job.Medicine => medicine,
+                Job.Gunnery => gunnery,
+                Job.Piloting => piloting,
+                _ => rigging,
+            };
+            set
+            {
+                switch (job)
+                {
+                    case Job.Repair: repair = value; break;
+                    case Job.Firefighting: firefighting = value; break;
+                    case Job.Medicine: medicine = value; break;
+                    case Job.Gunnery: gunnery = value; break;
+                    case Job.Piloting: piloting = value; break;
+                    default: rigging = value; break;
+                }
+            }
+        }
 
         public static WorkStats operator +(WorkStats a, WorkStats b) => new WorkStats
         {
@@ -29,6 +56,7 @@ namespace KeelAndCrown.Characters
             gunnery = a.gunnery + b.gunnery,
             piloting = a.piloting + b.piloting,
             rigging = a.rigging + b.rigging,
+            learnRate = a.learnRate + b.learnRate,
         };
 
         public WorkStats Clamped() => new WorkStats
@@ -39,6 +67,7 @@ namespace KeelAndCrown.Characters
             gunnery = Mathf.Clamp(gunnery, 0f, Max),
             piloting = Mathf.Clamp(piloting, 0f, Max),
             rigging = Mathf.Clamp(rigging, 0f, Max),
+            learnRate = Mathf.Max(0f, learnRate),
         };
     }
 }

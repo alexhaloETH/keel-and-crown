@@ -30,6 +30,8 @@ MonoBehaviour:
     gunnery: 0
     piloting: 0
     rigging: -1
+    learnRate: 0
   body:
     maxHealth: 0
     fireResistance: 0
+  conditional: []

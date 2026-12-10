@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3c1ce27785324ae4ba403207f9f822d0, type: 3}
+  m_Name: Firebug
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Characters.TraitDefinition
+  displayName: Firebug
+  description: Loves watching things burn, so is little use putting them out.
+  weight: 0.5
+  incompatible: []
+  movement:
+    walkSpeed: 0
+    sprintSpeed: 0
+    acceleration: 0
+    airControl: 0
+    jumpHeight: 0
+  work:
+    repair: 0
+    firefighting: -2
+    medicine: 0
+    gunnery: 0
+    piloting: 0
+    rigging: 0
+    learnRate: 0
+  body:
+    maxHealth: 0
+    fireResistance: -0.2
+  conditional: []

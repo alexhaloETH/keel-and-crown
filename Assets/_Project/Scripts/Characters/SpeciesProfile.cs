@@ -28,8 +28,12 @@ namespace KeelAndCrown.Characters
             gunnery = 5f,
             piloting = 5f,
             rigging = 5f,
+            learnRate = 1f,
         };
         public BodyStats body = new BodyStats { maxHealth = 100f };
+        [Tooltip("Seconds of work at a job, at learn rate 1, for each point of skill gained.")]
+        [Min(1f)]
+        public float practicePerLevel = 180f;
 
         [Header("Traits")]
         [Tooltip("Every member of the species has these; they are never rolled or removed.")]

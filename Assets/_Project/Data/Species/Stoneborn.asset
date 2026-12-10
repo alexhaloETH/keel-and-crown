@@ -27,9 +27,11 @@ MonoBehaviour:
     gunnery: 5
     piloting: 5
     rigging: 5
+    learnRate: 1
   body:
     maxHealth: 140
     fireResistance: 0
+  practicePerLevel: 180
   lockedTraits:
   - {fileID: 11400000, guid: 1e9d27d0bd1697f4c80bf420702fe3bf, type: 2}
   possibleTraits:
@@ -37,3 +39,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 28fbce79254e2c6488120d6739444caa, type: 2}
   - {fileID: 11400000, guid: 1da6f5bb9c603e74d89d459e4df3ab38, type: 2}
   - {fileID: 11400000, guid: d8ec5a1e97f63974db5ff6c3edb139a6, type: 2}
+  - {fileID: 11400000, guid: 3d1679ee79f31564996bd8aad17f187c, type: 2}
+  - {fileID: 11400000, guid: c60d581b0903fd24ab5100bb9c1f19c4, type: 2}
+  - {fileID: 11400000, guid: c9622590c474635419f70e1d4ea4f2a2, type: 2}
+  - {fileID: 11400000, guid: 04a3a859cbd2add4c847b40b4c2ce656, type: 2}
+  - {fileID: 11400000, guid: 0e2a16adc2716a04dba36a756f7a2444, type: 2}
+  - {fileID: 11400000, guid: 1ed757fd70d00bd47bab23b815154b5a, type: 2}
+  - {fileID: 11400000, guid: 35c532ddb7e4aa14f951486fa259fc73, type: 2}
+  - {fileID: 11400000, guid: 90bb00dee1450224ca8de00f3b04992e, type: 2}

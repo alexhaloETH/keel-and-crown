@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace KeelAndCrown.Characters
@@ -17,6 +18,19 @@ namespace KeelAndCrown.Characters
         public TraitDefinition[] incompatible = new TraitDefinition[0];
 
         [Header("Added to the species' numbers; negative takes away")]
+        public MovementStats movement;
+        public WorkStats work;
+        public BodyStats body;
+
+        [Tooltip("Extra numbers that only count while their condition holds, like at night.")]
+        public ConditionalBonus[] conditional = new ConditionalBonus[0];
+    }
+
+    [Serializable]
+    public struct ConditionalBonus
+    {
+        [Tooltip("Counts only while this holds.")]
+        public TraitCondition when;
         public MovementStats movement;
         public WorkStats work;
         public BodyStats body;
