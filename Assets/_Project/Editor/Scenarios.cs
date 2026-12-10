@@ -63,6 +63,17 @@ namespace KeelAndCrown.EditorTools
                 wind.drawField = false;
             }
 
+            public void Fit(int vehicle, string socket, string part)
+            {
+                var definition = AssetDatabase.LoadAssetAtPath<PartDefinition>($"{Root}Data/Parts/{part}.asset");
+                foreach (VehicleSocket mount in vehicles[vehicle].GetComponentsInChildren<VehicleSocket>())
+                    if (mount.name == socket)
+                    {
+                        mount.startingPart = definition;
+                        PrefabUtility.RecordPrefabInstancePropertyModifications(mount);
+                    }
+            }
+
             public void At(float time, int vehicle, ScenarioAction action, float value = 0f, string socket = "", int copy = 0) =>
                 commands.Add(new ScenarioCommand { time = time, vehicle = vehicle, action = action, value = value, socket = socket, copy = copy });
 
@@ -328,6 +339,20 @@ namespace KeelAndCrown.EditorTools
                 s.Do(9f, ScenarioAction.Jump);
                 s.duration = 11f;
             },
+            ["gunships-broadside"] = s =>
+            {
+                int shooter = s.Skiff("Shooter", 0f, 20f, 0f, 0f, "Gunship");
+                int target = s.Skiff("Target", 40f, 20f, 0f, 0f, "Gunship");
+                s.Fit(shooter, "Socket_StarboardAft", "Cannon_ArcBolt");
+                s.At(2f, shooter, ScenarioAction.Fire, 0f, "Socket_StarboardFore");
+                s.At(2.5f, shooter, ScenarioAction.Fire, 0f, "Socket_StarboardFore");
+                s.At(4f, shooter, ScenarioAction.Fire, 0f, "Socket_StarboardAft");
+                s.At(6.5f, shooter, ScenarioAction.Fire, -7f, "Socket_StarboardFore");
+                s.At(8f, shooter, ScenarioAction.Damage, 1000f, "Socket_StarboardAft");
+                s.At(8.5f, shooter, ScenarioAction.Fire, 0f, "Socket_StarboardAft");
+                s.At(9f, target, ScenarioAction.Damage, 1000f, "Hull");
+                s.duration = 10f;
+            },
         };
 
         public static void Run()
@@ -348,6 +373,7 @@ namespace KeelAndCrown.EditorTools
         const string AirMenu = "Boat Game/Scenarios/Air/";
         const string CollisionsMenu = "Boat Game/Scenarios/Collisions/";
         const string PlayerMenu = "Boat Game/Scenarios/Player/";
+        const string CombatMenu = "Boat Game/Scenarios/Combat/";
 
         [MenuItem(GroundMenu + "Wagon Parked")] static void WagonParked() => Play("wagon-parked");
         [MenuItem(GroundMenu + "Wagon Drive")] static void WagonDrive() => Play("wagon-drive");
@@ -373,6 +399,8 @@ namespace KeelAndCrown.EditorTools
         [MenuItem(PlayerMenu + "Jump On Wagon")] static void PlayerJumpWagon() => Play("player-jump-wagon");
         [MenuItem(PlayerMenu + "Sprint Across Deck")] static void PlayerSprintDeck() => Play("player-sprint-deck");
         [MenuItem(PlayerMenu + "Stairs At A Sprint")] static void PlayerStairsSprint() => Play("player-stairs-sprint");
+
+        [MenuItem(CombatMenu + "Gunships Broadside")] static void GunshipsBroadside() => Play("gunships-broadside");
 
         static void Play(string name)
         {

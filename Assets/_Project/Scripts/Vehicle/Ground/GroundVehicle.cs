@@ -39,8 +39,6 @@ namespace KeelAndCrown.Vehicles
 
         public void Unregister(GroundContributor contributor) => _contributors.Remove(contributor);
 
-        public void PushAt(Vector3 force, Vector3 point) => Body.AddForceAtPosition(force, point, ForceMode.Force);
-
         public void Touch() => _touching++;
 
         void FixedUpdate() => Step(Time.fixedDeltaTime);

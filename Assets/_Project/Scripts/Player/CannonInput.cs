@@ -9,18 +9,15 @@ namespace KeelAndCrown.Player
     {
         public InputActionReference look;
         public InputActionReference fire;
-        public float shotFlash = 0.4f;
 
         [SerializeField] Cannon _cannon;
         PlayerWalker _player;
-        float _flash;
 
         public override InputActionMap Map => fire.action.actionMap;
 
         public override void Begin(PlayerWalker player)
         {
             _player = player;
-            _flash = 0f;
             _player.SetView(_player.LocalYaw(transform), 0f);
         }
 
@@ -32,15 +29,15 @@ namespace KeelAndCrown.Player
             _player.SetView(mount + _cannon.Traverse, -_cannon.Elevation);
 
             if (fire.action.WasPressedThisFrame())
-                _flash = shotFlash;
-            _flash = Mathf.Max(0f, _flash - Time.unscaledDeltaTime);
+                _cannon.Fire();
         }
 
         public override void End() => _player = null;
 
         public override string Hud =>
-            (_flash > 0f ? "<size=40><b>SHOOT!</b></size>\n" : "")
-            + $"<b>At the cannon</b>   traverse {_cannon.Traverse:+0;-0;0}°   elevation {_cannon.Elevation:+0;-0;0}°\n"
+            $"<b>At the cannon</b>   traverse {_cannon.Traverse:+0;-0;0}°   elevation {_cannon.Elevation:+0;-0;0}°   {Status}\n"
             + "Mouse aim   Left click fire   E let go";
+
+        string Status => _cannon.Broken ? "<b>broken</b>" : _cannon.Reloading > 0f ? $"reloading {_cannon.Reloading:0.0} s" : "<b>ready</b>";
     }
 }

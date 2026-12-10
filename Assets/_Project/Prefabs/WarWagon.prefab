@@ -1070,6 +1070,10 @@ PrefabInstance:
       propertyPath: 'sockets.Array.data[6]'
       value: 
       objectReference: {fileID: 8046903366612094934}
+    - target: {fileID: 3055832479257307529, guid: 9bd7fdcbae87dac43a61212b59f0318f, type: 3}
+      propertyPath: maxHealth
+      value: 600
+      objectReference: {fileID: 0}
     - target: {fileID: 4228533289160813134, guid: 9bd7fdcbae87dac43a61212b59f0318f, type: 3}
       propertyPath: m_LocalPosition.y
       value: 2.85

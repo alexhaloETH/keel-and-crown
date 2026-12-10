@@ -4,6 +4,7 @@ using System.Text;
 using KeelAndCrown.Parts;
 using KeelAndCrown.Player;
 using KeelAndCrown.Vehicles;
+using KeelAndCrown.Weapons;
 using UnityEngine;
 
 namespace KeelAndCrown.Testing
@@ -42,18 +43,26 @@ namespace KeelAndCrown.Testing
             foreach (Vehicle vehicle in vehicles)
             {
                 vehicle.gameObject.AddComponent<CollisionRecorder>().Bind(this, vehicle.name);
-                if (vehicle.TryGetComponent(out ImpactDamage impacts))
-                {
-                    string label = vehicle.name;
-                    impacts.PartDamaged += (part, damage) => Damaged(label, part, damage);
-                }
+                if (vehicle.Damage == null)
+                    continue;
+                vehicle.Damage.PartDamaged += (part, damage) => Damaged(vehicle, part, damage);
+                if (vehicle.Damage.Hull != null)
+                    vehicle.Damage.Hull.Destroyed += _ => Event(Time.fixedTime, vehicle.name, "wrecked", "", 0f, 0f, vehicle.transform.position);
             }
         }
 
-        void Damaged(string vehicle, PartHealth part, float damage)
+        void Damaged(Vehicle vehicle, PartHealth part, float damage)
         {
-            string where = part.transform.parent != null ? part.transform.parent.name : part.name;
-            Event(Time.fixedTime, vehicle, $"damage={F(damage)} left={F(part.CurrentHealth)}", where, 0f, 0f, part.transform.position);
+            string where = part == vehicle.Damage.Hull ? "Hull" : part.transform.parent != null ? part.transform.parent.name : part.name;
+            Event(Time.fixedTime, vehicle.name, $"damage={F(damage)} left={F(part.CurrentHealth)}", where, 0f, 0f, part.transform.position);
+        }
+
+        void Landed(string shooter, Projectile shot)
+        {
+            RaycastHit hit = shot.Hit;
+            Vector3 carried = hit.rigidbody != null ? hit.rigidbody.GetPointVelocity(hit.point) : Vector3.zero;
+            string target = shot.Struck != null ? $"{shot.Struck.name}/{hit.collider.name}" : hit.collider.name;
+            Event(Time.fixedTime, shooter, $"landed {shot.Definition.name} flight={F(shot.Age)}", target, (shot.Velocity - carried).magnitude, 0f, hit.point);
         }
 
         void FixedUpdate()
@@ -100,7 +109,7 @@ namespace KeelAndCrown.Testing
                         helm.Steer(_rudder[c.vehicle], _climb[c.vehicle]);
                     break;
                 case ScenarioAction.Damage:
-                    PartHealth health = FindHealth(vehicle, c.socket, c.copy);
+                    PartHealth health = c.socket == "Hull" && vehicle.Damage != null ? vehicle.Damage.Hull : Find<PartHealth>(vehicle, c.socket, c.copy);
                     if (health != null)
                         health.TakeDamage(c.value);
                     break;
@@ -111,6 +120,19 @@ namespace KeelAndCrown.Testing
                     Sail sail = vehicle.Find<Sail>();
                     if (sail != null)
                         sail.SetRaised(c.value);
+                    break;
+                case ScenarioAction.Fire:
+                    Cannon cannon = Find<Cannon>(vehicle, c.socket, c.copy);
+                    Projectile shot = null;
+                    if (cannon != null)
+                    {
+                        cannon.Aim(0f, c.value);
+                        shot = cannon.Fire();
+                    }
+                    if (shot != null)
+                        shot.Landed += landed => Landed(vehicle.name, landed);
+                    else
+                        Event(t, vehicle.name, cannon == null ? "refused (no cannon)" : cannon.Broken ? "refused (broken)" : $"refused (reloading {F(cannon.Reloading)} s)", c.socket, 0f, 0f, vehicle.transform.position);
                     break;
             }
             Event(t, vehicle.name, $"{c.action}={F(c.value)}{(string.IsNullOrEmpty(c.socket) ? "" : "@" + c.socket)}", "", 0f, 0f, vehicle.transform.position);
@@ -175,11 +197,11 @@ namespace KeelAndCrown.Testing
                 .Append(grounded ? "1" : "0").Append(',').Append(F(player.ViewYaw)).Append('\n');
         }
 
-        static PartHealth FindHealth(Vehicle vehicle, string socketName, int copy)
+        static T Find<T>(Vehicle vehicle, string socketName, int copy) where T : Component
         {
             foreach (VehicleSocket socket in vehicle.Sockets)
                 if (socket.name == socketName && copy < socket.Instances.Count)
-                    return socket.Instances[copy].GetComponent<PartHealth>();
+                    return socket.Instances[copy].GetComponent<T>();
             return null;
         }
 

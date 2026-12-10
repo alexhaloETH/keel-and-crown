@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 1657863151010853040}
   - component: {fileID: 4414018133630161877}
   - component: {fileID: 4611458529117021670}
+  - component: {fileID: 2467717660671364436}
   m_Layer: 0
   m_Name: Cannon_ArcBolt
   m_TagString: Untagged
@@ -53,6 +54,9 @@ MonoBehaviour:
   traverseLimit: 60
   minElevation: -15
   maxElevation: 20
+  projectile: {fileID: 11400000, guid: d711a56c2e2692848934fb3cd0d3d402, type: 2}
+  cooldown: 1.5
+  health: {fileID: 2467717660671364436}
 --- !u!114 &4611458529117021670
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -70,8 +74,25 @@ MonoBehaviour:
   repairableParts: []
   look: {fileID: 356520465625061118, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   fire: {fileID: -3597495952832815738, guid: 052faaac586de48259a63d0c4782560b, type: 3}
-  shotFlash: 0.4
   _cannon: {fileID: 4414018133630161877}
+--- !u!114 &2467717660671364436
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6466553006865948991}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9989d3122e5044448bcca19494b72cb4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Vehicles.PartHealth
+  maxHealth: 100
+  repairRate: 10
+  models:
+  - {fileID: 1157292989278276556}
+  - {fileID: 344725722648533698}
+  - {fileID: 444034537965703103}
 --- !u!1 &8749515608837880776
 GameObject:
   m_ObjectHideFlags: 0
@@ -160,6 +181,21 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 279a3956974859e4ba255614ca577f3b, type: 3}
+--- !u!23 &344725722648533698 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 8989718054506788599, guid: 279a3956974859e4ba255614ca577f3b, type: 3}
+  m_PrefabInstance: {fileID: 8649535574105730101}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &444034537965703103 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 9088499104108929930, guid: 279a3956974859e4ba255614ca577f3b, type: 3}
+  m_PrefabInstance: {fileID: 8649535574105730101}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &1157292989278276556 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -1727459139932231687, guid: 279a3956974859e4ba255614ca577f3b, type: 3}
+  m_PrefabInstance: {fileID: 8649535574105730101}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &2052506878591680677 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7238035458694704272, guid: 279a3956974859e4ba255614ca577f3b, type: 3}

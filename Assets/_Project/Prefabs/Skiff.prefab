@@ -361,6 +361,8 @@ GameObject:
   - component: {fileID: 5687394000996516524}
   - component: {fileID: 6256248836461680829}
   - component: {fileID: 8599578113814272923}
+  - component: {fileID: 9119189101202015206}
+  - component: {fileID: 3092941140562729380}
   m_Layer: 0
   m_Name: Skiff
   m_TagString: Untagged
@@ -442,6 +444,7 @@ MonoBehaviour:
   centerOfMass: {x: 0, y: -1.9, z: -0.14000034}
   body: {fileID: 5687394000996516524}
   boardPoint: {fileID: 4794227273560114980}
+  damage: {fileID: 3092941140562729380}
   handling: {fileID: 11400000, guid: be864cbf6fb242e3b19e7fa0b3352d9d, type: 2}
   motor: {fileID: 7457297920622876801}
 --- !u!54 &5687394000996516524
@@ -508,6 +511,36 @@ MonoBehaviour:
   threshold: 3
   damagePerSpeed: 10
   reach: 6
+  falloff: 1
+--- !u!114 &9119189101202015206
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6152686962611499084}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9989d3122e5044448bcca19494b72cb4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Vehicles.PartHealth
+  maxHealth: 300
+  repairRate: 10
+  models: []
+--- !u!114 &3092941140562729380
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6152686962611499084}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 110898cd23c9d5f4c891afc9ad70263c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Vehicles.VehicleDamage
+  vehicle: {fileID: 2382404992306151092}
+  hull: {fileID: 9119189101202015206}
 --- !u!1 &6201102730287856184
 GameObject:
   m_ObjectHideFlags: 0

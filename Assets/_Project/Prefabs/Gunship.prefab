@@ -447,6 +447,8 @@ GameObject:
   - component: {fileID: 2382404992306151092}
   - component: {fileID: 5687394000996516524}
   - component: {fileID: 8599578113814272923}
+  - component: {fileID: 3023570413729362956}
+  - component: {fileID: 2484459080782387307}
   m_Layer: 0
   m_Name: Gunship
   m_TagString: Untagged
@@ -530,6 +532,7 @@ MonoBehaviour:
   centerOfMass: {x: 0, y: -2.5, z: 0}
   body: {fileID: 5687394000996516524}
   boardPoint: {fileID: 7096629126516706310}
+  damage: {fileID: 2484459080782387307}
   handling: {fileID: 11400000, guid: be864cbf6fb242e3b19e7fa0b3352d9d, type: 2}
   motor: {fileID: 7457297920622876801}
 --- !u!54 &5687394000996516524
@@ -575,6 +578,36 @@ MonoBehaviour:
   threshold: 3
   damagePerSpeed: 10
   reach: 6
+  falloff: 1
+--- !u!114 &3023570413729362956
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6152686962611499084}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9989d3122e5044448bcca19494b72cb4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Vehicles.PartHealth
+  maxHealth: 600
+  repairRate: 10
+  models: []
+--- !u!114 &2484459080782387307
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6152686962611499084}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 110898cd23c9d5f4c891afc9ad70263c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Vehicles.VehicleDamage
+  vehicle: {fileID: 2382404992306151092}
+  hull: {fileID: 3023570413729362956}
 --- !u!1 &6201102730287856184
 GameObject:
   m_ObjectHideFlags: 0

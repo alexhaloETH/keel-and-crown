@@ -125,6 +125,8 @@ GameObject:
   - component: {fileID: 1652893883889728332}
   - component: {fileID: 7483762893905692468}
   - component: {fileID: 6246238977866390053}
+  - component: {fileID: 3055832479257307529}
+  - component: {fileID: 4429054637778998755}
   m_Layer: 0
   m_Name: Wagon
   m_TagString: Untagged
@@ -188,6 +190,7 @@ MonoBehaviour:
   centerOfMass: {x: 0, y: -3.1500006, z: 1.0250001}
   body: {fileID: 1652893883889728332}
   boardPoint: {fileID: 4228533289160813134}
+  damage: {fileID: 4429054637778998755}
   handling: {fileID: 11400000, guid: 03f67003eba6616409a6f811e4b1bcf2, type: 2}
   motor: {fileID: 39141276889623815}
 --- !u!114 &6449682786023335152
@@ -268,6 +271,36 @@ MonoBehaviour:
   threshold: 3
   damagePerSpeed: 10
   reach: 6
+  falloff: 1
+--- !u!114 &3055832479257307529
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1813487595787896536}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9989d3122e5044448bcca19494b72cb4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Vehicles.PartHealth
+  maxHealth: 400
+  repairRate: 10
+  models: []
+--- !u!114 &4429054637778998755
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1813487595787896536}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 110898cd23c9d5f4c891afc9ad70263c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KeelAndCrown.Vehicles.VehicleDamage
+  vehicle: {fileID: 3018581232442037988}
+  hull: {fileID: 3055832479257307529}
 --- !u!1 &1820758574662357185
 GameObject:
   m_ObjectHideFlags: 0

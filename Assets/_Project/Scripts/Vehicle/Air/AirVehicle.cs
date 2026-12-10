@@ -42,7 +42,7 @@ namespace KeelAndCrown.Vehicles
 
         public void Unregister(AirContributor contributor) => _contributors.Remove(contributor);
 
-        public void PushAt(Vector3 force, Vector3 point)
+        public override void PushAt(Vector3 force, Vector3 point)
         {
             Body.AddForceAtPosition(force, point, ForceMode.Force);
             _partForce += force;

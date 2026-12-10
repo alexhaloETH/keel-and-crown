@@ -18,10 +18,13 @@ namespace KeelAndCrown.Vehicles
         [SerializeField] Rigidbody body;
         [Tooltip("Where boarding puts you, facing along its forward. Wire Hull fills it from a child named BoardPoint.")]
         [SerializeField] Transform boardPoint;
+        [Tooltip("Takes hits on this vehicle to its hull and the parts near them. Filled by Wire Hull.")]
+        [SerializeField] VehicleDamage damage;
 
         public IReadOnlyList<VehicleSocket> Sockets => sockets;
         public Rigidbody Body => body;
         public Transform BoardPoint => boardPoint;
+        public VehicleDamage Damage => damage;
         public float Mass => body != null ? body.mass : hullMass;
         public float Throttle { get; private set; }
         public float Steer { get; private set; }
@@ -99,12 +102,15 @@ namespace KeelAndCrown.Vehicles
             Climb = Mathf.Clamp(climb, -1f, 1f);
         }
 
+        public virtual void PushAt(Vector3 force, Vector3 point) => body.AddForceAtPosition(force, point, ForceMode.Force);
+
         [ContextMenu("Wire Hull")]
         // Editor helper (right-click the vehicle): saves the body, motor and every socket into the prefab, and points each socket back here.
         public void WireHull()
         {
             body = GetComponent<Rigidbody>();
             boardPoint = transform.Find("BoardPoint");
+            damage = GetComponent<VehicleDamage>();
             WireMotor();
             sockets = GetComponentsInChildren<VehicleSocket>(true);
             foreach (VehicleSocket socket in sockets)

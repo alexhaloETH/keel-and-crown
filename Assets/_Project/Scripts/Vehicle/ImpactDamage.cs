@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-using KeelAndCrown.Parts;
 using UnityEngine;
 
 namespace KeelAndCrown.Vehicles
@@ -15,51 +13,21 @@ namespace KeelAndCrown.Vehicles
         public float damagePerSpeed = 10f;
         [Tooltip("Parts further than this from the hit take no damage, m.")]
         public float reach = 6f;
-
-        public event System.Action<PartHealth, float> PartDamaged;
-
-        readonly List<PartHealth> _parts = new List<PartHealth>();
-
-        void OnEnable() => vehicle.PartsChanged += Collect;
-
-        void OnDisable() => vehicle.PartsChanged -= Collect;
-
-        void Start() => Collect();
-
-        void Collect()
-        {
-            _parts.Clear();
-            foreach (VehicleSocket socket in vehicle.Sockets)
-                foreach (GameObject instance in socket.Instances)
-                    _parts.AddRange(instance.GetComponentsInChildren<PartHealth>());
-        }
+        [Tooltip("How the damage fades towards the reach: 1 fades evenly, higher keeps it near the hit.")]
+        public float falloff = 1f;
 
         void OnCollisionEnter(Collision collision)
         {
-            if (collision.contactCount == 0)
+            if (collision.contactCount == 0 || vehicle.Damage == null)
+                return;
+            float damage = (collision.impulse.magnitude / vehicle.Mass - threshold) * damagePerSpeed;
+            if (damage <= 0f)
                 return;
             Vector3 point = Vector3.zero;
             for (int i = 0; i < collision.contactCount; i++)
                 point += collision.GetContact(i).point;
             point /= collision.contactCount;
-            float speedChange = collision.impulse.magnitude / vehicle.Mass;
-
-            foreach (PartHealth part in _parts)
-            {
-                if (!part.IsFunctional)
-                    continue;
-                float damage = DamageFor(speedChange, Vector3.Distance(point, part.transform.position));
-                if (damage <= 0f)
-                    continue;
-                part.TakeDamage(damage);
-                PartDamaged?.Invoke(part, damage);
-            }
-        }
-
-        float DamageFor(float speedChange, float distance)
-        {
-            // TODO
-            return 0f;
+            vehicle.Damage.Apply(point, new DamageSpread { damage = damage, radius = reach, falloff = falloff });
         }
 
         void Reset() => Wire();
