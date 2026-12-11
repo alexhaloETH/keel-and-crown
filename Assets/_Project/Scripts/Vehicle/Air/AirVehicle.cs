@@ -15,13 +15,11 @@ namespace KeelAndCrown.Vehicles
         public AirMotor Motor => motor;
         public AirStats Stats { get; private set; }
         public Vector3 Wind { get; private set; }
-        public Vector3 PartForce { get; private set; }
         public bool IgnoreWind { get; set; }
         public IReadOnlyList<AirContributor> Contributors => _contributors;
         public override float Steering => Stats.turnRate > 0f ? Mathf.Clamp(motor.YawRate / Stats.turnRate, -1f, 1f) : 0f;
 
         readonly List<AirContributor> _contributors = new List<AirContributor>();
-        Vector3 _partForce;
 
         void Awake()
         {
@@ -41,12 +39,6 @@ namespace KeelAndCrown.Vehicles
         }
 
         public void Unregister(AirContributor contributor) => _contributors.Remove(contributor);
-
-        public override void PushAt(Vector3 force, Vector3 point)
-        {
-            Body.AddForceAtPosition(force, point, ForceMode.Force);
-            _partForce += force;
-        }
 
         void FixedUpdate() => Step(Time.fixedDeltaTime);
 
@@ -83,10 +75,8 @@ namespace KeelAndCrown.Vehicles
                 thrust = motor.Thrust,
             };
 
-            _partForce = Vector3.zero;
             foreach (AirContributor contributor in _contributors)
                 contributor.Push(conditions, dt);
-            PartForce = _partForce;
         }
 
         [ContextMenu("Toggle Wind")]

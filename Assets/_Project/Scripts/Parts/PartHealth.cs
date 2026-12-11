@@ -9,11 +9,10 @@ namespace KeelAndCrown.Vehicles
         public float repairRate = 10f;
         [Tooltip("How the part looks as its health drops. Wire fills it: every renderer up to full health, and the renderers under a child named *_Broken once destroyed.")]
         public PartLook[] looks = new PartLook[0];
-        public bool Invulnerable { get; private set; }
         public float CurrentHealth { get; private set; }
         public float HealthRatio => maxHealth > 0 ? CurrentHealth / maxHealth : 0f;
         public bool IsFunctional => HealthRatio > 0f;
-        public bool IsRepairing { get; private set; }
+        public bool NeedsRepair => HealthRatio < 1f;
         public int Look { get; private set; } = -1;
         public event System.Action<PartHealth> Damaged;   // called every time TakeDamage() hits
         public event System.Action<PartHealth> Destroyed; // called when health hits 0
@@ -26,9 +25,6 @@ namespace KeelAndCrown.Vehicles
 
         public void TakeDamage(float amount)
         {
-            if  (Invulnerable)
-                return;
-
             CurrentHealth = Mathf.Max(0f, CurrentHealth - amount);
             ShowLook();
             Damaged?.Invoke(this);
@@ -97,16 +93,6 @@ namespace KeelAndCrown.Vehicles
                 if (child.name.EndsWith("_Broken", System.StringComparison.Ordinal))
                     return true;
             return false;
-        }
-
-        public void StartRepair()
-        {
-            IsRepairing = true;
-        }
-
-        public void StopRepair()
-        {
-            IsRepairing = false;
         }
     }
 }

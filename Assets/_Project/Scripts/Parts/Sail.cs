@@ -14,7 +14,6 @@ namespace KeelAndCrown.Vehicles
         [Range(0f, 1f)] public float startRaised = 1f;
         [Tooltip("The sail cloth. It shortens toward its top edge as the sail is lowered.")]
         public Transform cloth;
-        public PartHealth health;
 
         public float Raised { get; private set; }
         public float ApparentTailwind { get; private set; }
@@ -49,7 +48,7 @@ namespace KeelAndCrown.Vehicles
         {
             Vector3 apparent = conditions.wind - conditions.velocity;
             ApparentTailwind = apparent.x * conditions.forward.x + apparent.z * conditions.forward.z;
-            Force = ApparentTailwind * thrust * Raised * health.HealthRatio;
+            Force = ApparentTailwind * thrust * Raised * Condition;
             AirVehicle.PushAt(conditions.forward * Force, transform.position);
         }
     }

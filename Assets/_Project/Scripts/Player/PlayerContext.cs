@@ -212,7 +212,6 @@ namespace KeelAndCrown.Player
         {
             RepairingPart = part;
             RepairingName = partName;
-            part.StartRepair();
         }
 
         void TickRepair()
@@ -221,9 +220,8 @@ namespace KeelAndCrown.Player
             if (part != null)
             {
                 part.RestoreHealth(part.repairRate * Time.deltaTime);
-                if (part.HealthRatio < 1f)
+                if (part.NeedsRepair)
                     return;
-                part.StopRepair();
             }
             if (RepairingAt != null && RepairingAt.Worst(out PartHealth next, out string nextName))
                 Work(next, nextName);
@@ -233,8 +231,6 @@ namespace KeelAndCrown.Player
 
         void StopRepair()
         {
-            if (RepairingPart != null)
-                RepairingPart.StopRepair();
             RepairingPart = null;
             RepairingName = null;
             RepairingAt = null;
@@ -440,7 +436,7 @@ namespace KeelAndCrown.Player
             _text.Clear();
             foreach (StationDriver station in _stations)
                 foreach ((PartHealth health, string partName) in station.Repairs)
-                    if (health != null && health.HealthRatio < 1f)
+                    if (health != null && health.NeedsRepair)
                         _text.Append('\n').Append(partName).Append("   ").Append(Condition(health))
                             .Append("   at the ").Append(station.DisplayName);
             if (_text.Length > 0)

@@ -24,8 +24,6 @@ namespace KeelAndCrown.Vehicles
         public float YawRate => body.angularVelocity.y * Mathf.Rad2Deg;
         public float Slope => -Mathf.DeltaAngle(0f, transform.eulerAngles.x);
 
-        readonly RaycastHit[] _hits = new RaycastHit[8];
-
         public void Wire(Rigidbody rigidbody)
         {
             body = rigidbody;
@@ -54,19 +52,7 @@ namespace KeelAndCrown.Vehicles
             return -Mathf.Sign(speed) * s.rollingDrag * body.mass;
         }
 
-        public bool Probe(Vector3 from, Vector3 direction, float distance, out RaycastHit nearest)
-        {
-            int count = Physics.RaycastNonAlloc(from, direction, _hits, distance, groundMask, QueryTriggerInteraction.Ignore);
-            nearest = default;
-            bool found = false;
-            for (int i = 0; i < count; i++)
-            {
-                if (_hits[i].rigidbody == body || (found && _hits[i].distance >= nearest.distance))
-                    continue;
-                nearest = _hits[i];
-                found = true;
-            }
-            return found;
-        }
+        public bool Probe(Vector3 from, Vector3 direction, float distance, out RaycastHit nearest) =>
+            Rays.Nearest(from, direction, distance, groundMask, body, out nearest);
     }
 }

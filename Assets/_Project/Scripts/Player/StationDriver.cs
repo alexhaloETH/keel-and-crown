@@ -37,7 +37,7 @@ namespace KeelAndCrown.Player
             {
                 int count = 0;
                 foreach (var (health, _) in Repairs)
-                    if (health != null && health.HealthRatio < 1f)
+                    if (health != null && health.NeedsRepair)
                         count++;
                 return count;
             }

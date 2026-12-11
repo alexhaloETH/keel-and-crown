@@ -8,8 +8,12 @@ namespace KeelAndCrown.Parts
     // Put it on the ROOT of the part prefab: the socket hands it Socket + Vehicle when fitted (Attach) and takes them back when removed (Detach).
     public abstract class VehiclePart : MonoBehaviour
     {
+        [Tooltip("This part's health, if it can be damaged. A part without one counts as whole.")]
+        public PartHealth health;
+
         public VehicleSocket Socket { get; private set; }
         public Vehicle Vehicle { get; private set; }
+        protected float Condition => health != null ? health.HealthRatio : 1f;
 
         public void Attach(VehicleSocket socket)
         {

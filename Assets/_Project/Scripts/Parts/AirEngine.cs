@@ -12,9 +12,7 @@ namespace KeelAndCrown.Vehicles
         public Transform propeller;
         [Tooltip("Propeller spin at full power, degrees/s.")]
         public float propellerSpin = 1080f;
-        public PartHealth health;
 
-        float Condition => health != null ? health.HealthRatio : 1f;
         float _effort;
 
         public override void Modify(ref AirStats stats)

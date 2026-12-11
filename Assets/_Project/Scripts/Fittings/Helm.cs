@@ -20,8 +20,6 @@ namespace KeelAndCrown.Vehicles
         public string NotchName => Notch < notchNames.Length ? notchNames[Notch] : $"{ThrottleSetting:P0}";
 
         [Space(20)]
-        public PartHealth health;
-
         public AnimationCurve HealthEffectRation;
 
         float _rudder, _climb;

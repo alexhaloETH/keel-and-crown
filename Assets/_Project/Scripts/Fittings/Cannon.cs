@@ -18,8 +18,6 @@ namespace KeelAndCrown.Vehicles
         public ProjectileDefinition projectile;
         [Tooltip("Time between shots, s.")]
         public float cooldown = 4f;
-        [Tooltip("This gun's own health. A destroyed gun won't fire.")]
-        [SerializeField] PartHealth health;
 
         public float Traverse { get; private set; }
         public float Elevation { get; private set; }

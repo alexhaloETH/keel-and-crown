@@ -14,7 +14,6 @@ namespace KeelAndCrown.Vehicles
         [Range(0f, 1f)] public float damping = 0.4f;
         [Tooltip("The child that spins about its local x. Empty spins this whole object.")]
         public Transform spinner;
-        public PartHealth health;
 
         public bool Touching { get; private set; }
 

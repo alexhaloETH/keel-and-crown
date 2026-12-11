@@ -34,7 +34,6 @@ namespace KeelAndCrown.Vehicles
         public float YawRate => body.angularVelocity.y * Mathf.Rad2Deg;
 
         const float ProbeDistance = 1000f;
-        readonly RaycastHit[] _hits = new RaycastHit[8];
         Vector3 _wind;
 
         public void Wire(Rigidbody rigidbody)
@@ -111,11 +110,7 @@ namespace KeelAndCrown.Vehicles
 
         float MeasureAltitude()
         {
-            int count = Physics.RaycastNonAlloc(body.position, Vector3.down, _hits, ProbeDistance, groundMask, QueryTriggerInteraction.Ignore);
-            float nearest = ProbeDistance;
-            for (int i = 0; i < count; i++)
-                if (_hits[i].rigidbody != body)
-                    nearest = Mathf.Min(nearest, _hits[i].distance);
+            float nearest = Rays.Nearest(body.position, Vector3.down, ProbeDistance, groundMask, body, out RaycastHit ground) ? ground.distance : ProbeDistance;
             return nearest - keelDepth;
         }
     }

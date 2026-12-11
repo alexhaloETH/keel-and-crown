@@ -102,7 +102,7 @@ namespace KeelAndCrown.Vehicles
             Climb = Mathf.Clamp(climb, -1f, 1f);
         }
 
-        public virtual void PushAt(Vector3 force, Vector3 point) => body.AddForceAtPosition(force, point, ForceMode.Force);
+        public void PushAt(Vector3 force, Vector3 point) => body.AddForceAtPosition(force, point, ForceMode.Force);
 
         [ContextMenu("Wire Hull")]
         // Editor helper (right-click the vehicle): saves the body, motor and every socket into the prefab, and points each socket back here.

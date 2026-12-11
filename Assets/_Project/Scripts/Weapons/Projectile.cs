@@ -15,7 +15,6 @@ namespace KeelAndCrown.Weapons
         public Vehicle Struck { get; private set; }
         public event System.Action<Projectile> Landed;
 
-        static readonly RaycastHit[] Hits = new RaycastHit[16];
         Rigidbody _source;
         Vector3 _position;
         bool _landed;
@@ -56,21 +55,7 @@ namespace KeelAndCrown.Weapons
             nearest = default;
             Vector3 path = to - from;
             float length = path.magnitude;
-            if (length <= 0f)
-                return false;
-            int count = Physics.RaycastNonAlloc(from, path / length, Hits, length, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-            bool found = false;
-            for (int i = 0; i < count; i++)
-            {
-                if (_source != null && Hits[i].rigidbody == _source)
-                    continue;
-                if (!found || Hits[i].distance < nearest.distance)
-                {
-                    nearest = Hits[i];
-                    found = true;
-                }
-            }
-            return found;
+            return length > 0f && Rays.Nearest(from, path / length, length, Physics.DefaultRaycastLayers, _source, out nearest);
         }
 
         void Land(RaycastHit hit)
