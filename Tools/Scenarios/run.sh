@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 set -u
 export MSYS_NO_PATHCONV=1
-GROUND="wagon-parked wagon-drive wagon-ramp wagon-on-raft warwagon-drive wagon-brake wagon-turns wagon-wheel-loss wagon-slopes wagon-jump"
-AIR="skiff-climb skiff-sail skiff-cell-loss skiff-showcase gunship-climb skiff-turns skiff-gusts skiff-engine-loss skiff-ceiling air-touchdown skiff-sail-wind"
+GROUND="wagon-parked wagon-drive wagon-ramp wagon-on-raft warwagon-drive wagon-brake wagon-turns wagon-wheel-loss wagon-slopes wagon-jump wagon-damaged"
+AIR="skiff-climb skiff-sail skiff-cell-loss gunship-climb skiff-turns skiff-gusts skiff-engine-loss skiff-ceiling air-touchdown skiff-sail-wind skiff-damaged skiff-torn-sail"
 COLLISIONS="wagons-headon wagons-tbone skiffs-headon skiff-rams-wagon skiff-lands-on-wagon wagon-under-skiff gunship-rams-warwagon wagons-glance-30 wagons-glance-60 gunship-rams-gunship"
-PLAYER="player-jump-skiff player-jump-wagon player-sprint-deck player-stairs-sprint player-walk-off-wagon player-walk-off-skiff player-repair-wagon player-repair-skiff"
-COMBAT="gunships-broadside part-looks"
+PLAYER="player-jump-skiff player-jump-wagon player-sprint-deck player-stairs-sprint player-walk-off-wagon player-walk-off-skiff player-repair-wagon player-repair-skiff player-stations player-board"
+COMBAT="gunships-broadside part-looks cannon-arcs warwagon-broadside"
 ALL="$GROUND $AIR $COLLISIONS $PLAYER $COMBAT"
 if [ $# -eq 0 ]; then
   echo "usage: Tools/Scenarios/run.sh <scenario or group>...   groups: ground, air, collisions, player, combat, all"

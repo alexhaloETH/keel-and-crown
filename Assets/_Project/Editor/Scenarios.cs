@@ -371,11 +371,7 @@ namespace KeelAndCrown.EditorTools
             },
             ["wagons-tbone"] = s =>
             {
-                s.Wagon("WagonA", 0f, 0f, 90f);
-                int b = s.Wagon("WagonB", 0f, -40f, 0f);
-                s.At(0.2f, b, ScenarioAction.Notch, 6f);
-                s.At(1f, b, ScenarioAction.Speed, 12f);
-                s.duration = 10f;
+                Glance(s, 90f);
                 s.clipYaw = 290f;
                 s.clipPitch = 14f;
             },
@@ -578,6 +574,112 @@ namespace KeelAndCrown.EditorTools
                 s.At(2f, skiff, ScenarioAction.Restore, 30f, "Socket_Helm");
                 s.duration = 4f;
             },
+            ["player-stations"] = s =>
+            {
+                int g = s.Skiff("Gunship", 0f, 40f, 0f, 0f, "Gunship");
+                s.Player(g, 0f, 0f, -2f, 0f);
+                s.Context();
+                s.At(0f, g, ScenarioAction.Sail, 0f);
+                s.Do(0.5f, ScenarioAction.Place, socket: "Socket_Helm");
+                s.Do(1f, ScenarioAction.Press, 0.1f, "E");
+                for (int i = 0; i < 5; i++)
+                    s.Do(2f + 0.4f * i, ScenarioAction.Press, 0.1f, "W");
+                s.At(4f, g, ScenarioAction.Speed, 22f);
+                s.Do(6f, ScenarioAction.Press, 14.1f, "D");
+                s.At(11.5f, g, ScenarioAction.Damage, 70f, "Socket_Helm");
+                s.Do(16f, ScenarioAction.Press, 4.1f, "Space");
+                s.Do(20f, ScenarioAction.Press, 0.1f, "E");
+                s.Do(20.5f, ScenarioAction.Press, 1f, "W");
+                s.Do(22f, ScenarioAction.Place, socket: "Socket_Sail");
+                s.Do(22.5f, ScenarioAction.Press, 0.1f, "E");
+                s.Do(23f, ScenarioAction.Press, 1f, "W");
+                s.Do(24.5f, ScenarioAction.Press, 2f, "W");
+                s.Do(27f, ScenarioAction.Press, 1f, "S");
+                s.Do(28.5f, ScenarioAction.Press, 0.1f, "E");
+                s.Do(29f, ScenarioAction.Place, socket: "Socket_StarboardFore");
+                s.Do(29.5f, ScenarioAction.Press, 0.1f, "E");
+                s.Do(30f, ScenarioAction.Look, 25f, "Right");
+                s.Do(30f, ScenarioAction.Look, 15f, "Up");
+                s.Do(30.5f, ScenarioAction.Press, 0.1f, "LeftButton");
+                s.Do(31f, ScenarioAction.Look, -50f, "Right");
+                s.Do(31f, ScenarioAction.Look, -30f, "Up");
+                s.Do(35f, ScenarioAction.Press, 0.1f, "LeftButton");
+                s.Do(36f, ScenarioAction.Press, 0.1f, "E");
+                s.duration = 38f;
+            },
+            ["player-board"] = s =>
+            {
+                int home = s.Wagon("Home", 0f, 0f, 0f);
+                int next = s.Wagon("Next", 5.2f, 3.75f, 0f);
+                s.Player(home, 0f, 0f, -2f, 0f);
+                s.Context();
+                s.Do(2f, ScenarioAction.Board, next);
+                s.Do(3.5f, ScenarioAction.Board, home);
+                s.Do(5f, ScenarioAction.Face, 90f);
+                s.Do(5f, ScenarioAction.Move, 1f);
+                s.Do(6.2f, ScenarioAction.Move, 0f);
+                s.duration = 9f;
+            },
+            ["cannon-arcs"] = s =>
+            {
+                int arc = s.Skiff("Arc", 0f, 10f, 0f, 0f, "Gunship");
+                int free = s.Skiff("Free", 0f, 10f, 60f, 0f);
+                foreach ((int vehicle, string gun) in new[] { (arc, "Socket_PortFore"), (free, "Socket_Port") })
+                {
+                    s.At(2f, vehicle, ScenarioAction.Fire, 0f, gun);
+                    s.At(6f, vehicle, ScenarioAction.Aim, 25f, gun);
+                    s.At(6.5f, vehicle, ScenarioAction.Fire, 15f, gun);
+                    s.At(10.5f, vehicle, ScenarioAction.Aim, -80f, gun);
+                    s.At(11f, vehicle, ScenarioAction.Fire, -30f, gun);
+                }
+                s.duration = 14f;
+            },
+            ["warwagon-broadside"] = s =>
+            {
+                int moving = s.Wagon("Moving", 0f, -120f, 0f, prefab: "WarWagon");
+                int parked = s.Wagon("Parked", 0f, 60f, 0f, prefab: "WarWagon");
+                s.Cruise(moving, 6, 12f);
+                s.At(5f, moving, ScenarioAction.Fire, 5f, "Socket_StarboardFore");
+                s.At(5f, parked, ScenarioAction.Fire, 5f, "Socket_StarboardFore");
+                s.duration = 10f;
+            },
+            ["wagon-damaged"] = s =>
+            {
+                int sound = s.Wagon("Sound", -200f, 0f, 0f);
+                int helm = s.Wagon("HurtHelm", 0f, 0f, 0f);
+                int engine = s.Wagon("HurtEngine", 200f, 0f, 0f);
+                s.At(0.5f, helm, ScenarioAction.Damage, 70f, "Socket_Helm");
+                s.At(0.5f, engine, ScenarioAction.Damage, 50f, "Socket_Engine");
+                foreach (int w in new[] { sound, helm, engine })
+                    s.At(1f, w, ScenarioAction.Notch, 6f);
+                s.At(8f, sound, ScenarioAction.Rudder, 1f);
+                s.At(8f, helm, ScenarioAction.Rudder, 1f);
+                s.duration = 16f;
+            },
+            ["skiff-damaged"] = s =>
+            {
+                int engine = s.Skiff("HurtEngine", -800f, 40f, 0f, 0f);
+                int sound = s.Skiff("Sound", -400f, 40f, 0f, 0f);
+                int helm = s.Skiff("HurtHelm", 0f, 40f, 0f, 0f);
+                foreach (int k in new[] { engine, sound, helm })
+                {
+                    s.At(0f, k, ScenarioAction.Sail, 0f);
+                    s.Cruise(k, 6, 22f);
+                }
+                s.At(0.5f, helm, ScenarioAction.Damage, 70f, "Socket_Helm");
+                s.At(0.5f, engine, ScenarioAction.Damage, 50f, "Socket_Engine");
+                s.At(3f, sound, ScenarioAction.Rudder, 1f);
+                s.At(3f, helm, ScenarioAction.Rudder, 1f);
+                s.duration = 25f;
+            },
+            ["skiff-torn-sail"] = s =>
+            {
+                s.Wind(270f, 6f);
+                s.Skiff("Sound", 0f, 40f, -20f, 90f);
+                int torn = s.Skiff("Torn", 0f, 40f, 20f, 90f);
+                s.At(0f, torn, ScenarioAction.Damage, 50f, "Socket_Sail");
+                s.duration = 20f;
+            },
         };
 
         static void Glance(Setup s, float angle)
@@ -620,6 +722,7 @@ namespace KeelAndCrown.EditorTools
         [MenuItem(GroundMenu + "Wagon Wheel Loss")] static void WagonWheelLoss() => Play("wagon-wheel-loss");
         [MenuItem(GroundMenu + "Wagon Slopes")] static void WagonSlopes() => Play("wagon-slopes");
         [MenuItem(GroundMenu + "Wagon Jump")] static void WagonJump() => Play("wagon-jump");
+        [MenuItem(GroundMenu + "Wagon Damaged")] static void WagonDamaged() => Play("wagon-damaged");
 
         [MenuItem(AirMenu + "Skiff Climb")] static void SkiffClimb() => Play("skiff-climb");
         [MenuItem(AirMenu + "Skiff Sail")] static void SkiffSail() => Play("skiff-sail");
@@ -632,6 +735,8 @@ namespace KeelAndCrown.EditorTools
         [MenuItem(AirMenu + "Skiff Ceiling")] static void SkiffCeiling() => Play("skiff-ceiling");
         [MenuItem(AirMenu + "Air Touchdown")] static void AirTouchdown() => Play("air-touchdown");
         [MenuItem(AirMenu + "Skiff Sail Wind")] static void SkiffSailWind() => Play("skiff-sail-wind");
+        [MenuItem(AirMenu + "Skiff Damaged")] static void SkiffDamaged() => Play("skiff-damaged");
+        [MenuItem(AirMenu + "Skiff Torn Sail")] static void SkiffTornSail() => Play("skiff-torn-sail");
 
         [MenuItem(CollisionsMenu + "Wagons Head-On")] static void WagonsHeadOn() => Play("wagons-headon");
         [MenuItem(CollisionsMenu + "Wagons T-Bone")] static void WagonsTBone() => Play("wagons-tbone");
@@ -652,9 +757,13 @@ namespace KeelAndCrown.EditorTools
         [MenuItem(PlayerMenu + "Walk Off Skiff")] static void PlayerWalkOffSkiff() => Play("player-walk-off-skiff");
         [MenuItem(PlayerMenu + "Repair Wagon")] static void PlayerRepairWagon() => Play("player-repair-wagon");
         [MenuItem(PlayerMenu + "Repair Skiff")] static void PlayerRepairSkiff() => Play("player-repair-skiff");
+        [MenuItem(PlayerMenu + "Stations")] static void PlayerStations() => Play("player-stations");
+        [MenuItem(PlayerMenu + "Board And Cross")] static void PlayerBoard() => Play("player-board");
 
         [MenuItem(CombatMenu + "Gunships Broadside")] static void GunshipsBroadside() => Play("gunships-broadside");
         [MenuItem(CombatMenu + "Part Looks")] static void PartLooks() => Play("part-looks");
+        [MenuItem(CombatMenu + "Cannon Arcs")] static void CannonArcs() => Play("cannon-arcs");
+        [MenuItem(CombatMenu + "War Wagon Broadside")] static void WarWagonBroadside() => Play("warwagon-broadside");
 
         static void Play(string name)
         {

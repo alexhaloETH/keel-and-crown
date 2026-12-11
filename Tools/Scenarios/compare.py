@@ -360,16 +360,6 @@ def skiff_cell_loss(m, r):
     m("altitude at the end", "m", lambda: k.end("altitude"))
 
 
-@measures("skiff-showcase")
-def skiff_showcase(m, r):
-    k = r["Skiff"]
-    straight = r.when("Skiff", "Rudder=0")
-    m("turn rate", "deg/s", lambda: k.at("yawRate", straight))
-    m("heading change", "deg", lambda: k.end("heading") - k.start("heading"))
-    m("list after the cell loss", "deg", lambda: k.end("roll"))
-    m("altitude at the end", "m", lambda: k.end("altitude"))
-
-
 @measures("skiff-turns")
 def skiff_turns(m, r):
     for name in ("Slow", "Half", "Full"):
@@ -665,6 +655,147 @@ def part_looks(m, r):
     m("Skiff max roll", "deg", lambda: k.peak("roll"))
     m("Skiff height lost", "m", lambda: k.start("y") - k.min("y"))
     m("Skiff height at the end", "m", lambda: k.end("y"))
+
+
+def pressed(r, key):
+    return [e["t"] for e in r.events if e["vehicle"] == "Player" and re.fullmatch(rf"Press=[\d.]+@{key}", e["event"])]
+
+
+def on(event, vehicle):
+    if event["other"] != vehicle:
+        raise MetricError(f"on {event['other'] or 'nothing'}, not {vehicle}")
+    return event
+
+
+def landing_of(r, vehicle, shot):
+    for hit in r.tagged(vehicle, "landed "):
+        if abs(hit["t"] - hit["flight"] - shot["t"]) < 0.06:
+            return hit
+    raise MetricError(f"no landing for {vehicle}'s shot at {shot['t']} s")
+
+
+def bearing_off_beam(track, shot, hit, beam):
+    dx, dz = float(hit["x"]) - float(shot["x"]), float(hit["z"]) - float(shot["z"])
+    off = math.degrees(math.atan2(dx, dz)) - track.at("heading", shot["t"]) - beam
+    return (off + 180.0) % 360.0 - 180.0
+
+
+@measures("player-stations")
+def player_stations(m, r):
+    g, p = r["Gunship"], r.player
+    hurt = r.when("Gunship", "Damage=")
+    taken = lambda: r.said(r"at the (?P<station>.+)")
+    left = lambda: r.said(r"left the (?P<station>.+)")
+    let_go = lambda: nth(left(), 0, "stations left")["t"]
+    walk = lambda: nth([t for t in pressed(r, "W") if t > let_go()], 0, "walks after letting go")
+    hoists = lambda: [e for e in r.said(r"sail went from (?P<start>-?[\d.]+)% to (?P<end>-?[\d.]+)% in (?P<took>-?[\d.]+)s", who="Gunship")
+                      if e["t"] > nth(taken(), 1, "stations taken")["t"]]
+    shots = lambda: r.tagged("Gunship", "fired")
+    before = lambda: g.mean("yawRate", hurt - 1.0, hurt)
+    after = lambda: g.mean("yawRate", hurt + 2.5, hurt + 3.5)
+    m("stations taken", "count", lambda: len(taken()))
+    m("stations left", "count", lambda: len(left()))
+    m("takeoffs", "count", lambda: len(r.tagged("Player", "takeoff")))
+    m("throttle steps", "count", lambda: len(r.tagged("Gunship", "throttle")))
+    m("notch at the end", "count", lambda: r.tagged("Gunship", "throttle")[-1]["notch"])
+    m("turn rate before the helm damage", "deg/s", before)
+    m("turn rate after the helm damage", "deg/s", after)
+    m("turn rate kept after the helm damage", "%", lambda: after() / before() * 100.0)
+    m("climb rate on Space", "m/s", lambda: g.max("vy", nth(pressed(r, "Space"), 0, "Space presses"), let_go()))
+    m("turn rate 2 s after letting go", "deg/s", lambda: g.at("yawRate", let_go() + 2.0))
+    m("climb rate 2 s after letting go", "m/s", lambda: g.at("vy", let_go() + 2.0))
+    m("speed 2 s after letting go", "m/s", lambda: g.at("speed", let_go() + 2.0))
+    m("walking speed after letting go", "m/s", lambda: p.mean("speed", walk() + 0.2, walk() + 0.9))
+    for i, label in enumerate(("W for 1 s from furled", "W for 2 s from half", "S for 1 s from full")):
+        m(f"sail after {label}", "%", lambda: nth(hoists(), i, "hoists")["end"])
+        m(f"sail moving after {label}", "s", lambda: nth(hoists(), i, "hoists")["took"])
+    for i, label in enumerate(("up and right", "down and left")):
+        m(f"shot aimed past {label}: traverse", "deg", lambda: nth(shots(), i, "shots")["traverse"])
+        m(f"shot aimed past {label}: elevation", "deg", lambda: nth(shots(), i, "shots")["elevation"])
+        m(f"shot aimed past {label}: view off the gun", "deg", lambda: p.at("yaw", nth(shots(), i, "shots")["t"]) - 90.0)
+    aboard(m, r, "Gunship")
+
+
+@measures("player-board")
+def player_board(m, r):
+    boarded = lambda: [e for e in r.said(r"boarded (?P<off>-?[\d.]+) m from its BoardPoint") if e["t"] > 0.1]
+    back = lambda: r.said(r"boarded (?P<off>-?[\d.]+) m from its BoardPoint after falling (?P<fall>-?[\d.]+) m")
+    off = lambda: r.said(r"stepped off")
+    walk = lambda: nth([e["t"] for e in r.events if e["vehicle"] == "Player" and e["event"] == "Move=1"], 0, "walks")
+    m("boardings by command", "count", lambda: len(boarded()))
+    m("boarded Next: from its BoardPoint", "m", lambda: on(nth(boarded(), 0, "boardings"), "Next")["off"])
+    m("boarded Home: from its BoardPoint", "m", lambda: on(nth(boarded(), 1, "boardings"), "Home")["off"])
+    m("times stepped off", "count", lambda: len(off()))
+    m("time to step across onto Next", "s", lambda: on(nth(off(), 0, "step-offs"), "Home")["t"] - walk())
+    m("feet off Home's centre line when stepping off", "m", lambda: float(nth(off(), 0, "step-offs")["x"]))
+    m("takeoffs", "count", lambda: len(r.tagged("Player", "takeoff")))
+    m("fall stepping across", "m", lambda: nth(back(), 0, "boardings back")["fall"])
+    m("boarded back on Home: from its BoardPoint", "m", lambda: on(nth(back(), 0, "boardings back"), "Home")["off"])
+    aboard(m, r, "Home")
+
+
+@measures("cannon-arcs")
+def cannon_arcs(m, r):
+    for name in ("Arc", "Free"):
+        k = r[name]
+        shots = lambda: r.tagged(name, "fired")
+        m(f"{name} shots fired", "count", lambda: len(shots()))
+        for i, label in enumerate(("level", "aimed past the right", "aimed past the left")):
+            shot = lambda: nth(shots(), i, "shots")
+            m(f"{name} {label}: traverse", "deg", lambda: shot()["traverse"])
+            m(f"{name} {label}: elevation", "deg", lambda: shot()["elevation"])
+            m(f"{name} {label}: bearing off the beam", "deg", lambda: bearing_off_beam(k, shot(), landing_of(r, name, shot()), 270.0))
+
+
+@measures("warwagon-broadside")
+def warwagon_broadside(m, r):
+    for name in ("Moving", "Parked"):
+        w = r[name]
+        shot = lambda: nth(r.tagged(name, "fired"), 0, "shots")
+        hit = lambda: landing_of(r, name, shot())
+        m(f"{name} speed at the shot", "m/s", lambda: w.at("speed", shot()["t"]))
+        m(f"{name} flight time", "s", lambda: hit()["flight"])
+        m(f"{name} range", "m", lambda: math.hypot(float(hit()["x"]) - float(shot()["x"]), float(hit()["z"]) - float(shot()["z"])))
+        m(f"{name} landing ahead of the muzzle", "m", lambda: float(hit()["z"]) - float(shot()["z"]))
+    p, v = r["Parked"], r["Moving"]
+    fired = lambda: nth(r.tagged("Parked", "fired"), 0, "shots")["t"]
+    m("Parked shoved by the recoil", "cm", lambda: p.flat(fired(), p.end("t")) * 100.0)
+    m("Parked max roll after the shot", "deg", lambda: p.peak("roll", fired()))
+    m("Moving heading change after the shot", "deg", lambda: v.end("heading") - v.at("heading", fired()))
+
+
+@measures("wagon-damaged")
+def wagon_damaged(m, r):
+    s, e = r["Sound"], r["HurtEngine"]
+    power, turn = r.when("Sound", "Notch=6"), r.when("Sound", "Rudder=1")
+    m("HurtEngine top speed", "m/s", lambda: e.max("speed"))
+    m("Sound time to 5 m/s", "s", lambda: s.cross("speed", 5.0, power, rising=True) - power)
+    m("HurtEngine time to 5 m/s", "s", lambda: e.cross("speed", 5.0, power, rising=True) - power)
+    radius = lambda w: w.mean("ground", w.end("t") - 4.0, w.end("t")) / math.radians(abs(w.mean("yawRate", w.end("t") - 4.0, w.end("t"))))
+    h = r["HurtHelm"]
+    m("HurtHelm turn radius", "m", lambda: radius(h))
+    m("HurtHelm turn radius against Sound's", "%", lambda: radius(h) / radius(s) * 100.0)
+    m("HurtHelm max roll in the turn", "deg", lambda: h.peak("roll", turn))
+
+
+@measures("skiff-damaged")
+def skiff_damaged(m, r):
+    s, h, e = r["Sound"], r["HurtHelm"], r["HurtEngine"]
+    end = h.end("t")
+    rate = lambda k: k.mean("yawRate", end - 4.0, end)
+    m("HurtEngine speed 10 s after the damage", "m/s", lambda: e.at("speed", r.when("HurtEngine", "Damage=") + 10.0))
+    m("HurtEngine speed at the end", "m/s", lambda: e.end("speed"))
+    m("HurtHelm turn rate", "deg/s", lambda: rate(h))
+    m("HurtHelm share of Sound's turn rate", "%", lambda: rate(h) / rate(s) * 100.0)
+    m("HurtHelm speed in the turn", "m/s", lambda: h.mean("speed", end - 4.0, end))
+
+
+@measures("skiff-torn-sail")
+def skiff_torn_sail(m, r):
+    s, t = r["Sound"], r["Torn"]
+    m("Torn speed after 5 s", "m/s", lambda: t.at("speed", 5.0))
+    m("Torn speed after 15 s", "m/s", lambda: t.at("speed", 15.0))
+    m("Torn share of Sound's speed after 5 s", "%", lambda: t.at("speed", 5.0) / s.at("speed", 5.0) * 100.0)
 
 
 def floor(unit, value):

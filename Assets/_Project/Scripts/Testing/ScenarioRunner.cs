@@ -41,12 +41,24 @@ namespace KeelAndCrown.Testing
 
         Vector2 _walk;
         bool _sprint;
-        Vehicle _steppedOff, _riding;
+        Vehicle _steppedOff, _riding, _trackedOn;
         float _steppedOffAt, _steppedOffY, _lowestOff;
         bool _wasBlack, _wasRespawning, _wasWalking = true;
         PartHealth _repairing;
         string _repairingName;
         float _repairStart;
+        StationDriver _station;
+        readonly ScenarioInput _input = new ScenarioInput();
+        bool _walks;
+        readonly List<Fitting> _fittings = new List<Fitting>();
+
+        class Fitting
+        {
+            public Vehicle vehicle;
+            public VehiclePart part;
+            public string socket;
+            public float last, from, since = -1f;
+        }
 
         void Awake()
         {
@@ -59,8 +71,14 @@ namespace KeelAndCrown.Testing
             _rudder = new float[vehicles.Length];
             _climb = new float[vehicles.Length];
             System.Array.Sort(commands, (a, b) => a.time.CompareTo(b.time));
+            foreach (ScenarioCommand c in commands)
+                _walks |= c.vehicle < 0 && (c.action == ScenarioAction.Move || c.action == ScenarioAction.Sprint);
             foreach (Vehicle vehicle in vehicles)
             {
+                foreach (VehicleSocket socket in vehicle.Sockets)
+                    foreach (VehiclePart part in socket.Parts)
+                        if (part is Cannon || part is Helm || part is Sail)
+                            _fittings.Add(new Fitting { vehicle = vehicle, part = part, socket = socket.name, last = Reading(part) });
                 var recorder = vehicle.gameObject.AddComponent<CollisionRecorder>();
                 recorder.Bind(this, vehicle.name);
                 _recorders.Add(recorder);
@@ -78,7 +96,7 @@ namespace KeelAndCrown.Testing
                     _steppedOffAt = Time.fixedTime;
                     _wasGrounded = _inAir = false;
                 };
-                _riding = player.Vehicle;
+                _riding = _trackedOn = player.Vehicle;
             }
         }
 
@@ -101,15 +119,20 @@ namespace KeelAndCrown.Testing
             if (_done)
                 return;
             float t = Time.fixedTime;
+            _input.Tick(t);
             while (_next < commands.Length && commands[_next].time <= t)
                 Apply(commands[_next++], t);
+            WatchFittings(t);
             if (player != null)
             {
-                if (context == null || context.Walking)
+                if (_walks && (context == null || context.Walking))
                 {
                     player.Walk(_walk);
                     player.Sprint(_sprint);
                 }
+                if (player.Vehicle != _trackedOn || context != null && context.Station != _station)
+                    _wasGrounded = _inAir = false;
+                _trackedOn = player.Vehicle;
                 Track(t);
                 Watch(t);
             }
@@ -168,13 +191,18 @@ namespace KeelAndCrown.Testing
                     Projectile shot = null;
                     if (cannon != null)
                     {
-                        cannon.Aim(0f, c.value);
+                        cannon.Aim(cannon.Traverse, c.value);
                         shot = cannon.Fire();
                     }
                     if (shot != null)
                         shot.Landed += landed => Landed(vehicle.name, landed);
                     else
                         Event(t, vehicle.name, cannon == null ? "refused (no cannon)" : cannon.Broken ? "refused (broken)" : $"refused (reloading {F(cannon.Reloading)} s)", c.socket, 0f, 0f, vehicle.transform.position);
+                    break;
+                case ScenarioAction.Aim:
+                    Cannon aimed = Find<Cannon>(vehicle, c.socket, c.copy);
+                    if (aimed != null)
+                        aimed.Aim(c.value, aimed.Elevation);
                     break;
                 case ScenarioAction.Restore:
                     PartHealth restored = HealthAt(vehicle, c);
@@ -193,9 +221,26 @@ namespace KeelAndCrown.Testing
             switch (c.action)
             {
                 case ScenarioAction.Place:
-                    Transform spot = player.Vehicle != null ? player.Vehicle.transform.Find(c.socket) : null;
+                    StationDriver at = player.Vehicle != null ? FindStation(player.Vehicle, c.socket) : null;
+                    Transform spot = at != null ? at.Stand : player.Vehicle != null ? player.Vehicle.transform.Find(c.socket) : null;
                     if (spot != null)
                         player.StandAt(spot);
+                    _wasGrounded = _inAir = false;
+                    break;
+                case ScenarioAction.Press:
+                    if (!_input.Press(c.socket, c.value, t))
+                        PlayerEvent(t, $"no key {c.socket}");
+                    break;
+                case ScenarioAction.Look:
+                    Vector2 degrees = c.socket == "Up" ? new Vector2(0f, c.value) : new Vector2(c.value, 0f);
+                    _input.MoveMouse(degrees / player.lookSensitivity);
+                    break;
+                case ScenarioAction.Board:
+                    Vehicle target = vehicles[(int)c.value];
+                    if (context != null)
+                        context.Board(target);
+                    else
+                        player.Board(target);
                     _wasGrounded = _inAir = false;
                     break;
                 case ScenarioAction.Face:
@@ -324,6 +369,10 @@ namespace KeelAndCrown.Testing
                 PlayerEvent(t, context.Walking ? "walking input on" : "walking input off");
             _wasWalking = context.Walking;
 
+            if (context.Station != _station)
+                PlayerEvent(t, context.Station != null ? $"at the {context.Station.DisplayName}" : $"left the {_station.DisplayName}");
+            _station = context.Station;
+
             PartHealth part = context.RepairingPart;
             if (part == _repairing)
                 return;
@@ -346,6 +395,54 @@ namespace KeelAndCrown.Testing
 
         void PlayerEvent(float t, string kind) =>
             Event(t, player.name, kind, PlayerOn, 0f, 0f, player.LocalFeet);
+
+        static float Reading(VehiclePart part) => part switch
+        {
+            Cannon cannon => cannon.Reloading,
+            Helm helm => helm.Notch,
+            Sail sail => sail.Raised,
+            _ => 0f
+        };
+
+        void WatchFittings(float t)
+        {
+            foreach (Fitting f in _fittings)
+            {
+                float now = Reading(f.part);
+                switch (f.part)
+                {
+                    case Cannon cannon when now > f.last + 0.01f:
+                        Event(t, f.vehicle.name, $"fired traverse={F(cannon.Traverse)} elevation={F(cannon.Elevation)}", f.socket, 0f, 0f, OnBody(f.vehicle, cannon.muzzle.position));
+                        break;
+                    case Helm _ when now != f.last:
+                        Event(t, f.vehicle.name, $"throttle notch={F(now)}", f.socket, 0f, 0f, f.vehicle.transform.position);
+                        break;
+                    case Sail _:
+                        bool moving = !Mathf.Approximately(now, f.last);
+                        if (moving && f.since < 0f)
+                        {
+                            f.since = t;
+                            f.from = f.last;
+                        }
+                        else if (!moving && f.since >= 0f)
+                        {
+                            Event(t, f.vehicle.name, $"sail went from {F(f.from * 100f)}% to {F(now * 100f)}% in {F(t - f.since)}s", f.socket, 0f, 0f, f.vehicle.transform.position);
+                            f.since = -1f;
+                        }
+                        break;
+                }
+                f.last = now;
+            }
+        }
+
+        static Vector3 OnBody(Vehicle vehicle, Vector3 world)
+        {
+            Transform hull = vehicle.transform;
+            Rigidbody body = vehicle.Body;
+            return body.position + body.rotation * (Quaternion.Inverse(hull.rotation) * (world - hull.position));
+        }
+
+        void OnDestroy() => _input.Disconnect();
 
         void Sample(float t)
         {
